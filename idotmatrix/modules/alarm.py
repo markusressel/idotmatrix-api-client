@@ -113,7 +113,7 @@ class AlarmModule(IDotMatrixModule):
         gif_data = await asyncio.to_thread(
             self._gif._load_gif_and_adapt_to_canvas,
             file_path=file_path,
-            canvas_size=self._gif.screen_size.value[0],
+            canvas_size=self._gif.screen_size.value,
             resize_mode=resize_mode,
             background_color=background_color,
         )

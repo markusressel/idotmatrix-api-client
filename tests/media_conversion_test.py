@@ -20,6 +20,8 @@ CASES = (
     (ScreenSize.SIZE_32x32, ResizeMode.STRETCH),
     (ScreenSize.SIZE_64x64, ResizeMode.FIT),
     (ScreenSize.SIZE_64x64, ResizeMode.FILL),
+    (ScreenSize.SIZE_24x48, ResizeMode.FIT),
+    (ScreenSize.SIZE_24x48, ResizeMode.FILL),
 )
 
 
@@ -51,15 +53,14 @@ class TestConversionOfVariedMedia(TestBase):
             file = self._gif(name)
             for screen, resize_mode in CASES:
                 with self.subTest(gif=name, screen=screen.name, resize_mode=resize_mode.name):
-                    size = screen.value[0]
                     module = GifModule(connection_manager=AsyncMock(), screen_size=screen)
 
                     data = module._load_gif_and_adapt_to_canvas(
-                        file_path=file, canvas_size=size, resize_mode=resize_mode)
+                        file_path=file, canvas_size=screen.value, resize_mode=resize_mode)
 
                     result = Image.open(io.BytesIO(data))
                     self.assertEqual("GIF", result.format)
-                    self.assertEqual((size, size), result.size)
+                    self.assertEqual(screen.value, result.size)
                     self.assertGreaterEqual(result.n_frames, 1)
                     # the device garbles frames if the color tables differ
                     global_size, local_sizes = _color_table_sizes(data)
@@ -142,17 +143,15 @@ class TestConversionOfVariedMedia(TestBase):
                 for palletize in (False, True):
                     with self.subTest(image=name, screen=screen.name, resize_mode=resize_mode.name,
                                       palletize=palletize):
-                        size = screen.value[0]
-
                         pixels = ImageModule._load_image_and_adapt_to_canvas(
                             file_path=file,
-                            canvas_size=size,
+                            canvas_size=screen.value,
                             resize_mode=resize_mode,
                             palletize=palletize,
                             background_color=(0, 0, 0),
                         )
 
-                        self.assertEqual(size * size * 3, len(pixels))
+                        self.assertEqual(screen.width * screen.height * 3, len(pixels))
 
     def test_transparent_pixels_get_the_background_color(self):
         pixels = ImageModule._load_image_and_adapt_to_canvas(

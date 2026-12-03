@@ -70,7 +70,7 @@ class TestAlarmModule(TestBase):
 
         # THEN the picture is converted to the size of the screen
         self.assertEqual("alarm.gif", convert.call_args.kwargs["file_path"])
-        self.assertEqual(16, convert.call_args.kwargs["canvas_size"])
+        self.assertEqual((16, 16), convert.call_args.kwargs["canvas_size"])
         # AND the parts are sent like an upload, waiting for the acknowledgement of each
         kwargs = self.connection_manager.send_packets.await_args.kwargs
         self.assertTrue(kwargs["response"])

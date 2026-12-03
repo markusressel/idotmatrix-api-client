@@ -172,3 +172,61 @@ class TestGifNotBlockingTheEventLoop(TestBase):
 
         self.assertNotIn(loop_thread, threads)
         self.assertEqual(1, len(threads))
+
+
+class TestGifOnA24x48Screen(TestBase):
+    """A screen that is 48 pixels wide and 24 high. It draws a GIF from the top-left corner and cuts off the rest."""
+
+    def setUp(self):
+        self._tmp = TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.under_test = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_24x48)
+
+    def _create_gif(self) -> Path:
+        frames = [Image.new("RGB", (32, 32), color) for color in ((255, 0, 0), (0, 255, 0), (0, 0, 255))]
+        path = Path(self._tmp.name) / "square.gif"
+        frames[0].save(path, save_all=True, append_images=frames[1:], loop=0, duration=100)
+        return path
+
+    def test_frames_have_the_size_of_the_screen(self):
+        for resize_mode in ResizeMode:
+            with self.subTest(resize_mode=resize_mode.name):
+                # WHEN
+                data = self.under_test._load_gif_and_adapt_to_canvas(
+                    file_path=self._create_gif(), canvas_size=ScreenSize.SIZE_24x48.value, resize_mode=resize_mode)
+
+                # THEN every frame is 48 wide and 24 high
+                image = Image.open(io.BytesIO(data))
+                self.assertEqual((48, 24), image.size)
+                self.assertEqual(3, image.n_frames)
+                for index in range(image.n_frames):
+                    image.seek(index)
+                    self.assertEqual((48, 24), image.convert("RGB").size)
+
+    def test_fit_centers_a_square_gif(self):
+        # WHEN
+        data = self.under_test._load_gif_and_adapt_to_canvas(
+            file_path=self._create_gif(), canvas_size=(48, 24), resize_mode=ResizeMode.FIT)
+
+        # THEN the 24x24 picture is in the middle, with black left and right of it
+        image = Image.open(io.BytesIO(data))
+        for index, color in enumerate(((255, 0, 0), (0, 255, 0), (0, 0, 255))):
+            image.seek(index)
+            frame = image.convert("RGB")
+            self.assertEqual((0, 0, 0), frame.getpixel((11, 12)))
+            self.assertEqual(color, frame.getpixel((12, 0)))
+            self.assertEqual(color, frame.getpixel((35, 23)))
+            self.assertEqual((0, 0, 0), frame.getpixel((36, 12)))
+
+    async def test_upload_converts_to_the_size_of_the_screen(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        under_test = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_24x48)
+
+        # WHEN
+        with patch.object(GifModule, "_load_gif_and_adapt_to_canvas", return_value=b"GIF89a") as convert:
+            await under_test.upload_gif_file(file_path="whatever.gif")
+
+        # THEN
+        self.assertEqual((48, 24), convert.call_args.kwargs["canvas_size"])
+        connection_manager.send_packets.assert_awaited_once()

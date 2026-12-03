@@ -17,6 +17,19 @@ class TestParseDeviceInfo(TestBase):
         self.assertFalse(info.password_protected)
         self.assertEqual(1, info.switch_status)
 
+    def test_reply_of_a_24x48(self):
+        # GIVEN the reply of a display that is 48 pixels wide and 24 high
+        reply = bytes.fromhex("090001800701010600")
+
+        # WHEN
+        info = parse_device_info(reply)
+
+        # THEN
+        self.assertEqual("7.01", info.firmware_version)
+        self.assertEqual(6, info.screen_type)
+        self.assertEqual(ScreenSize.SIZE_24x48, info.screen_size)
+        self.assertEqual((48, 24), (info.screen_size.width, info.screen_size.height))
+
     def test_password_flag(self):
         self.assertTrue(parse_device_info(bytes.fromhex("090001800509010401")).password_protected)
 
@@ -25,7 +38,7 @@ class TestParseDeviceInfo(TestBase):
 
     def test_screen_types(self):
         for screen_type, size in ((1, ScreenSize.SIZE_16x16), (3, ScreenSize.SIZE_32x32), (4, ScreenSize.SIZE_64x64),
-                                  (2, None), (11, None)):
+                                  (6, ScreenSize.SIZE_24x48), (2, None), (11, None)):
             with self.subTest(screen_type=screen_type):
                 info = parse_device_info(bytes([9, 0, 1, 128, 5, 9, 1, screen_type, 0]))
                 self.assertEqual(size, info.screen_size)

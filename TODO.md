@@ -64,6 +64,9 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [x] Deleting slots (`MaterialsModule.clear`, the command behind `GifModule.clear_storage`) works on a 64x64
 - [ ] Do stored slots survive a power cycle? How many items fit (is there a size limit besides the 12 slots)?
 - [ ] Uploads on 16x16 and 32x32 devices (tests only use mocks for those sizes)
+- [ ] 24x48 (screen type 6): GIFs of 48x24 fill the screen (a 32x32 GIF was drawn 1:1 at the top-left), but static
+  and DIY images (raw RGB and PNG) were not tried. Check that raw RGB is read row by row with 48 pixels in a row, and
+  how the alarm, the drawing (graffiti coordinates) and the text look on it
 
 ## 6. Ideas to try on a device
 

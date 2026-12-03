@@ -105,14 +105,13 @@ class GifModule(IDotMatrixModule):
         if slot is not None:
             validate_slot(slot)
             validate_display_time(display_time)
-        screen_width = self.screen_size.value[0]  # assuming square canvas, so width == height
         background_color = color_utils.parse_color_rgb(background_color)
 
         # reading and converting the file takes a while, the event loop must not be blocked
         gif_data = await asyncio.to_thread(
             self._load_gif_and_adapt_to_canvas,
             file_path=file_path,
-            canvas_size=screen_width,
+            canvas_size=self.screen_size.value,
             resize_mode=resize_mode,
             palletize=palletize,
             background_color=background_color,
@@ -150,7 +149,7 @@ class GifModule(IDotMatrixModule):
     def _load_gif_and_adapt_to_canvas(
         self,
         file_path: PathLike | str,
-        canvas_size: int,
+        canvas_size: int | Tuple[int, int],
         resize_mode: ResizeMode,
         palletize: bool = True,
         background_color: Tuple[int, int, int] = (0, 0, 0),
@@ -166,7 +165,8 @@ class GifModule(IDotMatrixModule):
 
         Args:
             file_path (PathLike): Path to the GIF file.
-            canvas_size (int): Size of the pixel in the device's canvas.
+            canvas_size (int | Tuple[int, int]): Size of the device's canvas in pixels, one number for a square
+                canvas or (width, height).
             resize_mode (ResizeMode): The mode to resize the image. Options are:
                 - ResizeMode.FIT: Resize to fit within the canvas while maintaining aspect ratio.
                 - ResizeMode.FILL: Resize to fill the canvas, may crop the image.
@@ -183,6 +183,7 @@ class GifModule(IDotMatrixModule):
         Returns:
             bytes: A byte representation of the GIF file, adapted to fit the pixel size.
         """
+        canvas_size = image_utils.canvas_dimensions(canvas_size)
         from PIL import GifImagePlugin
         GifImagePlugin.LOADING_STRATEGY = GifImagePlugin.LoadingStrategy.RGB_AFTER_DIFFERENT_PALETTE_ONLY
 
@@ -196,7 +197,7 @@ class GifModule(IDotMatrixModule):
                     source_durations.append(img.info.get("duration"))
                     frame = img.copy()
 
-                    if frame.size != (canvas_size, canvas_size):
+                    if frame.size != canvas_size:
                         # needs to use NEAREST to to avoid color distortion
                         resample_mode = PILImage.Resampling.NEAREST
                         frame = image_utils.resize_image(
