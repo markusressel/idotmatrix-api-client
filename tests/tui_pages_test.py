@@ -6,6 +6,7 @@ from PIL import Image
 from tests import TestBase
 from tests.tui_test import HAS_TEXTUAL, AppHelpers
 
+from idotmatrix.screensize import ScreenSize
 from idotmatrix.tui.canvas import PixelCanvas
 from idotmatrix.tui.settings import Options, Session
 
@@ -72,6 +73,24 @@ class TestPixelCanvas(TestBase):
         self.assertEqual(BLUE, canvas.get(3, 3))
         self.assertEqual(BLUE, canvas.get(2, 2))
         self.assertEqual(RED, canvas.get(1, 1))
+
+    def test_a_canvas_that_is_wider_than_high(self):
+        # GIVEN
+        canvas = PixelCanvas((48, 24))
+        image = Image.new("RGB", (2, 2), RED)
+        image.putpixel((1, 1), BLUE)
+
+        # WHEN
+        canvas.load(image)
+
+        # THEN
+        self.assertEqual((48, 24), canvas.size)
+        self.assertTrue(canvas.inside(47, 23))
+        self.assertFalse(canvas.inside(23, 24))
+        self.assertEqual(BLUE, canvas.get(24, 12))
+        self.assertEqual(RED, canvas.get(23, 11))
+        self.assertEqual(48 * 24, len(canvas.everything()))
+        self.assertEqual((48, 24), canvas.to_image().size)
 
 
 @unittest.skipUnless(HAS_TEXTUAL, "needs textual")
@@ -233,6 +252,27 @@ class TestPages(AppHelpers, TestBase):
                 sent.setdefault(call.args[0], []).extend(call.args[1])
             self.assertIn((32, 32), sent[(255, 0, 0)])  # the cursor starts in the middle
             self.assertEqual(64 * 64 - 1, len(sent[(0, 0, 0)]))
+
+    async def test_the_canvas_has_the_shape_of_a_24x48_display(self):
+        # GIVEN a display that is 48 pixels wide and 24 high
+        self.client.screen_size = ScreenSize.SIZE_24x48
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # WHEN
+            await pilot.press("1", "space")
+            await self._until(pilot, lambda: self.client.graffiti.set_pixels.await_count > 1)
+
+            # THEN
+            self.assertEqual("Canvas 48x24", app.screen.query_one("#canvas-box").border_title)
+            sent = {}
+            for call in self.client.graffiti.set_pixels.await_args_list:
+                sent.setdefault(call.args[0], []).extend(call.args[1])
+            self.assertIn((24, 12), sent[(255, 0, 0)])  # the cursor starts in the middle
+            self.assertEqual(48 * 24 - 1, len(sent[(0, 0, 0)]))
 
 
 @unittest.skipUnless(HAS_TEXTUAL, "needs textual")

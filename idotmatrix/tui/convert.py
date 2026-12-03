@@ -36,13 +36,14 @@ def is_animated(path: Path) -> bool:
         return image_utils.is_animated(img)
 
 
-def convert(path: Path, canvas_size: int, options: Options) -> Preview:
+def convert(path: Path, canvas_size: int | tuple[int, int], options: Options) -> Preview:
     """
     Converts a file the way an upload does, with the options, and decodes the result. Slow for a long animation, so
-    not for the UI thread.
+    not for the UI thread. `canvas_size` is one number for a square screen, or (width, height).
     """
+    canvas_size = image_utils.canvas_dimensions(canvas_size)
+    screen = next((size for size in ScreenSize if size.value == canvas_size), ScreenSize.SIZE_64x64)
     if is_animated(path):
-        screen = next((size for size in ScreenSize if size.value[0] == canvas_size), ScreenSize.SIZE_64x64)
         module = GifModule(connection_manager=None, screen_size=screen)
         data = module._load_gif_and_adapt_to_canvas(
             file_path=path, canvas_size=canvas_size, resize_mode=options.resize,
@@ -63,9 +64,8 @@ def convert(path: Path, canvas_size: int, options: Options) -> Preview:
     pixels = ImageModule._load_image_and_adapt_to_canvas(
         file_path=path, canvas_size=canvas_size, resize_mode=options.resize, palletize=palletize,
         background_color=options.background_rgb, colors=colors, overlay=options.overlay_for(path))
-    image = PILImage.frombytes("RGB", (canvas_size, canvas_size), bytes(pixels))
+    image = PILImage.frombytes("RGB", canvas_size, bytes(pixels))
     if options.png:
-        screen = next((size for size in ScreenSize if size.value[0] == canvas_size), ScreenSize.SIZE_64x64)
         encoder = ImageModule(connection_manager=None, screen_size=screen)
         size = len(encoder._encode_png(pixels, palette=palletize or colors < 256, colors=colors))
     else:

@@ -70,7 +70,7 @@ class CanvasWidget(Widget):
     def __init__(self, canvas: PixelCanvas, **kwargs):
         super().__init__(**kwargs)
         self.canvas = canvas
-        self.cursor = (canvas.size // 2, canvas.size // 2)
+        self.cursor = (canvas.width // 2, canvas.height // 2)
         self.anchor: tuple[int, int] | None = None
         self.wide = False
         self.on_pointer = None  # called with (x, y, button, started)
@@ -81,10 +81,10 @@ class CanvasWidget(Widget):
         self._shown_marks: set[int] = set()
 
     def get_content_width(self, container: Size, viewport: Size) -> int:
-        return self.canvas.size * (2 if self.wide else 1)
+        return self.canvas.width * (2 if self.wide else 1)
 
     def get_content_height(self, container: Size, viewport: Size, width: int) -> int:
-        return self.canvas.size if self.wide else (self.canvas.size + 1) // 2
+        return self.canvas.height if self.wide else (self.canvas.height + 1) // 2
 
     def set_wide(self, wide: bool) -> None:
         if wide != self.wide:
@@ -112,13 +112,13 @@ class CanvasWidget(Widget):
         """One row of cells. The rows are kept until a pixel in them changes, so a stroke draws a few of them."""
         strip = self._strips.get(row)
         if strip is None:
-            size = self.canvas.size
+            width, height = self.canvas.size
             if self.wide:
                 segments = [Segment("  ", cell_style(self._color_at(x, row), self._color_at(x, row)))
-                            for x in range(size)] if row < size else []
+                            for x in range(width)] if row < height else []
             else:
                 segments = [Segment("▀", cell_style(self._color_at(x, row * 2), self._color_at(x, row * 2 + 1)))
-                            for x in range(size)] if row * 2 < size else []
+                            for x in range(width)] if row * 2 < height else []
             strip = self._strips[row] = Strip(segments)
         return strip
 
@@ -257,7 +257,7 @@ class DrawScreen(PageScreen):
         self._widget.on_pointer = self._pointer
         with Horizontal(id="draw"):
             with Vertical(id="canvas-box") as box:
-                box.border_title = f"Canvas {self.canvas.size}x{self.canvas.size}"
+                box.border_title = f"Canvas {self.canvas.width}x{self.canvas.height}"
                 yield self._widget
             with Vertical(id="side"):
                 with Vertical(id="palette-box") as palette:
@@ -290,9 +290,9 @@ class DrawScreen(PageScreen):
         if self.canvas.size != self.app.canvas_size:  # another display than the canvas was made for
             self.canvas = PixelCanvas(self.app.canvas_size)
             self._widget.canvas = self.canvas
-            self._widget.cursor = (self.canvas.size // 2, self.canvas.size // 2)
+            self._widget.cursor = (self.canvas.width // 2, self.canvas.height // 2)
             self._widget.reset()
-            self.query_one("#canvas-box").border_title = f"Canvas {self.canvas.size}x{self.canvas.size}"
+            self.query_one("#canvas-box").border_title = f"Canvas {self.canvas.width}x{self.canvas.height}"
         self._diy_active = False
         self._fit()
         self._update_palette()
@@ -320,8 +320,8 @@ class DrawScreen(PageScreen):
             box = self.query_one("#canvas-box")
         except NoMatches:
             return
-        size = self.canvas.size
-        self._widget.set_wide(box.size.width - 2 >= size * 2 and box.size.height - 2 >= size)
+        width, height = self.canvas.size
+        self._widget.set_wide(box.size.width - 2 >= width * 2 and box.size.height - 2 >= height)
 
     # drawing
 
@@ -376,8 +376,8 @@ class DrawScreen(PageScreen):
 
     def action_move(self, dx: int, dy: int) -> None:
         x, y = self._widget.cursor
-        size = self.canvas.size
-        self._widget.cursor = (min(max(x + dx, 0), size - 1), min(max(y + dy, 0), size - 1))
+        width, height = self.canvas.size
+        self._widget.cursor = (min(max(x + dx, 0), width - 1), min(max(y + dy, 0), height - 1))
         if self.pen_down:
             self._paint(*self._widget.cursor)
         self._changed()
