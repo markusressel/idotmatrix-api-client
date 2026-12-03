@@ -87,7 +87,8 @@ Rules:
 
 Most commands are answered within a few milliseconds with `05 00 <command> <subcommand> <status>`, where the status
 is `01` if the command was accepted and `00` if the device rejected its arguments. The device accepts a command whose
-arguments are out of range silently, the acknowledgement is the only way to notice.
+arguments are out of range silently, the acknowledgement is the only way to notice. A rejected brightness
+command still turns the screen on if it was off (**verified** on a 64x64, see Heartbeat).
 
 | Command | Sent | Acknowledgement |
 |---|---|---|
@@ -141,12 +142,18 @@ with `05 00 05 02 01` if the password was right (**app**, not tried). The app do
 ### Heartbeat
 
 `ConnectionManager.set_heartbeat(seconds)` detects a link that died silently. After the device has been silent for the
-given time it is sent `05 00 04 80 ff`, a brightness that is out of range. The device rejects it with `05 00 04 80 00`
-and changes nothing (**verified**: the display stayed dimmed through values 200, 255, 0 and 101), which is all that is
-needed to know that it is alive. Any notification also counts. Without an answer within 3 s the link is closed and
-restored by the reconnect logic. Verified on the 64x64 with the power cut: BlueZ reported the lost connection itself
+given time it is sent the set time command (`0b 00 01 80 ...`, the current time). The device answers with its device
+info (`09 00 01 80 ...`). That command was used with the screen on and off, and the reply was identical (**verified**).
+It also keeps the device clock in sync. Any notification also counts. Without an answer within 3 s the link is closed
+and restored by the reconnect logic. Verified on the 64x64 with the power cut: BlueZ reported the lost connection itself
 after about 5 s, so the heartbeat's own detection was not needed there, and the reconnect worked once the device had power
 again. Where the Bluetooth stack takes long to notice a vanished device the heartbeat is the faster way.
+
+An earlier heartbeat sent `05 00 04 80 ff`, a brightness that is out of range. The device rejects it with
+`05 00 04 80 00`. That was thought to change nothing, and a dimmed display did stay dimmed through values 200, 255, 0
+and 101 (**verified**). On a 64x64 whose screen was off, the same command turned the panel back on, even though the
+acknowledgement was still a rejection (**verified**, Home Assistant, a connection that was kept open, a ping about
+every 60 to 80 s). Brightness is no longer used as the ping.
 
 A third party reports the upload acknowledgements of a 32x32 as `01 00 03 00 01` and `01 00 03 00 03`, which
 does not match the 64x64 or the app. (**claim**, probably a transcription error, to be checked on a 32x32)
