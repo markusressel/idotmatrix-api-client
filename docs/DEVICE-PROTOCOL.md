@@ -46,8 +46,8 @@ Known quirks:
 - The device does not resize anything it is sent. Data for a larger screen is cropped to the top-left corner, so
   the host has to scale to the exact screen size. (**verified**) The 24x48 does the same with a GIF of another size: a
   32x32 GIF was drawn 1:1 from the top-left corner, its bottom 8 rows cut off (**verified** by its owner), so GIFs for it
-  are converted to 48x24 frames. That raw RGB (static and DIY images) is read row by row with 48 pixels in a row, like
-  on the square screens, is a **guess**.
+  are converted to 48x24 frames. Raw RGB (static and DIY images) is read row by row with 48 pixels in a row, like on
+  the square screens (**verified** by its owner with a 48x24 test picture). A PNG payload was not tried on it.
 
 ## Acknowledgements on `fa03`
 
