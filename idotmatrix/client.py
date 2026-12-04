@@ -67,6 +67,9 @@ class IDotMatrixClient:
             mac_address = ble_device.address
             self._connection_manager.set_device(ble_device)
         self._screen_size = screen_size
+        # created again when the screen size becomes known, see `text` and `scoreboard`
+        self._text: Optional[TextModule] = None
+        self._scoreboard: Optional[ScoreboardModule] = None
         self.mac_address = mac_address
 
     @property
@@ -176,11 +179,15 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
         )
 
-    @cached_property
+    @property
     def scoreboard(self) -> ScoreboardModule:
-        return ScoreboardModule(
-            connection_manager=self._connection_manager,
-        )
+        """Works without a known screen size, the limit of the counters depends on it once it is known."""
+        if self._scoreboard is None or self._scoreboard.screen_size is not self._screen_size:
+            self._scoreboard = ScoreboardModule(
+                connection_manager=self._connection_manager,
+                screen_size=self._screen_size,
+            )
+        return self._scoreboard
 
     @cached_property
     def system(self) -> SystemModule:
@@ -188,11 +195,15 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
         )
 
-    @cached_property
+    @property
     def text(self) -> TextModule:
-        return TextModule(
-            connection_manager=self._connection_manager,
-        )
+        """Works without a known screen size, the size of the characters depends on it once it is known."""
+        if self._text is None or self._text.screen_size is not self._screen_size:
+            self._text = TextModule(
+                connection_manager=self._connection_manager,
+                screen_size=self._screen_size,
+            )
+        return self._text
 
     async def connect(self):
         """

@@ -7,7 +7,9 @@ from typing import Tuple, Optional
 
 from PIL import Image, ImageDraw, ImageFont
 
+from idotmatrix.connection_manager import ConnectionManager
 from idotmatrix.modules import IDotMatrixModule
+from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import color_utils
 
 
@@ -42,6 +44,21 @@ class TextModule(IDotMatrixModule):
     # must be x05 for 16x32 or x02 for 8x16
     separator = b"\x05\xff\xff\xff"
 
+    def __init__(self, connection_manager: ConnectionManager, screen_size: Optional[ScreenSize] = None):
+        """
+        Args:
+            connection_manager: The connection to the device.
+            screen_size (Optional[ScreenSize]): The size of the screen. A screen with less than 32 rows (16x16, 24x48)
+                only shows the compact 8x16 cell, so the text is drawn in it.
+        """
+        super().__init__(connection_manager)
+        self.screen_size = screen_size
+
+    @property
+    def compact_only(self) -> bool:
+        """Whether the screen is too low for the full 16x32 cell: it shows nothing then (verified on a 24x48)."""
+        return self.screen_size is not None and self.screen_size.height < self.image_height
+
     async def show_text(
         self,
         text: str,
@@ -57,7 +74,8 @@ class TextModule(IDotMatrixModule):
         Displays text on the iDotMatrix device with specified settings.
         Args:
             text (str): The text to display.
-            font_size (int): Size of the font. Defaults to 16.
+            font_size (int): Size of the font. Defaults to 16. On a screen with less than 32 rows (see `compact_only`)
+                the font is made smaller until every character fits in 8x16 pixels.
             font_path (Optional[str]): Path to the font file. Defaults to None, which uses a default font.
             text_mode (TextMode | int): Mode for displaying text. Defaults to TextMode.MARQUEE.
             speed (int): Speed of the text display in percent like the slider of the Android App, which goes from 5 to
@@ -190,6 +208,13 @@ class TextModule(IDotMatrixModule):
             font_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts", "Rain-DRM3.otf")
             font_path = os.path.normpath(font_path)
         font = ImageFont.truetype(font_path, font_size)
+        max_width, max_height = self._largest_glyph(text, font)
+        if self.compact_only:
+            while (max_width > 8 or max_height > 16) and font_size > 1:
+                font_size -= 1
+                font = ImageFont.truetype(font_path, font_size)
+                max_width, max_height = self._largest_glyph(text, font)
+            self.logging.debug(f"the screen only shows 8x16 characters, drawing with font size {font_size}")
 
         # The device protocol supports two fixed per-character cell sizes: a
         # compact 8x16 cell (separator 0x02) and the full 16x32 cell
@@ -200,15 +225,8 @@ class TextModule(IDotMatrixModule):
         # always using the 16x32 cell. Probe every character's bounding box
         # first and use the compact cell for the whole string whenever it
         # fits, to avoid clipping wider/bold fonts that need the full cell.
-        probe_image = Image.new("1", (1, 1), 0)
-        probe_draw = ImageDraw.Draw(probe_image)
-        max_width = max_height = 0
-        for char in text:
-            _, _, w, h = probe_draw.textbbox((0, 0), text=char, font=font)
-            max_width = max(max_width, w)
-            max_height = max(max_height, h)
-
-        if max_width <= 8 and max_height <= 16:
+        # A screen with less than 32 rows only shows the compact cell.
+        if self.compact_only or (max_width <= 8 and max_height <= 16):
             cell_width, cell_height, separator = 8, 16, bytes([0x02, 0xFF, 0xFF, 0xFF])
         else:
             cell_width, cell_height, separator = self.image_width, self.image_height, self.separator
@@ -232,3 +250,14 @@ class TextModule(IDotMatrixModule):
                         bitmap.append(byte)
             byte_stream.extend(separator + bitmap)
         return byte_stream
+
+    @staticmethod
+    def _largest_glyph(text: str, font: ImageFont.FreeTypeFont) -> Tuple[int, int]:
+        """The largest width and height of the characters of the text, as they are drawn at (0, 0)."""
+        probe_draw = ImageDraw.Draw(Image.new("1", (1, 1), 0))
+        max_width = max_height = 0
+        for char in text:
+            _, _, w, h = probe_draw.textbbox((0, 0), text=char, font=font)
+            max_width = max(max_width, w)
+            max_height = max(max_height, h)
+        return max_width, max_height

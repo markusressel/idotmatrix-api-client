@@ -129,6 +129,23 @@ class TestIDotMatrixClient(TestBase):
         self.assertEqual(ScreenSize.SIZE_16x16, client.gif.screen_size)
         self.assertEqual(ScreenSize.SIZE_16x16, client.image.screen_size)
         self.assertIs(client.gif, client.alarm._gif)
+        self.assertEqual(ScreenSize.SIZE_16x16, client.text.screen_size)
+        self.assertEqual(ScreenSize.SIZE_16x16, client.scoreboard.screen_size)
+
+    async def test_text_and_scoreboard_get_the_screen_size_once_it_is_detected(self):
+        # GIVEN
+        self._device_answers(screen_type=6)
+        client = IDotMatrixClient(mac_address=ADDRESS)
+        self.assertIsNone(client.text.screen_size)
+        self.assertIsNone(client.scoreboard.screen_size)
+
+        # WHEN
+        await client.connect()
+
+        # THEN
+        self.assertEqual(ScreenSize.SIZE_24x48, client.text.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, client.scoreboard.screen_size)
+        self.assertIs(client.text, client.text)
 
     async def test_connect_with_address(self):
         client = IDotMatrixClient(screen_size=ScreenSize.SIZE_32x32, mac_address=ADDRESS)

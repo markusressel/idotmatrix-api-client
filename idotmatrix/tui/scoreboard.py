@@ -141,9 +141,14 @@ class ScoreboardForm(VerticalScroll, can_focus=True):
 
     def change(self, delta: int) -> None:
         counter = self._counters[self._selected]
-        counter.count = min(max(counter.count + delta, 0), MAX_COUNT)
+        counter.count = min(max(counter.count + delta, 0), self._max_count())
         counter.refresh_count()
         self._send_soon()
+
+    def _max_count(self) -> int:
+        """The limit of the display (99 on the 24x48), or MAX_COUNT while no display is known."""
+        client = getattr(self.app, "client", None)
+        return client.scoreboard.max_count if client is not None else MAX_COUNT
 
     def action_change(self, delta: int) -> None:
         self.change(delta)
