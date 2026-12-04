@@ -3,6 +3,7 @@ import zlib
 from unittest.mock import AsyncMock
 
 from idotmatrix.modules.text import TextModule, TextColorMode, TextMode
+from idotmatrix.screensize import ScreenSize
 from tests import TestBase
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "idotmatrix", "fonts")
@@ -46,6 +47,57 @@ class TestTextModule(TestBase):
             ),
             response=False,
         )
+
+
+class TestTextOnLowScreens(TestBase):
+    """A screen with less than 32 rows shows nothing in the 16x32 cell (verified on a 24x48), only 8x16."""
+
+    def _bitmaps(self, screen_size, text="Hello 123", font_size=16):
+        under_test = TextModule(connection_manager=AsyncMock(), screen_size=screen_size)
+        return under_test._string_to_bitmaps(text=text, font_path=FONT, font_size=font_size)
+
+    async def test_the_24x48_uses_the_compact_cell_for_a_large_font(self):
+        # WHEN
+        result = self._bitmaps(ScreenSize.SIZE_24x48)
+
+        # THEN
+        self.assertEqual(COMPACT_CHAR_SIZE * 9, len(result))
+        for i in range(9):
+            self.assertEqual(COMPACT_SEPARATOR, bytes(result[i * COMPACT_CHAR_SIZE:i * COMPACT_CHAR_SIZE + 4]))
+
+    async def test_the_16x16_uses_the_compact_cell_for_a_large_font(self):
+        # WHEN
+        result = self._bitmaps(ScreenSize.SIZE_16x16)
+
+        # THEN
+        self.assertEqual(COMPACT_CHAR_SIZE * 9, len(result))
+
+    async def test_the_font_is_made_smaller_until_it_fits(self):
+        # GIVEN
+        under_test = TextModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_24x48)
+
+        # WHEN
+        result = under_test._string_to_bitmaps(text="W", font_path=FONT, font_size=40)
+
+        # THEN the character is drawn, not clipped to an empty or full cell
+        bitmap = bytes(result[4:COMPACT_CHAR_SIZE])
+        self.assertNotEqual(bytes(16), bitmap)
+        self.assertEqual(COMPACT_CHAR_SIZE, len(result))
+
+    async def test_a_small_font_is_not_changed(self):
+        # GIVEN
+        unsized = TextModule(connection_manager=AsyncMock())
+
+        # WHEN
+        result = self._bitmaps(ScreenSize.SIZE_24x48, font_size=8)
+
+        # THEN
+        self.assertEqual(unsized._string_to_bitmaps(text="Hello 123", font_path=FONT, font_size=8), result)
+
+    async def test_the_32x32_and_64x64_still_use_the_full_cell(self):
+        for screen_size in (ScreenSize.SIZE_32x32, ScreenSize.SIZE_64x64):
+            with self.subTest(screen_size=screen_size):
+                self.assertEqual(FULL_CHAR_SIZE * 9, len(self._bitmaps(screen_size)))
 
 
 class TestTextCellSelection(TestBase):

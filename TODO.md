@@ -64,12 +64,13 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [x] Deleting slots (`MaterialsModule.clear`, the command behind `GifModule.clear_storage`) works on a 64x64
 - [ ] Do stored slots survive a power cycle? How many items fit (is there a size limit besides the 12 slots)?
 - [ ] Uploads on 16x16 and 32x32 devices (tests only use mocks for those sizes)
-- [ ] 24x48 (screen type 6): GIFs of 48x24 fill the screen (a 32x32 GIF was drawn 1:1 at the top-left) and raw RGB
-  is read row by row with 48 pixels in a row (both verified). Still to check: a PNG payload, and how the alarm, the
-  drawing (graffiti coordinates) and the text look on it
-
-## 6. Ideas to try on a device
-
+- [ ] 24x48 (screen type 6): GIFs of 48x24 fill the screen (a 32x32 GIF was drawn 1:1 at the top-left), raw RGB is
+  read row by row with 48 pixels in a row, a 48x24 PNG fills the screen, text only shows in the 8x16 cell and the
+  scoreboard only up to 99 (all verified by its owner). Still to check: the alarm and the drawing (graffiti coordinates)
+- [ ] Scoreboard: the limit of 999 comes from the original library. Try 345 on the 64x64, 32x32 and 16x16; the 24x48
+  shows wrong numbers above 99, so `ScoreboardModule` clamps to 99 there
+- [ ] Text with the 16x32 cell on a 16x16: assumed to be blank like on the 24x48 (an integration had to keep the text in
+  8x16 there), so `TextModule` uses 8x16 on every screen with less than 32 rows
 - [x] PNG payload: works on a 64x64 (static and DIY), saves 0.2-0.4 s per upload, the default of `show_image_file` since raw uploads leave a stray dark red pixel at the second LED of the first row. Still to check: 16x16 and 32x32 devices (assumed to behave the same), whether the official app shows the pixel as well
 - [x] Acknowledgements of normal commands: `send_bytes` waits for them by default for the commands in `util/command_ack.py`
 - [x] Heartbeat that detects a silently dead link (`set_heartbeat`, enabled by `DigitalPictureFrame`). Its own dead-link detection is only tested with mocks, BlueZ noticed the power loss first; try it on another platform or with a device that is out of range instead of switched off

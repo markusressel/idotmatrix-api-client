@@ -171,6 +171,7 @@ def _device_client(client):
     }.items():
         for method in methods:
             setattr(getattr(client, module), method, AsyncMock())
+    client.scoreboard.max_count = 999
     client.image.set_mode = AsyncMock()
     client.image.show_image_pixeldata = AsyncMock()
 

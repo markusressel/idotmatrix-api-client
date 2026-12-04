@@ -47,7 +47,7 @@ Known quirks:
   the host has to scale to the exact screen size. (**verified**) The 24x48 does the same with a GIF of another size: a
   32x32 GIF was drawn 1:1 from the top-left corner, its bottom 8 rows cut off (**verified** by its owner), so GIFs for it
   are converted to 48x24 frames. Raw RGB (static and DIY images) is read row by row with 48 pixels in a row, like on
-  the square screens (**verified** by its owner with a 48x24 test picture). A PNG payload was not tried on it.
+  the square screens (**verified** by its owner with a 48x24 test picture). A 48x24 PNG fills the screen as well (**verified** by its owner).
 
 ## Acknowledgements on `fa03`
 
@@ -104,13 +104,17 @@ arguments are out of range silently, the acknowledgement is the only way to noti
 | effect | `... 03 02 ...` | `05 00 03 02 01` |
 | countdown | `07 00 08 80 ...` | `05 00 08 80 01` |
 | chronograph | `05 00 09 80 ...` | `05 00 09 80 01` |
-| scoreboard | `08 00 0a 80 ...` | `05 00 0a 80 01` |
+| scoreboard | `08 00 0a 80 ...` (two counters, 2 bytes each, little endian) | `05 00 0a 80 01` |
 | microphone mode | `06 00 0b 80 ...` | `05 00 0b 80 01` |
 | screen on | `05 00 07 01 01` | `05 00 07 01 01` |
 | freeze (it toggles) | `04 00 03 00` | `05 00 03 00 00`, then `05 00 03 00 01` for the second call (**guess**: the new state) |
 | text | upload | `05 00 03 00 03` (the upload acknowledgement, type 3 finished) |
 | set time | `0b 00 01 80 ...` | `09 00 01 80 05 09 01 04 00`, the device info, see below |
 | countdown off after the countdown has ended | `07 00 08 80 00 ...` | `05 00 04 80 01` once, the acknowledgement of a brightness command (**guess**: the device restores the brightness when a countdown ends). Stopping a running countdown is acknowledged normally, `05 00 08 80 01` |
+
+The scoreboard is drawn by the device. The 24x48 shows both counters up to 99, 345 came out as wrong numbers (**verified**
+by its owner), so `ScoreboardModule` clamps to 99 there. The limit of 999 for the other sizes comes from the original
+library and was not tried. (**claim**)
 
 No acknowledgement came for `set_speed`, `set_joint`, an unknown command (`05 00 63 80 01`) and a command whose length
 byte does not match (`09 00 04 80 32`). Knocking on the display or other events do not produce notifications either.
@@ -322,6 +326,10 @@ Two cell sizes exist, chosen for the whole string:
 |---|---|---|---|
 | compact 8x16 | `02 ff ff ff` | 16 bytes | 20 bytes |
 | full 16x32 | `05 ff ff ff` | 64 bytes | 68 bytes |
+
+The 24x48 shows nothing with the 16x32 cell, which is higher than its 24 rows; the 8x16 cell scrolls fine (**verified** by
+its owner). `TextModule` therefore uses 8x16 on every screen with less than 32 rows and makes the font smaller until each
+character fits. That includes the 16x16 (**guess**, an integration keeps its text within 8x16 there as well).
 
 The number of characters in the metadata must be the real number of characters. Counting separators found 0 in compact
 mode because the bytes of a bitmap can contain anything, and the device then showed 4 characters of "Hello 123".
