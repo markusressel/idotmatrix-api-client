@@ -152,6 +152,15 @@ class TestConvert(TestBase):
 
             self.assertNotEqual(plain.frames[0].tobytes(), labelled.frames[0].tobytes())
 
+    def test_a_24x48_screen(self):
+        with TemporaryDirectory() as tmp:
+            _make_pictures(Path(tmp))
+            for name in ("a.gif", "b2.png", "b10.jpg"):
+                with self.subTest(name=name):
+                    preview = convert.convert(Path(tmp) / name, ScreenSize.SIZE_24x48.value, Options())
+
+                    self.assertEqual({(48, 24)}, {frame.size for frame in preview.frames})
+
 
 @unittest.skipUnless(HAS_TEXTUAL, "needs textual")
 class TestRender(TestBase):
@@ -177,6 +186,16 @@ class TestRender(TestBase):
         lines = text.plain.splitlines()
         self.assertEqual(5, len(lines))
         self.assertEqual(10, len(lines[0]))
+
+    def test_a_wide_picture_keeps_its_shape(self):
+        from idotmatrix.tui.preview import render_frame
+
+        for columns, rows, expected in ((80, 24, (48, 12)), (24, 24, (24, 6)), (80, 6, (24, 6))):
+            with self.subTest(columns=columns, rows=rows):
+                text = render_frame(Image.new("RGB", (48, 24), (1, 2, 3)), columns, rows)
+
+                lines = text.plain.splitlines()
+                self.assertEqual(expected, (len(lines[0]), len(lines)))
 
     def test_all_pixels_get_the_same_width(self):
         from idotmatrix.tui.preview import render_frame
@@ -289,7 +308,7 @@ class TestApp(AppHelpers, TestBase):
             await self._settle(pilot)
 
             self.assertEqual("connected", app.connection)
-            self.assertEqual(64, app.canvas_size)
+            self.assertEqual((64, 64), app.canvas_size)
             self.client.connect.assert_awaited_once()
             self.assertEqual(
                 [str(self.folder / "a.gif"), str(self.folder / "b2.png"), str(self.folder / "b10.jpg")],

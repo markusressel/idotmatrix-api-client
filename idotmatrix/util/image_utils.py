@@ -78,6 +78,23 @@ def pad_palette(image: PILImage.Image, size: int = 256) -> PILImage.Image:
     return image
 
 
+def canvas_dimensions(canvas_size: int | tuple[int, int]) -> tuple[int, int]:
+    """
+    The (width, height) of a canvas, given as one number for a square canvas or as (width, height).
+
+    :raises ValueError: if the size is not a positive number or a pair of them.
+    """
+    if isinstance(canvas_size, int) and not isinstance(canvas_size, bool):
+        dimensions = (canvas_size, canvas_size)
+    elif isinstance(canvas_size, (tuple, list)) and len(canvas_size) == 2:
+        dimensions = tuple(canvas_size)
+    else:
+        raise ValueError(f"canvas_size must be a number or (width, height), got: {canvas_size!r}")
+    if not all(isinstance(side, int) and not isinstance(side, bool) and side > 0 for side in dimensions):
+        raise ValueError(f"canvas_size must be positive, got: {canvas_size!r}")
+    return dimensions
+
+
 class ResizeMode(Enum):
     """
     Enum for resize modes.
@@ -89,7 +106,7 @@ class ResizeMode(Enum):
 
 def resize_image(
     image: PILImage.Image,
-    canvas_size: int,
+    canvas_size: int | tuple[int, int],
     resize_mode: ResizeMode,
     resample_mode: PILImage.Resampling,
     background_color: tuple[int, int, int] = (0, 0, 0),
@@ -99,21 +116,22 @@ def resize_image(
     Resize an image to a specific size.
 
     :param image: The input image to be resized.
-    :param canvas_size: The (square) size of the canvas to fit the image into.
+    :param canvas_size: The size of the canvas to fit the image into, one number for a square canvas or (width, height).
     :param resize_mode: The mode to use for resizing the image (ResizeMode.FIT, ResizeMode.FILL, ResizeMode.STRETCH).
     :param resample_mode: The resampling mode to use for resizing (e.g., PILImage.Resampling.LANCZOS).
     :param background_color: The color to fill the background with if the image does not fill the whole canvas.
     :param mode: The mode to use for the new image (default is "RGB").
-    :return: The resized image.
+    :return: The resized image, exactly the size of the canvas.
     """
+    width, height = canvas_dimensions(canvas_size)
     if resize_mode == ResizeMode.FIT:
         # if the dimensions of the frame are not equal to the pixel size, resize it while maintaining the aspect ratio
         # and adding a black background if necessary.
-        ratio = min(canvas_size / image.width, canvas_size / image.height)
+        ratio = min(width / image.width, height / image.height)
         # at least one pixel, a very wide or tall picture would be 0 pixels high on a small screen
         new_size = (
-            min(canvas_size, max(1, round(image.width * ratio))),
-            min(canvas_size, max(1, round(image.height * ratio))),
+            min(width, max(1, round(image.width * ratio))),
+            min(height, max(1, round(image.height * ratio))),
         )
         image = image.resize(
             size=new_size,
@@ -122,11 +140,11 @@ def resize_image(
     elif resize_mode == ResizeMode.FILL:
         # if the dimensions of the frame are not equal to the pixel size, resize it to fill the canvas
         # this might crop the image, but maintains aspect ratio
-        ratio = max(canvas_size / image.width, canvas_size / image.height)
+        ratio = max(width / image.width, height / image.height)
         # never smaller than the canvas, rounding down would leave a stripe of background
         new_size = (
-            max(canvas_size, round(image.width * ratio)),
-            max(canvas_size, round(image.height * ratio)),
+            max(width, round(image.width * ratio)),
+            max(height, round(image.height * ratio)),
         )
         image = image.resize(
             size=new_size,
@@ -134,40 +152,40 @@ def resize_image(
         )
         # crop anything that is outside the canvas size
         box = (
-            (image.width - canvas_size) // 2,
-            (image.height - canvas_size) // 2,
-            (image.width + canvas_size) // 2,
-            (image.height + canvas_size) // 2,
+            (image.width - width) // 2,
+            (image.height - height) // 2,
+            (image.width + width) // 2,
+            (image.height + height) // 2,
         )
         image = image.crop(box)
     elif resize_mode == ResizeMode.STRETCH:
         # if the dimensions of the frame are not equal to the pixel size, stretch it to fit the canvas
         # and add a black background if necessary.
         image = image.resize(
-            size=(canvas_size, canvas_size),
+            size=(width, height),
             resample=resample_mode,
         )
 
     # convert transparent pixels to the background color
     new_image = PILImage.new(
         mode="RGBA",
-        size=(canvas_size, canvas_size),
+        size=(width, height),
         color=background_color
     )
     new_image.paste(
         im=image,
-        box=((canvas_size - image.width) // 2, (canvas_size - image.height) // 2),
+        box=((width - image.width) // 2, (height - image.height) // 2),
         mask=image.convert("RGBA")
     )
     image = new_image
 
     # ensure exact image dimensions
-    # ensure the image is always exactly canvas_size x canvas_size pixels and
+    # ensure the image is always exactly width x height pixels and
     # fill the background behind the image with background_color, if the image doesn't fill the whole canvas
-    new_img = PILImage.new(mode, (canvas_size, canvas_size), background_color)
+    new_img = PILImage.new(mode, (width, height), background_color)
     new_img.paste(
         im=image,
-        box=((canvas_size - image.width) // 2, (canvas_size - image.height) // 2)
+        box=((width - image.width) // 2, (height - image.height) // 2)
     )
     image = new_img
 

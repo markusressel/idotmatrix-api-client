@@ -158,7 +158,7 @@ class IDotMatrixApp(App):
         self._client_factory = client_factory
         self.client: IDotMatrixClient | None = None
         self.connection = "connecting"
-        self.canvas_size = DEFAULT_CANVAS_SIZE
+        self.canvas_size = (DEFAULT_CANVAS_SIZE, DEFAULT_CANVAS_SIZE)  # (width, height)
         self.marked: list[Path] = []
         self.text_filter = ""
         self._busy: Worker | None = None
@@ -609,11 +609,12 @@ class IDotMatrixApp(App):
             warning = self.main_screen.query_one("#preview-warning", Static)
         except NoMatches:  # the app is closing
             return
-        too_small = event.actual > event.shown > 0
+        (shown_width, shown_height), (actual_width, actual_height) = event.shown, event.actual
+        too_small = actual_width > shown_width > 0
         warning.set_class(too_small, "visible")
         if too_small:
-            warning.update(f"⚠ too small: drawn at {event.shown}x{event.shown} of {event.actual}x{event.actual} pixels, "
-                           "enlarge the terminal for an exact picture")
+            warning.update(f"⚠ too small: drawn at {shown_width}x{shown_height} of {actual_width}x{actual_height} "
+                           "pixels, enlarge the terminal for an exact picture")
 
     def _update_info(self) -> None:
         path = self._previewed
@@ -638,7 +639,7 @@ class IDotMatrixApp(App):
         text.append(symbols.get(self.connection, "○"), style=STATUS_COLORS.get(self.connection, "grey62"))
         text.append(f" {self.connection}")
         if self.connection == "connected":
-            text.append(f" {self.canvas_size}x{self.canvas_size}")
+            text.append(f" {self.canvas_size[0]}x{self.canvas_size[1]}")
         if self.session.address:
             known = self.session.device(self.session.address)
             name = self._device_names.get(self.session.address) or (known.name if known else "")
@@ -660,7 +661,7 @@ class IDotMatrixApp(App):
             self.client = self._client_factory(self.session.address)
             await self._connect_client()
             size = self.client.screen_size
-            self.canvas_size = size.value[0] if isinstance(size, ScreenSize) else DEFAULT_CANVAS_SIZE
+            self.canvas_size = size.value if isinstance(size, ScreenSize) else (DEFAULT_CANVAS_SIZE, DEFAULT_CANVAS_SIZE)
             self.connection = "connected"
             address = self.session.address
             if address:

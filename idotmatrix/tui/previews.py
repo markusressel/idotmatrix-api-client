@@ -109,7 +109,7 @@ class TextPreview(Static):
 
     def show(self, values: dict) -> None:
         try:
-            columns = self.app.canvas_size
+            columns = self.app.canvas_size[0]
             text, note = render_text(values["text"], values["font_size"], values["color_mode"], values["color"],
                                      values.get("background"), columns)
         except Exception as e:  # a font size the font cannot draw, an empty text

@@ -9,6 +9,7 @@ SCREEN_TYPES = {
     1: ScreenSize.SIZE_16x16,
     3: ScreenSize.SIZE_32x32,
     4: ScreenSize.SIZE_64x64,
+    6: ScreenSize.SIZE_24x48,  # 48 wide, 24 high
 }
 
 

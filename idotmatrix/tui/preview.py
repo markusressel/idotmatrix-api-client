@@ -53,9 +53,18 @@ def columns_per_pixel(aspect: float) -> int:
     return 2 if aspect >= WIDE_PIXEL_ASPECT else 1
 
 
-def fitted_side(image_side: int, max_columns: int, max_rows: int, aspect: float = 2.0) -> int:
-    """How many pixels per side of the picture fit in the space."""
-    return max(1, min(image_side, max_columns // columns_per_pixel(aspect), max_rows * 2))
+def fit_within(width: int, height: int, max_width: int, max_height: int) -> tuple[int, int]:
+    """The size of a picture scaled down (never up) to fit in the space, keeping its aspect ratio."""
+    if width <= max_width and height <= max_height:
+        return width, height
+    if max_width * height <= max_height * width:  # the width is what limits it
+        return max(1, max_width), max(1, height * max_width // width)
+    return max(1, width * max_height // height), max(1, max_height)
+
+
+def fitted_size(image_size: tuple[int, int], max_columns: int, max_rows: int, aspect: float = 2.0) -> tuple[int, int]:
+    """How many pixels (width, height) of the picture fit in the space."""
+    return fit_within(*image_size, max_columns // columns_per_pixel(aspect), max_rows * 2)
 
 
 def render_frame(image: PILImage.Image, max_columns: int, max_rows: int, aspect: float = 2.0) -> Text:
@@ -65,29 +74,32 @@ def render_frame(image: PILImage.Image, max_columns: int, max_rows: int, aspect:
     `detect_pixel_image` for the exact way.
     """
     per_pixel = columns_per_pixel(aspect)
-    side = fitted_side(image.width, max_columns, max_rows, aspect)
-    if side != image.width or side != image.height:
-        image = image.resize((side, side), PILImage.Resampling.NEAREST)
+    width, height = fitted_size(image.size, max_columns, max_rows, aspect)
+    if (width, height) != image.size:
+        image = image.resize((width, height), PILImage.Resampling.NEAREST)
     image = image.convert("RGB")
     pixels = image.load()
-    columns = side * per_pixel
+    columns = width * per_pixel
     text = Text(no_wrap=True, overflow="crop")
-    for y in range(0, side, 2):
+    for y in range(0, height, 2):
         for column in range(columns):
             x = column // per_pixel
             top = pixels[x, y]
-            bottom = pixels[x, y + 1] if y + 1 < side else (0, 0, 0)
+            bottom = pixels[x, y + 1] if y + 1 < height else (0, 0, 0)
             text.append(HALF_BLOCK, Style(color=f"rgb({top[0]},{top[1]},{top[2]})",
                                           bgcolor=f"rgb({bottom[0]},{bottom[1]},{bottom[2]})"))
-        if y + 2 < side:
+        if y + 2 < height:
             text.append("\n")
     return text
 
 
 class Fitted(Message):
-    """The picture was drawn with `shown` pixels per side of the `actual` ones (equal if it fits, 0 if no picture)."""
+    """
+    The picture was drawn with `shown` (width, height) pixels of the `actual` ones (equal if it fits, (0, 0) if there
+    is no picture).
+    """
 
-    def __init__(self, shown: int, actual: int):
+    def __init__(self, shown: tuple[int, int], actual: tuple[int, int]):
         super().__init__()
         self.shown = shown
         self.actual = actual
@@ -164,13 +176,13 @@ class PreviewWidget(_Player, Static):
         self._stop()
         self._frames, self._durations = [], []
         self.update(message)
-        self.post_message(Fitted(0, 0))
+        self.post_message(Fitted((0, 0), (0, 0)))
 
     def _draw(self) -> None:
         size = self.size
         if size.width and size.height:
-            actual = self._frames[self._index].width
-            self.post_message(Fitted(fitted_side(actual, size.width, size.height, self._aspect), actual))
+            actual = self._frames[self._index].size
+            self.post_message(Fitted(fitted_size(actual, size.width, size.height, self._aspect), actual))
             self.update(render_frame(self._frames[self._index], size.width, size.height, self._aspect))
 
 
@@ -225,7 +237,7 @@ class PixelPreviewWidget(_Player, Vertical):
         self._pixels.image = None
         self._label.display = True
         self._label.update(message)
-        self.post_message(Fitted(0, 0))
+        self.post_message(Fitted((0, 0), (0, 0)))
 
     def _draw(self) -> None:
         size = self.size
@@ -234,10 +246,10 @@ class PixelPreviewWidget(_Player, Vertical):
         from textual_image.widget import get_cell_size
         cell = get_cell_size()
         frame = self._frames[self._index]
-        side = frame.width
-        room = min(size.width * cell.width, size.height * cell.height)
-        factor = max(1, room // side)
-        self.post_message(Fitted(min(side, room), side))
+        room_width, room_height = size.width * cell.width, size.height * cell.height
+        factor = max(1, min(room_width // frame.width, room_height // frame.height))
+        self.post_message(Fitted(fit_within(frame.width, frame.height, room_width, room_height), frame.size))
         self._label.display = False
         self._pixels.display = True
-        self._pixels.image = frame.convert("RGB").resize((side * factor, side * factor), PILImage.Resampling.NEAREST)
+        self._pixels.image = frame.convert("RGB").resize(
+            (frame.width * factor, frame.height * factor), PILImage.Resampling.NEAREST)

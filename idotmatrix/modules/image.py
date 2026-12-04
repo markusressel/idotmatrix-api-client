@@ -85,7 +85,7 @@ class ImageModule(IDotMatrixModule):
         pixel_data = await asyncio.to_thread(
             self._load_image_and_adapt_to_canvas,
             file_path=file_path,
-            canvas_size=self.screen_size.value[0],  # assuming square canvas, so width == height
+            canvas_size=self.screen_size.value,
             resize_mode=resize_mode,
             palletize=palletize,
             background_color=background_color,
@@ -95,7 +95,7 @@ class ImageModule(IDotMatrixModule):
     @staticmethod
     def _load_image_and_adapt_to_canvas(
         file_path: PathLike | str,
-        canvas_size: int,
+        canvas_size: int | Tuple[int, int],
         resize_mode: image_utils.ResizeMode,
         palletize: bool,
         background_color: Tuple[int, int, int],
@@ -103,17 +103,18 @@ class ImageModule(IDotMatrixModule):
         overlay: TextOverlay | None = None,
     ) -> bytearray:
         """
-        Loads an image from a file, resizes it to fit within a square canvas of pixel_size x pixel_size,
+        Loads an image from a file, resizes it to the size of the canvas,
         and applies a black background if the image is smaller than the canvas size.
         Args:
             file_path (str): Path to the image file.
-            canvas_size (int): Size of the square canvas in pixels.
+            canvas_size (int | Tuple[int, int]): Size of the canvas in pixels, one number for a square canvas or
+                (width, height).
             palletize (bool): If True, the image will be converted to a palette-based image.
             background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
             colors (int): The number of colors of the palette that `palletize` reduces the image to.
             overlay (TextOverlay, optional): A text that is drawn on top of the image.
         Returns:
-            bytearray: A bytearray containing the raw pixel data of the processed image in RGB format.
+            bytearray: A bytearray containing the raw pixel data of the processed image in RGB format, row by row.
         """
         if background_color is None or len(background_color) != 3:
             raise ValueError("background_color must be a tuple of three integers (R, G, B)")
@@ -199,7 +200,7 @@ class ImageModule(IDotMatrixModule):
         pixel_data = await asyncio.to_thread(
             self._load_image_and_adapt_to_canvas,
             file_path=file_path,
-            canvas_size=self.screen_size.value[0],  # assuming square canvas, so width == height
+            canvas_size=self.screen_size.value,
             resize_mode=resize_mode,
             palletize=palletize,
             background_color=background_color,
@@ -232,8 +233,7 @@ class ImageModule(IDotMatrixModule):
             palette: If True, the PNG uses a palette of up to 256 colors, which is smaller, but changes the colors of
                 images with more than 256 of them.
         """
-        size = self.screen_size.value[0]
-        img = PILImage.frombytes("RGB", (size, size), bytes(pixel_data))
+        img = PILImage.frombytes("RGB", self.screen_size.value, bytes(pixel_data))
         if palette:
             img = img.quantize(colors, dither=PILImage.Dither.NONE)
         buffer = io.BytesIO()
@@ -303,17 +303,17 @@ class ImageModule(IDotMatrixModule):
         Args:
             pixel_colors (List[Tuple[int, int, int]]): List of tuples representing RGB pixel values.
                 Each tuple should contain three integers (R, G, B) in the range 0-255.
-                The length of this list must match the square of the screen size (pixel_size * pixel_size).
+                One for each pixel of the screen (width * height), row by row.
         """
         pixel_data = self._pixel_colors_to_bytes(pixel_colors)
 
         return await self._send_diy_image_data(pixel_data)
 
     def _pixel_colors_to_bytes(self, pixel_colors: List[Tuple[int, int, int] | int | str]) -> bytearray:
-        pixel_size = self.screen_size.value[0]  # assuming square canvas, so width == height
-        if len(pixel_colors) != pixel_size * pixel_size:
+        width, height = self.screen_size.value
+        if len(pixel_colors) != width * height:
             raise ValueError(
-                f"pixel_data must contain exactly {pixel_size * pixel_size} pixels (quared pixel_size), got: {len(pixel_colors)}"
+                f"pixel_data must contain exactly {width * height} pixels ({width}x{height}), got: {len(pixel_colors)}"
             )
 
         # parse the pixel_colors to ensure they are in RGB format

@@ -1,26 +1,34 @@
 from PIL import Image as PILImage
 
+from idotmatrix.util.image_utils import canvas_dimensions
+
 Color = tuple[int, int, int]
 BLACK: Color = (0, 0, 0)
 MAX_UNDO = 100
 
 
 class PixelCanvas:
-    """A square picture to draw on, with undo, and a record of what changed since it was last sent to the display."""
+    """A picture to draw on, with undo, and a record of what changed since it was last sent to the display."""
 
-    def __init__(self, size: int):
-        self.size = size
-        self._pixels: list[list[Color]] = [[BLACK] * size for _ in range(size)]
+    def __init__(self, size: int | tuple[int, int]):
+        """`size` is one number for a square canvas, or (width, height)."""
+        self.width, self.height = canvas_dimensions(size)
+        self._pixels: list[list[Color]] = [[BLACK] * self.width for _ in range(self.height)]
         self._undo: list[list[list[Color]]] = []
         self._redo: list[list[list[Color]]] = []
         self._dirty: set[tuple[int, int]] = set()
         self._touched: set[int] = set()
 
+    @property
+    def size(self) -> tuple[int, int]:
+        """(width, height)"""
+        return self.width, self.height
+
     def get(self, x: int, y: int) -> Color:
         return self._pixels[y][x]
 
     def inside(self, x: int, y: int) -> bool:
-        return 0 <= x < self.size and 0 <= y < self.size
+        return 0 <= x < self.width and 0 <= y < self.height
 
     # changing
 
@@ -79,17 +87,17 @@ class PixelCanvas:
             stack.extend(((px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)))
 
     def clear(self) -> None:
-        for y in range(self.size):
-            for x in range(self.size):
+        for y in range(self.height):
+            for x in range(self.width):
                 self.set(x, y, BLACK)
 
     def load(self, image: PILImage.Image) -> None:
         """Replaces the picture, scaled to the canvas without smoothing, so pixel art stays sharp."""
         rgb = image.convert("RGB")
-        if rgb.size != (self.size, self.size):
-            rgb = rgb.resize((self.size, self.size), PILImage.Resampling.NEAREST)
-        for y in range(self.size):
-            for x in range(self.size):
+        if rgb.size != self.size:
+            rgb = rgb.resize(self.size, PILImage.Resampling.NEAREST)
+        for y in range(self.height):
+            for x in range(self.width):
                 self.set(x, y, rgb.getpixel((x, y)))
 
     # undo
@@ -105,8 +113,8 @@ class PixelCanvas:
             return False
         target.append([row[:] for row in self._pixels])
         state = source.pop()
-        for y in range(self.size):
-            for x in range(self.size):
+        for y in range(self.height):
+            for x in range(self.width):
                 self.set(x, y, state[y][x])
         return True
 
@@ -126,12 +134,12 @@ class PixelCanvas:
 
     def everything(self) -> dict[tuple[int, int], Color]:
         self._dirty.clear()
-        return {(x, y): self._pixels[y][x] for y in range(self.size) for x in range(self.size)}
+        return {(x, y): self._pixels[y][x] for y in range(self.height) for x in range(self.width)}
 
     # as a picture
 
     def to_image(self) -> PILImage.Image:
-        image = PILImage.new("RGB", (self.size, self.size))
+        image = PILImage.new("RGB", self.size)
         image.putdata([pixel for row in self._pixels for pixel in row])
         return image
 

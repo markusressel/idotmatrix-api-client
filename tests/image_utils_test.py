@@ -82,3 +82,81 @@ class TestPadPalette(TestBase):
     def test_custom_size(self):
         image = PILImage.new("RGB", (4, 4), (10, 20, 30)).quantize(colors=2)
         self.assertEqual(16 * 3, len(image_utils.pad_palette(image, size=16).getpalette()))
+
+
+class TestResizeToRectangle(TestBase):
+    """A screen that is 48 pixels wide and 24 high, given as (width, height)."""
+
+    CANVAS = (48, 24)
+
+    def test_canvas_dimensions(self):
+        self.assertEqual((16, 16), image_utils.canvas_dimensions(16))
+        self.assertEqual((48, 24), image_utils.canvas_dimensions((48, 24)))
+        self.assertEqual((48, 24), image_utils.canvas_dimensions([48, 24]))
+
+    def test_canvas_dimensions_rejects_invalid_sizes(self):
+        for size in (0, -1, True, 1.5, "48x24", (48,), (48, 24, 1), (48, 0), (48.0, 24), None):
+            with self.subTest(size=size):
+                with self.assertRaises(ValueError):
+                    image_utils.canvas_dimensions(size)
+
+    def test_fit_centers_a_square_picture(self):
+        # GIVEN a square picture
+        image = PILImage.new("RGB", (32, 32), (255, 0, 0))
+
+        # WHEN
+        result = image_utils.resize_image(image, self.CANVAS, ResizeMode.FIT, NEAREST, background_color=(0, 0, 255))
+
+        # THEN it is scaled to the height (24x24) and centered, with background left and right
+        self.assertEqual((48, 24), result.size)
+        for x in range(48):
+            expected = (255, 0, 0) if 12 <= x < 36 else (0, 0, 255)
+            self.assertEqual(expected, result.getpixel((x, 0)), f"x={x}")
+            self.assertEqual(expected, result.getpixel((x, 23)), f"x={x}")
+
+    def test_fit_centers_a_wide_picture(self):
+        # GIVEN a picture wider than the screen
+        image = PILImage.new("RGB", (96, 24), (255, 0, 0))
+
+        # WHEN
+        result = image_utils.resize_image(image, self.CANVAS, ResizeMode.FIT, NEAREST, background_color=(0, 0, 255))
+
+        # THEN it is scaled to the width (48x12) and centered, with background above and below
+        self.assertEqual((48, 24), result.size)
+        for y in range(24):
+            expected = (255, 0, 0) if 6 <= y < 18 else (0, 0, 255)
+            self.assertEqual(expected, result.getpixel((0, y)), f"y={y}")
+            self.assertEqual(expected, result.getpixel((47, y)), f"y={y}")
+
+    def test_fill_crops_the_middle(self):
+        # GIVEN a square picture with a red top quarter, a green middle and a blue bottom quarter
+        image = PILImage.new("RGB", (32, 32), (0, 255, 0))
+        image.paste((255, 0, 0), (0, 0, 32, 8))
+        image.paste((0, 0, 255), (0, 24, 32, 32))
+
+        # WHEN
+        result = image_utils.resize_image(image, self.CANVAS, ResizeMode.FILL, NEAREST, background_color=(9, 9, 9))
+
+        # THEN it is scaled to the width (48x48) and the middle 24 rows are kept, no background is left
+        self.assertEqual((48, 24), result.size)
+        self.assertEqual([(48 * 24, (0, 255, 0))], result.getcolors())
+
+    def test_stretch(self):
+        image = PILImage.new("RGB", (10, 10), (255, 0, 0))
+        image.paste((0, 0, 255), (5, 0, 10, 10))
+
+        result = image_utils.resize_image(image, self.CANVAS, ResizeMode.STRETCH, NEAREST)
+
+        self.assertEqual((48, 24), result.size)
+        self.assertEqual((255, 0, 0), result.getpixel((23, 12)))
+        self.assertEqual((0, 0, 255), result.getpixel((24, 12)))
+
+    def test_every_mode_gives_the_exact_size(self):
+        for source in ((32, 32), (24, 48), (48, 24), (100, 7), (7, 100), (1, 1)):
+            for resize_mode in ResizeMode:
+                with self.subTest(source=source, resize_mode=resize_mode.name):
+                    image = PILImage.new("RGBA", source, (255, 0, 0, 255))
+
+                    result = image_utils.resize_image(image, self.CANVAS, resize_mode, NEAREST, mode="RGBA")
+
+                    self.assertEqual((48, 24), result.size)

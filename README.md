@@ -7,7 +7,7 @@
 <h3 align="center">idotmatrix-api-client</h3>
 
   <p align="center">
-    Control 16x16, 32x32 and 64x64 sized iDotMatrix Pixel Displays
+    Control 16x16, 32x32, 64x64 and 24x48 sized iDotMatrix Pixel Displays
   </p>
 
   <p align="center">
@@ -36,7 +36,7 @@ this library.
 * Alarms, which make the device beep (untested, see [the protocol notes](docs/DEVICE-PROTOCOL.md#alarm-and-buzzer))
 * Digital picture frame for a folder of pictures
 * Terminal UI to try all of it
-* Works with the 16x16, 32x32 and 64x64 displays, with `bleak` or with the Bluetooth stack of Home Assistant
+* Works with the 16x16, 32x32 and 64x64 displays and the 24x48 (48 pixels wide, 24 high), with `bleak` or with the Bluetooth stack of Home Assistant
 
 Open ends (the cloud API, password protection, firmware update) are collected in the
 [device protocol notes](docs/DEVICE-PROTOCOL.md#not-understood-yet).

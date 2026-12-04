@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Async Python library for controlling iDotMatrix BLE pixel displays (16x16, 32x32, 64x64). Fork of
+Async Python library for controlling iDotMatrix BLE pixel displays (16x16, 32x32, 64x64, 24x48). Fork of
 `derkalle4/python3-idotmatrix-library`, reverse engineered from the iDotMatrix Android app (`BleProtocolN.java`).
 Not API-compatible with the original.
 
@@ -40,7 +40,7 @@ idotmatrix/
   connection_manager.py  connection logic: send_bytes, acks, heartbeat, auto-reconnect, listeners
   protocol.py            Command table (opcode + subcommand) and build_command, which computes the length bytes
   transport.py           Transport protocol (write, notify, MTU) and BleakTransport, which wraps the bleak client
-  screensize.py          ScreenSize enum
+  screensize.py          ScreenSize enum, the value is (width, height): SIZE_24x48 is 48 wide
   const.py               BLE UUIDs and constants
   apps/                  things built on top of the client (digital_picture_frame.py: slideshow of a folder)
   tui/                   terminal UI (textual, optional `tui` extra, `idotmatrix-tui` command): app (files page),

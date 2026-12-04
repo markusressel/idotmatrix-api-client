@@ -14,7 +14,8 @@ is wrong**, and say how sure you are (see the legend).
 | **guess** | Our interpretation of an observation |
 
 Devices used so far: a 64x64 panel on Linux/BlueZ (verified), a 32x32 panel on macOS Catalina (issue #11, reported by
-its owner), a 16x16 panel driven by an ESP32 (issue #51, alarm and buzzer, reported by its owner).
+its owner), a 16x16 panel driven by an ESP32 (issue #51, alarm and buzzer, reported by its owner), a 24x48 panel (48
+pixels wide, 24 high; device info and GIFs, reported by its owner).
 
 ## Bluetooth basics
 
@@ -43,7 +44,10 @@ Known quirks:
   [Alarm and buzzer](#alarm-and-buzzer). There is no command that just beeps. (**claim**, issue #51)
 - Brightness below 5 % is not accepted. (**claim**)
 - The device does not resize anything it is sent. Data for a larger screen is cropped to the top-left corner, so
-  the host has to scale to the exact screen size. (**verified**)
+  the host has to scale to the exact screen size. (**verified**) The 24x48 does the same with a GIF of another size: a
+  32x32 GIF was drawn 1:1 from the top-left corner, its bottom 8 rows cut off (**verified** by its owner), so GIFs for it
+  are converted to 48x24 frames. Raw RGB (static and DIY images) is read row by row with 48 pixels in a row, like on
+  the square screens (**verified** by its owner with a 48x24 test picture). A PNG payload was not tried on it.
 
 ## Acknowledgements on `fa03`
 
@@ -130,7 +134,7 @@ On the 64x64 it is `09 00 01 80 05 09 01 04 00`:
 |---|---|---|
 | 4, 5 | `05 09` | firmware version 5.09 (**app**, **verified** that it is the same for every call) |
 | 6 | `01` | "switch status", the app treats 0 as off and anything else as on, and updates a switch with it. It does **not** follow the screen: it stayed `01` while the screen was off (**verified**). Meaning unknown |
-| 7 | `04` | screen type: 1 = 16x16, 2 = 8x32, 3 = 32x32, 4 = 64x64 (**verified**), 11 = 16x64 (**app**). The app uses it to choose the screen size, types containing an 8 in hex (splicing displays) open a dialog |
+| 7 | `04` | screen type: 1 = 16x16, 2 = 8x32, 3 = 32x32, 4 = 64x64 (**verified**), 6 = 24x48 (24 rows of 48 pixels, `09 00 01 80 07 01 01 06 00` with firmware 7.01, **verified** by its owner), 11 = 16x64 (**app**). The app uses it to choose the screen size, types containing an 8 in hex (splicing displays) open a dialog |
 | 8 | `00` | password flag, 1 = the device is protected (**app**) |
 
 The reply was identical with the screen on and off, and for repeated calls (**verified**).

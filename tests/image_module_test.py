@@ -217,3 +217,70 @@ class TestNotBlockingTheEventLoop(TestBase):
 
         self.assertEqual(2, len(threads))
         self.assertNotIn(loop_thread, threads)
+
+
+class TestStaticImageOnA24x48Screen(TestBase):
+    """
+    A screen that is 48 pixels wide and 24 high. That the device reads raw pixels row by row with 48 in a row is assumed
+    (like on the square screens), it was not tried on a device.
+    """
+
+    def setUp(self):
+        self.connection_manager = AsyncMock()
+        self.under_test = ImageModule(connection_manager=self.connection_manager, screen_size=ScreenSize.SIZE_24x48)
+
+    def _body(self) -> bytes:
+        chunks = [b"".join(p) for p in self.connection_manager.send_packets.await_args.kwargs["packets"]]
+        return b"".join(c[16:] for c in chunks)
+
+    async def test_raw_pixels_row_by_row(self):
+        # GIVEN one color for each pixel, row by row
+        pixels = [(x * 5, y * 10, 7) for y in range(24) for x in range(48)]
+
+        # WHEN
+        await self.under_test.show_image_pixeldata(pixels, png=False)
+
+        # THEN
+        body = self._body()
+        self.assertEqual(48 * 24 * 3, len(body))
+        self.assertEqual(bytes(c for pixel in pixels for c in pixel), body)
+
+    async def test_png_has_the_size_of_the_screen(self):
+        pixels = [(x * 5, y * 10, 7) for y in range(24) for x in range(48)]
+
+        await self.under_test.show_image_pixeldata(pixels, png=True)
+
+        decoded = PILImage.open(io.BytesIO(self._body()))
+        self.assertEqual((48, 24), decoded.size)
+        self.assertEqual(bytes(c for pixel in pixels for c in pixel), decoded.convert("RGB").tobytes())
+
+    async def test_validates_the_pixel_count(self):
+        for count in (48 * 48, 24 * 24, 64 * 64):
+            with self.subTest(count=count):
+                with self.assertRaises(ValueError):
+                    await self.under_test.show_image_pixeldata([(0, 0, 0)] * count)
+
+    async def test_show_image_file(self):
+        # WHEN
+        await self.under_test.show_image_file(self._test_data_folder / "demo_64.png", png=False)
+
+        # THEN the picture is sent as 48x24 raw pixels
+        body = self._body()
+        self.assertEqual(48 * 24 * 3, len(body))
+        expected = ImageModule._load_image_and_adapt_to_canvas(
+            file_path=self._test_data_folder / "demo_64.png",
+            canvas_size=(48, 24),
+            resize_mode=ResizeMode.FIT,
+            palletize=False,
+            background_color=(0, 0, 0),
+        )
+        self.assertEqual(bytes(expected), body)
+
+    async def test_upload_image_file_in_diy_mode(self):
+        # WHEN
+        await self.under_test.upload_image_file(self._test_data_folder / "demo_64.png")
+
+        # THEN the total size in the header is that of 48x24 raw pixels
+        chunks = [b"".join(p) for p in self.connection_manager.send_packets.await_args.kwargs["packets"]]
+        self.assertEqual({48 * 24 * 3}, {int.from_bytes(c[5:9], "little") for c in chunks})
+        self.assertEqual(48 * 24 * 3, sum(len(c) - 9 for c in chunks))
