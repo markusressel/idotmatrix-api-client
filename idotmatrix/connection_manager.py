@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+from datetime import datetime
 from asyncio import Task
 from collections.abc import Callable
 from typing import List, Optional, Awaitable, Any
@@ -8,11 +9,10 @@ from typing import List, Optional, Awaitable, Any
 from bleak import BleakScanner, AdvertisementData
 from bleak.backends.device import BLEDevice
 
-from . import protocol
 from .const import BLUETOOTH_DEVICE_NAME
-from .protocol import build_command
 from .transport import Transport, BleakTransport
 from .util.command_ack import is_acknowledged_command
+from .util.device_info import build_set_time_command
 from .util.upload_ack import UploadStatus, parse_upload_notification
 
 
@@ -41,8 +41,8 @@ UPLOAD_WRITE_INTERVAL_SECONDS = 0.02
 # the device answers normal commands within a few milliseconds
 COMMAND_ACK_TIMEOUT_SECONDS = 1
 
-# a command that the device rejects (status 0) on purpose: it changes nothing, but its answer proves that the device is alive
-HEARTBEAT_COMMAND = bytes(build_command(protocol.BRIGHTNESS, 255))
+# set time / device info: the device answers with firmware and screen type, and does not change what is shown.
+# an out-of-range brightness command was used before; the device rejects it, but turns a screen that was off back on
 HEARTBEAT_ACK_TIMEOUT_SECONDS = 3
 
 RECONNECT_INITIAL_DELAY_SECONDS = 5
@@ -630,9 +630,9 @@ class ConnectionManager:
         """
         Enables or disables a heartbeat that detects a link that died without the BLE stack noticing, which can
         happen when the device is powered off or goes out of range. While nothing was received from the device for
-        the given time, a command is sent that the device answers without changing anything. If the answer is
-        missing, the link is closed, the connection listeners are informed and, if enabled, the connection is
-        restored (see `set_auto_reconnect`).
+        the given time, the set time command is sent. The device answers with its device info and does not change
+        what is shown. If the answer is missing, the link is closed, the connection listeners are informed and, if
+        enabled, the connection is restored (see `set_auto_reconnect`).
         Args:
             interval_seconds (Optional[float]): How long the device may be silent before it is checked, or None to disable.
         Raises:
@@ -671,13 +671,12 @@ class ConnectionManager:
 
     async def _device_answers(self) -> bool:
         try:
-            async with self._io_lock:
-                self._notifications = asyncio.Queue()
-                await self._transport.write(HEARTBEAT_COMMAND, response=True)
-                try:
-                    return await self._wait_for_command_ack(HEARTBEAT_COMMAND, HEARTBEAT_ACK_TIMEOUT_SECONDS)
-                except CommandRejectedError:
-                    return True  # rejected on purpose
+            reply = await self.request(
+                build_set_time_command(datetime.now()),
+                response=True,
+                timeout=HEARTBEAT_ACK_TIMEOUT_SECONDS,
+            )
+            return reply is not None
         except asyncio.CancelledError:
             raise
         except Exception as e:

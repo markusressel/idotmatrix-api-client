@@ -1,19 +1,23 @@
 import asyncio
 from unittest.mock import AsyncMock, patch
 
+from idotmatrix import protocol
 from idotmatrix.connection_manager import ConnectionListener
 from tests.fake_device import FakeDeviceTestBase
 
-# a brightness that is out of range: the device rejects it (status 0), so nothing changes, but it proves that it is alive
-PING = bytes([5, 0, 4, 128, 255])
-ALIVE = bytes.fromhex("0500048000")
+# the device answers the set time command with its device info, which proves that it is alive
+DEVICE_INFO = bytes.fromhex("090001800509010400")
+
+
+def _is_ping(data: bytes) -> bool:
+    return len(data) >= 4 and (data[2], data[3]) == (protocol.SET_TIME.opcode, protocol.SET_TIME.subcommand)
 
 
 class TestHeartbeat(FakeDeviceTestBase):
 
     def setUp(self):
         super().setUp()
-        self.transport.auto_reply = lambda data: ALIVE if data == PING else None
+        self.transport.auto_reply = lambda data: DEVICE_INFO if _is_ping(data) else None
         patcher = patch("idotmatrix.connection_manager.HEARTBEAT_ACK_TIMEOUT_SECONDS", 0.1)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -28,7 +32,7 @@ class TestHeartbeat(FakeDeviceTestBase):
             reconnect.cancel()
 
     def _pings(self):
-        return [event for event in self.events if event == ("write", PING)]
+        return [event for event in self.events if event[0] == "write" and _is_ping(event[1])]
 
     async def test_there_is_no_heartbeat_by_default(self):
         await self.under_test.connect()
@@ -45,7 +49,7 @@ class TestHeartbeat(FakeDeviceTestBase):
 
         self.assertGreaterEqual(len(self._pings()), 2)
 
-    async def test_a_rejected_ping_means_that_the_device_is_alive(self):
+    async def test_a_device_info_reply_means_that_the_device_is_alive(self):
         self.under_test.set_heartbeat(0.1)
         await self.under_test.connect()
 
@@ -80,7 +84,7 @@ class TestHeartbeat(FakeDeviceTestBase):
 
     async def test_a_dead_link_is_replaced_by_a_new_client_when_reconnecting(self):
         answers = {"alive": False}
-        self.transport.auto_reply = lambda data: ALIVE if data == PING and answers["alive"] else None
+        self.transport.auto_reply = lambda data: DEVICE_INFO if _is_ping(data) and answers["alive"] else None
         self.under_test.set_auto_reconnect(True)
         self.under_test.set_heartbeat(0.1)
         with patch("idotmatrix.connection_manager.RECONNECT_INITIAL_DELAY_SECONDS", 0.05):
@@ -105,7 +109,7 @@ class TestHeartbeat(FakeDeviceTestBase):
         write = self.transport.write.side_effect
 
         async def failing_write(char_specifier, data, response):
-            if bytes(data) == PING:
+            if _is_ping(bytes(data)):
                 raise OSError("link lost")
             await write(char_specifier=char_specifier, data=data, response=response)
 
