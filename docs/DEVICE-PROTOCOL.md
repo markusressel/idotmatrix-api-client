@@ -15,7 +15,8 @@ is wrong**, and say how sure you are (see the legend).
 
 Devices used so far: a 64x64 panel on Linux/BlueZ (verified), a 32x32 panel on macOS Catalina (issue #11, reported by
 its owner), a 16x16 panel driven by an ESP32 (issue #51, alarm and buzzer, reported by its owner), a 24x48 panel (48
-pixels wide, 24 high; device info and GIFs, reported by its owner).
+pixels wide, 24 high; device info, GIFs and the built-in modes, reported by its owner in #56 and in
+EarMaster/home-assistant-idotmatrix#6).
 
 ## Bluetooth basics
 
@@ -47,7 +48,11 @@ Known quirks:
   the host has to scale to the exact screen size. (**verified**) The 24x48 does the same with a GIF of another size: a
   32x32 GIF was drawn 1:1 from the top-left corner, its bottom 8 rows cut off (**verified** by its owner), so GIFs for it
   are converted to 48x24 frames. Raw RGB (static and DIY images) is read row by row with 48 pixels in a row, like on
-  the square screens (**verified** by its owner with a 48x24 test picture). A 48x24 PNG fills the screen as well (**verified** by its owner).
+  the square screens (**verified** by its owner with a 48x24 test picture). A 48x24 PNG fills the screen as well (**verified** by its owner). Once a static picture blanked the
+  24x48 and made it restart, which did not happen again (**claim**).
+- The 24x48 only runs in landscape: it comes with a stand for that, and the firmware draws 48 wide and 24 high. All
+  built-in clock styles, the countdown and all seven effects work on it (**verified** by its owner). The chronograph,
+  fullscreen color, alarm and drawing were not tried on it.
 
 ## Acknowledgements on `fa03`
 
@@ -329,7 +334,8 @@ Two cell sizes exist, chosen for the whole string:
 
 The 24x48 shows nothing with the 16x32 cell, which is higher than its 24 rows; the 8x16 cell scrolls fine (**verified** by
 its owner). `TextModule` therefore uses 8x16 on every screen with less than 32 rows and makes the font smaller until each
-character fits. That includes the 16x16 (**guess**, an integration keeps its text within 8x16 there as well).
+character fits. That includes the 16x16: a font of size 16 or larger, which needs the 16x32 cell, makes it crash
+(**claim**, EarMaster/home-assistant-idotmatrix#4).
 
 The number of characters in the metadata must be the real number of characters. Counting separators found 0 in compact
 mode because the bytes of a bitmap can contain anything, and the device then showed 4 characters of "Hello 123".
