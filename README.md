@@ -121,6 +121,8 @@ tested at fixed `font_size` values. See the [font notes](docs/FONTS.md) for the 
     project this is a fork of
   * [8none1/idotmatrix](https://github.com/8none1/idotmatrix): further notes and tools for the displays
   * [fbnlrz/homeyidotmatrix](https://github.com/fbnlrz/homeyidotmatrix): Homey integration with protocol notes
+  * [EarMaster/home-assistant-idotmatrix](https://github.com/EarMaster/home-assistant-idotmatrix): another Home
+    Assistant integration for the displays
 * The official [iDotMatrix app](https://play.google.com/store/apps/details?id=com.tech.idotmatrix) (Android)
 * Create images or GIFs
   * [pixilart](https://www.pixilart.com/draw): create a new drawing and select a preset for the size of your display
