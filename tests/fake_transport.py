@@ -32,6 +32,7 @@ class FakeTransport:
         self.disconnect = AsyncMock(side_effect=self._disconnect)
         self.write = AsyncMock(side_effect=self._write)
         self.read = AsyncMock(return_value=b"ok")
+        self.read_device_name = AsyncMock(side_effect=self._read_device_name)
         self.start_notify = AsyncMock(side_effect=self._start_notify)
         self.max_write_without_response_size = AsyncMock(side_effect=lambda: self.max_size)
 
@@ -64,3 +65,7 @@ class FakeTransport:
             reply = self.auto_reply(bytes(data))
             if reply is not None:
                 self.notify(reply)
+
+    async def _read_device_name(self) -> bytes:
+        await asyncio.sleep(0)  # let other tasks run, like a real GATT read does
+        return b"IDM-test"

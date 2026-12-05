@@ -1,8 +1,5 @@
-from datetime import datetime
-
 from idotmatrix import protocol
 from idotmatrix.protocol import Command, build_command
-from idotmatrix.util.device_info import build_set_time_command
 from tests import TestBase
 
 
@@ -30,12 +27,6 @@ class TestBuildCommand(TestBase):
 
 
 class TestCommands(TestBase):
-
-    def test_build_set_time_command(self):
-        when = datetime(2025, 1, 6, 13, 14, 15)
-        command = build_set_time_command(when)
-        self.assertEqual(bytearray([11, 0, 1, 128, 25, 1, 6, 1, 13, 14, 15]), command)
-        self.assertEqual((command[2], command[3]), (protocol.SET_TIME.opcode, protocol.SET_TIME.subcommand))
 
     def test_commands_are_unique(self):
         commands = [value for name, value in vars(protocol).items() if isinstance(value, Command)]

@@ -142,18 +142,24 @@ with `05 00 05 02 01` if the password was right (**app**, not tried). The app do
 ### Heartbeat
 
 `ConnectionManager.set_heartbeat(seconds)` detects a link that died silently. After the device has been silent for the
-given time it is sent the set time command (`0b 00 01 80 ...`, the current time). The device answers with its device
-info (`09 00 01 80 ...`). That command was used with the screen on and off, and the reply was identical (**verified**).
-It also keeps the device clock in sync. Any notification also counts. Without an answer within 3 s the link is closed
-and restored by the reconnect logic. Verified on the 64x64 with the power cut: BlueZ reported the lost connection itself
-after about 5 s, so the heartbeat's own detection was not needed there, and the reconnect worked once the device had power
-again. Where the Bluetooth stack takes long to notice a vanished device the heartbeat is the faster way.
+given time the standard GATT Device Name characteristic is read (`00002a00-0000-1000-8000-00805f9b34fb`, service
+`00001800`). The Bluetooth stack of the chip answers the read; the display firmware is not sent a command, so the
+screen, clock, alarms and timers are left alone. Any value means the device is alive. Any notification also counts.
+Without an answer within 3 s, or if the read fails, the link is closed and restored by the reconnect logic. Verified
+on the 64x64 with the power cut: BlueZ reported the lost connection itself after about 5 s, so the heartbeat's own
+detection was not needed there, and the reconnect worked once the device had power again. Where the Bluetooth stack
+takes long to notice a vanished device the heartbeat is the faster way.
 
 An earlier heartbeat sent `05 00 04 80 ff`, a brightness that is out of range. The device rejects it with
 `05 00 04 80 00`. That was thought to change nothing, and a dimmed display did stay dimmed through values 200, 255, 0
 and 101 (**verified**). On a 64x64 whose screen was off, the same command turned the panel back on, even though the
 acknowledgement was still a rejection (**verified**, Home Assistant, a connection that was kept open, a ping about
-every 60 to 80 s). Brightness is no longer used as the ping.
+every 60 to 80 s). A later idea was the set time command (`0b 00 01 80 ...`). That would write the local time of the
+host every interval, which can disagree with the time zone Home Assistant uses, and may affect alarms (see Alarm and
+buzzer). Neither is used as the ping now.
+
+BlueZ may hide the remote GAP service (`0x1800`) from D-Bus, so the characteristic may be missing on some Linux
+stacks (**claim**, not checked here). If the read cannot be made, the heartbeat treats the link as dead.
 
 A third party reports the upload acknowledgements of a 32x32 as `01 00 03 00 01` and `01 00 03 00 03`, which
 does not match the 64x64 or the app. (**claim**, probably a transcription error, to be checked on a 32x32)

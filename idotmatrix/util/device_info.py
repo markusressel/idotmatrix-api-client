@@ -1,9 +1,7 @@
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Optional
 
 from idotmatrix import protocol
-from idotmatrix.protocol import build_command
 from idotmatrix.screensize import ScreenSize
 
 # the screen type the device reports, 2 (8x32) and 11 (16x64) exist, but are not supported by this library
@@ -38,32 +36,3 @@ def parse_device_info(notification: bytes) -> Optional[DeviceInfo]:
         screen_type=notification[7],
         password_protected=notification[8] == 1,
     )
-
-
-def build_set_time_command(time: datetime) -> bytearray:
-    """
-    Builds the set time command (`0b 00 01 80 ...`). The device answers with its device info,
-    see `parse_device_info`.
-
-    Args:
-        time: The date and time to set. Accuracy is to the second.
-    """
-    year = time.year
-    month = time.month
-    day = time.day
-    hour = time.hour
-    minute = time.minute
-    second = time.second
-    if not (0 <= month <= 12):
-        raise ValueError("Common.setTime parameter month is not in range between 1 and 12")
-    if not (0 <= day <= 31):
-        raise ValueError("Common.setTime parameter day is not in range between 1 and 31")
-    if not (0 <= hour <= 23):
-        raise ValueError("Common.setTime parameter hour is not in range between 0 and 23")
-    if not (0 <= minute <= 59):
-        raise ValueError("Common.setTime parameter minute is not in range between 0 and 59")
-    if not (0 <= second <= 59):
-        raise ValueError("Common.setTime parameter second is not in range between 0 and 59")
-
-    return build_command(
-        protocol.SET_TIME, year % 100, month, day, datetime(year, month, day).weekday() + 1, hour, minute, second)

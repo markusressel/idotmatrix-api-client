@@ -5,7 +5,7 @@ from typing import Optional, Protocol
 from bleak import BleakClient
 from bleak.backends.device import BLEDevice
 
-from .const import UUID_READ_DATA, UUID_CHARACTERISTIC_WRITE_DATA
+from .const import UUID_CHARACTERISTIC_DEVICE_PROPERTY, UUID_CHARACTERISTIC_WRITE_DATA, UUID_READ_DATA
 
 
 class Transport(Protocol):
@@ -34,6 +34,12 @@ class Transport(Protocol):
 
     async def read(self) -> bytes:
         """Reads the read characteristic of the device."""
+
+    async def read_device_name(self) -> bytes:
+        """
+        Reads the standard GATT Device Name characteristic (`00002a00`). The Bluetooth stack of the
+        device answers this itself, without a command to the display firmware.
+        """
 
     async def start_notify(self, callback: Callable[[bytes], None]) -> None:
         """Calls `callback` with the payload of every notification of the device."""
@@ -102,6 +108,9 @@ class BleakTransport:
 
     async def read(self) -> bytes:
         return await self._client.read_gatt_char(UUID_READ_DATA)
+
+    async def read_device_name(self) -> bytes:
+        return await self._client.read_gatt_char(UUID_CHARACTERISTIC_DEVICE_PROPERTY)
 
     async def start_notify(self, callback: Callable[[bytes], None]) -> None:
         await self._client.start_notify(UUID_READ_DATA, lambda _characteristic, data: callback(bytes(data)))

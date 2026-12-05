@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import time
-from datetime import datetime
 from asyncio import Task
 from collections.abc import Callable
 from typing import List, Optional, Awaitable, Any
@@ -12,7 +11,6 @@ from bleak.backends.device import BLEDevice
 from .const import BLUETOOTH_DEVICE_NAME
 from .transport import Transport, BleakTransport
 from .util.command_ack import is_acknowledged_command
-from .util.device_info import build_set_time_command
 from .util.upload_ack import UploadStatus, parse_upload_notification
 
 
@@ -41,8 +39,7 @@ UPLOAD_WRITE_INTERVAL_SECONDS = 0.02
 # the device answers normal commands within a few milliseconds
 COMMAND_ACK_TIMEOUT_SECONDS = 1
 
-# set time / device info: the device answers with firmware and screen type, and does not change what is shown.
-# an out-of-range brightness command was used before; the device rejects it, but turns a screen that was off back on
+# a GATT read of the Device Name characteristic: the chip answers it, the display firmware is not sent a command
 HEARTBEAT_ACK_TIMEOUT_SECONDS = 3
 
 RECONNECT_INITIAL_DELAY_SECONDS = 5
@@ -630,8 +627,9 @@ class ConnectionManager:
         """
         Enables or disables a heartbeat that detects a link that died without the BLE stack noticing, which can
         happen when the device is powered off or goes out of range. While nothing was received from the device for
-        the given time, the set time command is sent. The device answers with its device info and does not change
-        what is shown. If the answer is missing, the link is closed, the connection listeners are informed and, if
+        the given time, the GATT Device Name characteristic is read. The Bluetooth stack of the device answers
+        that read without a command to the display firmware, so the screen, clock, alarms and timers are left
+        alone. If the answer is missing, the link is closed, the connection listeners are informed and, if
         enabled, the connection is restored (see `set_auto_reconnect`).
         Args:
             interval_seconds (Optional[float]): How long the device may be silent before it is checked, or None to disable.
@@ -646,7 +644,7 @@ class ConnectionManager:
     def _update_heartbeat(self) -> None:
         """Starts or stops the heartbeat task, depending on the settings and the state of the connection."""
         self._stop_heartbeat()
-        if self._heartbeat_interval and self._connected and self._notifications_available:
+        if self._heartbeat_interval and self._connected:
             self._heartbeat_task = asyncio.create_task(self._heartbeat_loop())
 
     def _stop_heartbeat(self) -> None:
@@ -671,12 +669,10 @@ class ConnectionManager:
 
     async def _device_answers(self) -> bool:
         try:
-            reply = await self.request(
-                build_set_time_command(datetime.now()),
-                response=True,
-                timeout=HEARTBEAT_ACK_TIMEOUT_SECONDS,
-            )
-            return reply is not None
+            async with self._io_lock:
+                async with asyncio.timeout(HEARTBEAT_ACK_TIMEOUT_SECONDS):
+                    await self._transport.read_device_name()
+            return True
         except asyncio.CancelledError:
             raise
         except Exception as e:
