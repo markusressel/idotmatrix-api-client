@@ -158,8 +158,11 @@ every 60 to 80 s). A later idea was the set time command (`0b 00 01 80 ...`). Th
 host every interval, which can disagree with the time zone Home Assistant uses, and may affect alarms (see Alarm and
 buzzer). Neither is used as the ping now.
 
-BlueZ may hide the remote GAP service (`0x1800`) from D-Bus, so the characteristic may be missing on some Linux
-stacks (**claim**, not checked here). If the read cannot be made, the heartbeat treats the link as dead.
+The read works with a native BlueZ adapter and through an ESPHome Bluetooth proxy (**verified** on two 64x64, one
+with firmware 5.09): the GAP service (`0x1800`) is listed, and the read returns the advertised name (`IDM-xxxxxx`)
+in about 0.07 to 0.2 s. A 64x64 whose screen was off was read every 10 s for 5 minutes with no other commands, and
+every read answered (**verified**; that the panel stayed dark was not watched). If the read cannot be made, the
+heartbeat treats the link as dead.
 
 A third party reports the upload acknowledgements of a 32x32 as `01 00 03 00 01` and `01 00 03 00 03`, which
 does not match the 64x64 or the app. (**claim**, probably a transcription error, to be checked on a 32x32)
