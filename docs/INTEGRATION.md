@@ -23,5 +23,7 @@ replaces the handlers of the event loop to close the connection on exit. To conn
 where the connector is an async function that returns a connected `BleakClient`, like `establish_connection`.
 
 `ConnectionManager.set_device(ble_device)` hands over a newer `BLEDevice` later. An established connection stays, the
-new one is used for the next connection. A `Transport` has to write to the device, deliver its notifications and call
-`on_disconnected` when the link is lost, see `idotmatrix/transport.py` and the `FakeTransport` in `tests/` for an example.
+new one is used for the next connection. A `Transport` has to write to the device, deliver its notifications, read
+the GATT Device Name characteristic (`read_device_name`, used by the heartbeat) and call `on_disconnected` when the
+link is lost, see `idotmatrix/transport.py` and the `FakeTransport` in `tests/` for an example. A transport without
+`read_device_name` fails every heartbeat, and the link is closed each time.

@@ -65,6 +65,14 @@ class TestBleakTransport(TestBase):
 
         self.assertEqual(b"ok", await under_test.read())
 
+    async def test_read_device_name(self):
+        under_test = _create_under_test(max_write_without_response_size=514)
+        under_test.fake_client.read_gatt_char.return_value = b"IDM-test"
+
+        self.assertEqual(b"IDM-test", await under_test.read_device_name())
+
+        under_test.fake_client.read_gatt_char.assert_awaited_once_with("00002a00-0000-1000-8000-00805f9b34fb")
+
     async def test_notifications_are_passed_on_as_bytes(self):
         under_test = _create_under_test(max_write_without_response_size=514)
         received = []

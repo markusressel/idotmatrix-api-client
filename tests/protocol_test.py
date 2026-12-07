@@ -1,5 +1,4 @@
 from idotmatrix import protocol
-from idotmatrix.connection_manager import HEARTBEAT_COMMAND
 from idotmatrix.protocol import Command, build_command
 from tests import TestBase
 
@@ -28,9 +27,6 @@ class TestBuildCommand(TestBase):
 
 
 class TestCommands(TestBase):
-
-    def test_the_heartbeat_is_a_rejected_brightness(self):
-        self.assertEqual(bytes([5, 0, 4, 128, 255]), HEARTBEAT_COMMAND)
 
     def test_commands_are_unique(self):
         commands = [value for name, value in vars(protocol).items() if isinstance(value, Command)]

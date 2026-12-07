@@ -4,16 +4,11 @@ from unittest.mock import AsyncMock, patch
 from idotmatrix.connection_manager import ConnectionListener
 from tests.fake_device import FakeDeviceTestBase
 
-# a brightness that is out of range: the device rejects it (status 0), so nothing changes, but it proves that it is alive
-PING = bytes([5, 0, 4, 128, 255])
-ALIVE = bytes.fromhex("0500048000")
-
 
 class TestHeartbeat(FakeDeviceTestBase):
 
     def setUp(self):
         super().setUp()
-        self.transport.auto_reply = lambda data: ALIVE if data == PING else None
         patcher = patch("idotmatrix.connection_manager.HEARTBEAT_ACK_TIMEOUT_SECONDS", 0.1)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -28,7 +23,7 @@ class TestHeartbeat(FakeDeviceTestBase):
             reconnect.cancel()
 
     def _pings(self):
-        return [event for event in self.events if event == ("write", PING)]
+        return list(self.transport.read_device_name.await_args_list)
 
     async def test_there_is_no_heartbeat_by_default(self):
         await self.under_test.connect()
@@ -45,7 +40,7 @@ class TestHeartbeat(FakeDeviceTestBase):
 
         self.assertGreaterEqual(len(self._pings()), 2)
 
-    async def test_a_rejected_ping_means_that_the_device_is_alive(self):
+    async def test_a_device_name_read_means_that_the_device_is_alive(self):
         self.under_test.set_heartbeat(0.1)
         await self.under_test.connect()
 
@@ -65,7 +60,11 @@ class TestHeartbeat(FakeDeviceTestBase):
         self.assertEqual([], self._pings())
 
     async def test_a_dead_link_is_closed_and_reported(self):
-        self.transport.auto_reply = None
+        async def hang() -> bytes:
+            await asyncio.sleep(1)
+            return b"IDM-test"
+
+        self.transport.read_device_name.side_effect = hang
         on_disconnected = AsyncMock()
         self.under_test.add_connection_listener(ConnectionListener(on_connected=None, on_disconnected=on_disconnected))
         self.under_test.set_heartbeat(0.1)
@@ -80,7 +79,14 @@ class TestHeartbeat(FakeDeviceTestBase):
 
     async def test_a_dead_link_is_replaced_by_a_new_client_when_reconnecting(self):
         answers = {"alive": False}
-        self.transport.auto_reply = lambda data: ALIVE if data == PING and answers["alive"] else None
+
+        async def maybe_alive() -> bytes:
+            await asyncio.sleep(0)
+            if not answers["alive"]:
+                raise OSError("link lost")
+            return b"IDM-test"
+
+        self.transport.read_device_name.side_effect = maybe_alive
         self.under_test.set_auto_reconnect(True)
         self.under_test.set_heartbeat(0.1)
         with patch("idotmatrix.connection_manager.RECONNECT_INITIAL_DELAY_SECONDS", 0.05):
@@ -101,15 +107,8 @@ class TestHeartbeat(FakeDeviceTestBase):
         self.assertGreater(len(self.transports), clients_before)
         self.assertGreaterEqual(self.transport.connect.await_count, 2)
 
-    async def test_a_failing_write_means_that_the_link_is_dead(self):
-        write = self.transport.write.side_effect
-
-        async def failing_write(char_specifier, data, response):
-            if bytes(data) == PING:
-                raise OSError("link lost")
-            await write(char_specifier=char_specifier, data=data, response=response)
-
-        self.transport.write.side_effect = failing_write
+    async def test_a_failing_read_means_that_the_link_is_dead(self):
+        self.transport.read_device_name.side_effect = OSError("link lost")
         self.under_test.set_heartbeat(0.1)
         await self.under_test.connect()
 
@@ -152,15 +151,15 @@ class TestHeartbeat(FakeDeviceTestBase):
             with self.subTest(interval=interval), self.assertRaises(ValueError):
                 self.under_test.set_heartbeat(interval)
 
-    async def test_is_not_started_without_notifications(self):
-        # without acknowledgements there is nothing to wait for
+    async def test_is_started_without_notifications(self):
+        # the ping is a GATT read, it does not need command acknowledgements
         self.transport.start_notify.side_effect = RuntimeError("no notify")
         self.under_test.set_heartbeat(0.1)
 
         await self.under_test.connect()
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.35)
 
-        self.assertEqual([], self._pings())
+        self.assertGreaterEqual(len(self._pings()), 1)
 
 
 class TestSerializedWrites(FakeDeviceTestBase):
