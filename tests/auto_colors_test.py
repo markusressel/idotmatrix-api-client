@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
@@ -71,7 +71,7 @@ class TestAutoColors(TestBase):
     @classmethod
     def setUpClass(cls):
         cls._tmp = TemporaryDirectory()
-        cls.gifs = {name: GIFS[name](Path(cls._tmp.name) / f"{name}.gif") for name in ("pixel_art", "noisy", "flat", "transparent_palette")}
+        cls.gifs = {name: GIFS[name](Path(cls._tmp.name) / f"{name}.gif") for name in ("pixel_art", "noisy", "flat", "transparent_palette", "transparent_index")}
         cls.module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
 
     @classmethod
@@ -81,6 +81,20 @@ class TestAutoColors(TestBase):
     def _encode(self, name: str, **kwargs) -> bytes:
         return self.module._load_gif_and_adapt_to_canvas(
             file_path=self.gifs[name], canvas_size=64, resize_mode=ResizeMode.FILL, **kwargs)
+
+    def test_a_transparent_index_does_not_break_the_colors_when_they_are_reduced(self):
+        # GIVEN a GIF whose frames use palette indices up to 74 and have a transparent index
+        source = Image.open(self.gifs["transparent_index"]).convert("RGB")
+
+        for colors in (128, 64, 16, "auto"):
+            with self.subTest(colors=colors):
+                # WHEN the colors are reduced
+                gif = Image.open(io.BytesIO(self._encode("transparent_index", colors=colors)))
+
+                # THEN the picture keeps its colors (before, indices above the smaller color table were cut off)
+                difference = ImageChops.difference(source, gif.convert("RGB"))
+                mean = sum(ImageStat.Stat(difference).mean) / 3
+                self.assertLess(mean, 12)
 
     def test_a_picture_with_few_colors_gets_a_small_palette(self):
         data = self._encode("pixel_art", colors="auto")

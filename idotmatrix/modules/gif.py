@@ -211,7 +211,7 @@ class GifModule(IDotMatrixModule):
                     if overlay is not None:
                         frame = overlay.apply(frame)
 
-                    frames.append(frame.copy())
+                    frames.append(image_utils.flatten_transparency(frame, background_color).copy())
                     img.seek(img.tell() + 1)
             except EOFError:
                 pass

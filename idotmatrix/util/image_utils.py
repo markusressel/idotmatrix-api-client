@@ -28,6 +28,22 @@ def palettize(
     )
 
 
+def flatten_transparency(image: PILImage.Image, background: tuple[int, int, int] = (0, 0, 0)) -> PILImage.Image:
+    """
+    Fills the transparent pixels of an image with a color, so that the result is plain RGB. The display has no
+    transparency, and a transparent palette index that is kept while the colors are reduced is wrong after that: it
+    then stands for another color, and every pixel of that color disappears.
+
+    Images without transparency are returned unchanged.
+    """
+    if image.mode not in ("RGBA", "LA", "PA") and "transparency" not in image.info:
+        return image
+    rgba = image.convert("RGBA")
+    flat = PILImage.new("RGBA", rgba.size, (*background, 255))
+    flat.alpha_composite(rgba)
+    return flat.convert("RGB")
+
+
 def validate_colors(colors: int) -> int:
     """Raises a ValueError for a number of palette colors that cannot be used (2 to 256)."""
     if isinstance(colors, bool) or not isinstance(colors, int) or not 2 <= colors <= 256:
