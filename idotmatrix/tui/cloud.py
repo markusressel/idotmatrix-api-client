@@ -22,6 +22,8 @@ from idotmatrix.util.cloud_gallery import CATEGORIES, CloudError, CloudItem, Clo
 logging = logging.getLogger(__name__)
 
 PREVIEW_DELAY_SECONDS = 0.15
+# how often the countdown until the next request to the server is updated
+COUNTDOWN_STEP_SECONDS = 0.1
 
 
 class CloudTable(MediaTable):
@@ -235,7 +237,8 @@ class CloudScreen(PageScreen):
             return False
         return can_send_as_is(data, self._display_size, options.max_size_kb)
 
-    # the preview of the highlighted animation: only for downloaded ones, a request per highlight would be too much
+    # the preview of the highlighted animation: it is downloaded when it stays highlighted for a moment, the requests
+    # keep their distance (cloud_gallery.MIN_REQUEST_INTERVAL_SECONDS), moving on cancels a download that waits
 
     def _schedule_preview(self) -> None:
         if self._preview_timer is not None:
@@ -251,13 +254,33 @@ class CloudScreen(PageScreen):
             return
         path = cloud_gallery.cached(item, self._cache_folder())
         if path is None:
-            widget.show_message("not downloaded yet\n\nEnter downloads it\nand shows it on the display")
+            self.run_worker(self._download_for_preview(item, self._cache_folder()), exclusive=True,
+                            group="cloud-preview")
             return
         widget.show_message("converting…")
         options = self.app.session.options
         size = self._display_size
         self.run_worker(lambda: self._convert(item, path, size, options), thread=True, exclusive=True,
                         group="cloud-preview")
+
+    async def _download_for_preview(self, item: CloudItem, folder: Path) -> None:
+        widget = self.query_one("#cloud-preview")
+        while (wait := cloud_gallery.seconds_until_next_request()) > 0:
+            widget.show_message(f"downloading in {wait:.1f} s\n\n(the server gets one request a second)")
+            await asyncio.sleep(min(wait, COUNTDOWN_STEP_SECONDS))
+            if item.file_id != self._previewed:
+                return
+        widget.show_message("downloading…")
+        try:
+            await asyncio.to_thread(cloud_gallery.download, item, folder)
+        except CloudError as e:
+            logging.warning("could not download %s: %s", item.file_name, e)
+            if item.file_id == self._previewed:
+                widget.show_message(f"could not download it:\n{e}\n\nEnter tries again")
+            return
+        self._refresh_row(item)
+        if item.file_id == self._previewed:
+            self._start_preview()
 
     def _convert(self, item: CloudItem, path: Path, size: tuple[int, int], options) -> None:
         try:

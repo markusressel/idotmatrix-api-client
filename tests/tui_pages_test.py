@@ -1,3 +1,4 @@
+import re
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
@@ -487,6 +488,12 @@ class TestCloudPage(AppHelpers, TestBase):
     def setUp(self):
         super().setUp()
         _device_client(self.client)
+        # the highlighted animation is downloaded by itself: no test may reach the network
+        from unittest.mock import patch
+        from idotmatrix.util.cloud_gallery import CloudError
+        no_network = patch("idotmatrix.util.cloud_gallery.download", side_effect=CloudError("no network in tests"))
+        no_network.start()
+        self.addCleanup(no_network.stop)
 
     def _page(self, count=3):
         from idotmatrix.util.cloud_gallery import CloudItem, CloudPage
@@ -553,19 +560,77 @@ class TestCloudPage(AppHelpers, TestBase):
             self.assertEqual(0, app.screen.query_one("#items").row_count)
             self.assertIn("no route", str(app.screen.query_one("#cloud-info").render()))
 
-    async def test_the_preview_says_when_an_animation_is_not_downloaded_yet(self):
+    async def test_the_highlighted_animation_is_downloaded_and_previewed_without_enter(self):
         from unittest.mock import patch
         app = self._app()
+        downloaded = []
+
+        def fake_download(item, folder):
+            downloaded.append(item.file_id)
+            folder.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (16, 16), (255, 0, 0)).save(folder / item.file_name)
+            return folder / item.file_name
+
         async with app.run_test(size=(140, 40)) as pilot:
             await self._settle(pilot)
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                # WHEN the page opens, with the first animation highlighted
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._until(pilot, lambda: "frames" in str(app.screen.query_one("#cloud-info").render()))
 
+            # THEN only that one is downloaded, and it is previewed and its size is shown
+            self.assertEqual([100], downloaded)
+            self.assertNotEqual("", app.screen.query_one("#items").get_cell("100", "size"))
+
+    async def test_the_preview_counts_down_while_the_server_needs_a_pause(self):
+        import time
+        from unittest.mock import patch
+        from idotmatrix.util.cloud_gallery import CloudError
+        app = self._app()
+        free_at = time.monotonic() + 5  # the server gets the next request in 5 s, later in the test right away
+        downloaded = []
+
+        def fake_download(item, folder):
+            downloaded.append(item.file_id)
+            raise CloudError("stop here")
+
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.seconds_until_next_request",
+                          side_effect=lambda: max(0.0, free_at - time.monotonic())), \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                free_at = time.monotonic() + 5
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                preview = app.screen.query_one("#cloud-preview")
+
+                # THEN the preview counts down
+                await self._until(pilot, lambda: re.search(r"downloading in [1-5]\.\d s", str(preview.render())))
+
+                # WHEN another animation is highlighted while it waits, and the server is free again
+                await pilot.press("down")
+                free_at = time.monotonic()
+                await self._until(pilot, lambda: downloaded)
+                await pilot.pause(0.3)
+
+            # THEN only the one that is highlighted now is downloaded
+            self.assertEqual([101], downloaded)
+
+    async def test_a_failed_download_is_shown_in_the_preview(self):
+        app = self._app()
+        from unittest.mock import patch
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
             with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
                 await pilot.press("f8")
                 await self._until(pilot, lambda: list_items.called)
-                await self._settle(pilot)
-            await pilot.pause(0.5)
+                preview = app.screen.query_one("#cloud-preview")
+                await self._until(pilot, lambda: "could not download" in str(preview.render()))
 
-            self.assertIn("not downloaded yet", str(app.screen.query_one("#cloud-preview").render()))
+            self.assertIn("no network in tests", str(preview.render()))
 
     async def test_a_downloaded_animation_is_previewed_and_marked(self):
         from unittest.mock import patch

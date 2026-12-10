@@ -161,3 +161,64 @@ class TestCloudGallery(TestBase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRequestInterval(TestBase):
+
+    def test_the_time_until_the_next_request_counts_down_from_the_last_one(self):
+        # GIVEN a request right now
+        with patch.object(cloud_gallery, "_last_request", 0.0), patch("time.monotonic", return_value=100.0):
+            cloud_gallery._wait_for_turn()
+
+            # THEN the next one has to wait the whole interval
+            self.assertEqual(cloud_gallery.MIN_REQUEST_INTERVAL_SECONDS, cloud_gallery.seconds_until_next_request())
+
+        # WHEN 0.4 s passed, or more than the interval
+        with patch.object(cloud_gallery, "_last_request", 100.0):
+            with patch("time.monotonic", return_value=100.4):
+                self.assertAlmostEqual(0.6, cloud_gallery.seconds_until_next_request())
+            with patch("time.monotonic", return_value=105.0):
+                self.assertEqual(0.0, cloud_gallery.seconds_until_next_request())
+
+
+class TestConcurrentDownloads(TestBase):
+
+    def test_a_file_that_is_being_downloaded_is_downloaded_once(self):
+        import threading
+        item = CloudItem(7, "https://images.example/7", "gif", 16, 16, "日常_IDM", "")
+        started, release, requests = threading.Event(), threading.Event(), []
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self, limit):
+                return b"GIF89a" + b"\0" * 20
+
+        def urlopen(request, timeout):
+            requests.append(request.full_url)
+            started.set()
+            release.wait(5)
+            return Response()
+
+        with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", side_effect=urlopen), \
+                patch.object(cloud_gallery, "_wait_for_turn"):
+            # GIVEN a download that is on its way
+            results = []
+            first = threading.Thread(target=lambda: results.append(cloud_gallery.download(item, Path(tmp))))
+            first.start()
+            started.wait(5)
+
+            # WHEN the same file is asked for again
+            second = threading.Thread(target=lambda: results.append(cloud_gallery.download(item, Path(tmp))))
+            second.start()
+            release.set()
+            first.join(5)
+            second.join(5)
+
+            # THEN there was one request, and both got the file
+            self.assertEqual(["https://images.example/7"], requests)
+            self.assertEqual([Path(tmp) / "cloud-7.gif"] * 2, results)

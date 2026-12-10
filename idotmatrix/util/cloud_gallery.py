@@ -42,6 +42,9 @@ MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
 
 _request_lock = threading.Lock()
 _last_request = 0.0
+# one download of a file at a time: a second one waits for the first and then takes its file
+_download_locks: dict[Path, threading.Lock] = {}
+_download_locks_lock = threading.Lock()
 
 
 class CloudError(Exception):
@@ -113,6 +116,12 @@ def parse_response(raw: bytes) -> dict:
     if answer.get("status") != 0:
         raise CloudError(f"the server says: {answer.get('msg') or answer.get('status')}")
     return answer["data"]
+
+
+def seconds_until_next_request() -> float:
+    """How long the next request waits for its turn (0 if it can go now), f.e. to show a countdown."""
+    with _request_lock:
+        return max(0.0, _last_request + MIN_REQUEST_INTERVAL_SECONDS - time.monotonic())
 
 
 def _wait_for_turn() -> None:
@@ -218,6 +227,13 @@ def download(item: CloudItem, folder: Path) -> Path:
     """
     if not re.fullmatch(r"[A-Za-z0-9]{1,8}", item.format):
         raise CloudError(f"unknown file format {item.format!r}")
+    with _download_locks_lock:
+        lock = _download_locks.setdefault(folder / item.file_name, threading.Lock())
+    with lock:
+        return _download(item, folder)
+
+
+def _download(item: CloudItem, folder: Path) -> Path:
     path = cached(item, folder)
     if path is not None:
         return path
