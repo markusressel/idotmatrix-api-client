@@ -340,3 +340,66 @@ class TestGifDeltaFramesAndAsIs(TestBase):
         with self.assertRaises(ValueError):
             await under_test.upload_gif_data(_gif_bytes([Image.new("RGB", (32, 32))] * 2))
         connection_manager.send_packets.assert_not_awaited()
+
+
+class TestGifEveryScreenSize(TestBase):
+    """Delta frames, the color tables and sending a GIF as it is do not depend on the size of the screen."""
+
+    @staticmethod
+    def _moving_dot(width: int, height: int) -> list:
+        frames = []
+        for i in range(4):
+            frame = Image.new("RGB", (width, height), (0, 0, 80))
+            frame.paste((255, 255, 0), (i * 3, 2, i * 3 + 2, 4))
+            frames.append(frame)
+        return frames
+
+    def test_frames_after_the_first_are_only_the_changed_area_on_every_screen(self):
+        for screen in ScreenSize:
+            with self.subTest(screen=screen.name):
+                width, height = screen.value
+                frames = self._moving_dot(width, height)
+
+                data = GifModule._save_gif(frames, [100] * 4, 256)
+
+                rectangles = _frame_rectangles(data)
+                self.assertEqual((0, 0, width, height), rectangles[0])
+                self.assertTrue(all(w * h <= 5 * 2 for _, _, w, h in rectangles[1:]), rectangles)
+                self.assertIsNone(image_utils.gif_unfit_reason(data, (width, height)))
+                self.assertIsNotNone(image_utils.gif_unfit_reason(data, (width + 1, height)))
+
+    async def test_a_gif_made_for_the_screen_is_sent_unchanged_on_every_screen(self):
+        for screen in ScreenSize:
+            with self.subTest(screen=screen.name):
+                connection_manager = AsyncMock()
+                under_test = GifModule(connection_manager=connection_manager, screen_size=screen)
+                data = GifModule._save_gif(self._moving_dot(*screen.value), [100] * 4, 256)
+
+                await under_test.upload_gif_data(data)
+
+                packets = connection_manager.send_packets.await_args.kwargs["packets"]
+                self.assertEqual(data, b"".join(b"".join(ble)[16:] for ble in packets))
+
+    async def test_a_gif_of_another_screen_is_refused(self):
+        under_test = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_24x48)
+        data = GifModule._save_gif(self._moving_dot(24, 48), [100] * 4, 256)  # 48 high instead of 48 wide
+
+        with self.assertRaisesRegex(ValueError, "24x48 instead of 48x24"):
+            await under_test.upload_gif_data(data)
+
+    def test_a_file_is_converted_to_every_screen_with_delta_frames(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dot.gif"
+            frames = self._moving_dot(64, 64)
+            frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
+            for screen in ScreenSize:
+                with self.subTest(screen=screen.name):
+                    module = GifModule(connection_manager=AsyncMock(), screen_size=screen)
+
+                    data = module._load_gif_and_adapt_to_canvas(
+                        file_path=path, canvas_size=screen.value, resize_mode=ResizeMode.FIT, palletize=True,
+                        background_color=(0, 0, 0), duration_per_frame_in_ms=None, colors=256, max_size_kb=None,
+                        overlay=None, shared_palette=False, max_color_error=5)
+
+                    self.assertEqual(screen.value, Image.open(io.BytesIO(data)).size)
+                    self.assertIsNone(image_utils.gif_unfit_reason(data, screen.value))
