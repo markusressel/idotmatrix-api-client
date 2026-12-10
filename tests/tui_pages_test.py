@@ -507,7 +507,7 @@ class TestCloudPage(AppHelpers, TestBase):
 
             self.assertEqual("cloud", app.screen.page_id)
             self.assertEqual(("日常", 64, 64, 1), list_items.call_args.args)
-            self.assertEqual(3, app.screen.query_one("#items").option_count)
+            self.assertEqual(3, app.screen.query_one("#items").row_count)
 
     async def test_enter_downloads_the_animation_and_shows_it(self):
         from unittest.mock import patch
@@ -544,5 +544,42 @@ class TestCloudPage(AppHelpers, TestBase):
                 await self._until(pilot, lambda: list_items.called)
                 await self._settle(pilot)
 
-            self.assertEqual(0, app.screen.query_one("#items").option_count)
+            self.assertEqual(0, app.screen.query_one("#items").row_count)
             self.assertIn("no route", str(app.screen.query_one("#cloud-info").render()))
+
+    async def test_the_preview_says_when_an_animation_is_not_downloaded_yet(self):
+        from unittest.mock import patch
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+            await pilot.pause(0.5)
+
+            self.assertIn("not downloaded yet", str(app.screen.query_one("#cloud-preview").render()))
+
+    async def test_a_downloaded_animation_is_previewed_and_marked(self):
+        from unittest.mock import patch
+        app = self._app()
+        page = self._page()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            # GIVEN the first animation is in the cache
+            folder = app.config_dir / "cloud" / "64x64" / "Daily"
+            folder.mkdir(parents=True)
+            frames = [Image.new("RGB", (64, 64), (i * 60, 0, 0)) for i in range(3)]
+            frames[0].save(folder / page.items[0].file_name, save_all=True, append_images=frames[1:], duration=100)
+
+            # WHEN the page is opened
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=page) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+            await self._until(pilot, lambda: "3 frames" in str(app.screen.query_one("#cloud-info").render()))
+
+            # THEN only that row is marked
+            table = app.screen.query_one("#items")
+            self.assertEqual(["●", "", ""], [table.get_cell_at((row, 0)) for row in range(3)])

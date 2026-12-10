@@ -193,6 +193,22 @@ def decode_download(content: bytes) -> bytes:
     return picture
 
 
+def cached(item: CloudItem, folder: Path) -> Path | None:
+    """The file of an item if it was downloaded already (no request). A file an earlier version saved as the server
+    served it is decoded in place, a damaged one is not used."""
+    path = folder / item.file_name
+    if not path.is_file():
+        return None
+    kept = path.read_bytes()
+    if looks_like_image(kept):
+        return path
+    try:
+        _write(path, decode_download(kept))
+    except CloudError:
+        return None
+    return path
+
+
 def download(item: CloudItem, folder: Path) -> Path:
     """
     Downloads an item into a folder, unless it is already there.
@@ -202,17 +218,10 @@ def download(item: CloudItem, folder: Path) -> Path:
     """
     if not re.fullmatch(r"[A-Za-z0-9]{1,8}", item.format):
         raise CloudError(f"unknown file format {item.format!r}")
+    path = cached(item, folder)
+    if path is not None:
+        return path
     path = folder / item.file_name
-    if path.is_file():
-        kept = path.read_bytes()
-        if looks_like_image(kept):
-            return path
-        try:
-            # a file of an earlier version that was written as served: decode it in place
-            _write(path, decode_download(kept))
-            return path
-        except CloudError:
-            pass  # damaged: download it again
     if not item.url.startswith("https://"):
         raise CloudError(f"not a download link: {item.url}")
     request = urllib.request.Request(item.url, headers={"User-Agent": USER_AGENT})

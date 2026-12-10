@@ -1,19 +1,36 @@
 import asyncio
 import logging
 import shutil
+from pathlib import Path
 
 from textual import on
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
-from textual.widgets import OptionList, Static
+from textual.css.query import NoMatches
+from textual.widgets.data_table import CellDoesNotExist, RowDoesNotExist
+from textual.widgets import DataTable, OptionList, Static
 from textual.widgets.option_list import Option
 
+from idotmatrix.tui import convert
 from idotmatrix.tui.pages import PageScreen
+from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
 from idotmatrix.util import cloud_gallery
 from idotmatrix.util.cloud_gallery import CATEGORIES, CloudError, CloudItem, CloudPage
 
 logging = logging.getLogger(__name__)
+
+PREVIEW_DELAY_SECONDS = 0.15
+
+
+class CloudTable(DataTable):
+    """The list of animations: ← goes back to the categories, the page keys turn the pages of the gallery."""
+
+    BINDINGS = [
+        Binding("left", "screen.to_categories", "Categories", show=False),
+        Binding("pagedown", "screen.turn(1)", "Next page", show=False),
+        Binding("pageup", "screen.turn(-1)", "Previous page", show=False),
+    ]
 
 
 class CloudScreen(PageScreen):
@@ -23,8 +40,8 @@ class CloudScreen(PageScreen):
     BINDINGS = [
         Binding("enter", "show", "Show"),
         Binding("s", "save", "Save"),
-        Binding("n,pagedown", "turn(1)", "Next page"),
-        Binding("p,pageup", "turn(-1)", "Previous page"),
+        Binding("n", "turn(1)", "Next page"),
+        Binding("p", "turn(-1)", "Previous page"),
         Binding("left", "to_categories", "Categories", show=False),
         Binding("right", "to_items", "Animations", show=False),
         Binding("r", "reload", "Reload", show=False),
@@ -35,9 +52,13 @@ class CloudScreen(PageScreen):
                               padding: 0 1; background: transparent; }
     CloudScreen #categories:focus { border: round $accent; }
     CloudScreen #right { width: 1fr; margin-left: 1; }
-    CloudScreen #items { height: 1fr; border: round $primary-darken-1; border-title-color: $primary; padding: 0 1;
-                         background: transparent; }
+    CloudScreen #items { width: 1fr; height: 1fr; border: round $primary-darken-1; border-title-color: $primary;
+                         padding: 0 1; background: transparent; }
+    CloudScreen #cloud-preview-box { width: 1fr; height: 1fr; margin-left: 1; border: round $primary;
+                                     border-title-color: $primary; padding: 0 1; }
+    CloudScreen #cloud-preview { height: 1fr; min-height: 8; }
     CloudScreen #items:focus { border: round $accent; }
+    CloudScreen #cloud-lists { height: 1fr; }
     CloudScreen #cloud-info { height: auto; padding: 0 1; color: $text-muted; }
     """
 
@@ -49,6 +70,8 @@ class CloudScreen(PageScreen):
         self._listing: CloudPage | None = None
         self._fetching = False
         self._fetching_key: tuple[str, int, int, int] | None = None
+        self._preview_timer = None
+        self._previewed: int | None = None
 
     def content(self) -> ComposeResult:
         with Horizontal(id="cloud"):
@@ -56,18 +79,42 @@ class CloudScreen(PageScreen):
             categories.border_title = "Gallery"
             yield categories
             with Vertical(id="right"):
-                items = OptionList(id="items")
-                items.border_title = "Animations"
-                yield items
+                with Horizontal(id="cloud-lists"):
+                    items = CloudTable(id="items", cursor_type="row", zebra_stripes=False)
+                    items.border_title = "Animations"
+                    yield items
+                    with Vertical(id="cloud-preview-box") as box:
+                        box.border_title = "On the display"
+                        pixel_image = getattr(self.app, "_pixel_image", None)
+                        if pixel_image is not None:
+                            yield PixelPreviewWidget(pixel_image, id="cloud-preview")
+                        else:
+                            yield PreviewWidget(id="cloud-preview")
                 yield Static("", id="cloud-info")
 
     def on_mount(self) -> None:
         self.query_one("#categories", OptionList).highlighted = 0
-        self.query_one("#items", OptionList).focus()
+        self.query_one("#items", CloudTable).focus()
 
     def on_screen_resume(self) -> None:
         if self._listing is None and not self._fetching:
             self._load()
+        self._play_preview(True)
+
+    def on_screen_suspend(self) -> None:
+        self._play_preview(False)
+
+    def _play_preview(self, playing: bool) -> None:
+        """The animation runs only while the page is shown."""
+        try:
+            preview = self.query_one("#cloud-preview")
+        except NoMatches:
+            return
+        preview.resume() if playing else preview.pause()
+
+    @on(Fitted)
+    def _fitted(self, event: Fitted) -> None:
+        event.stop()  # the warning of the files page is not for this preview
 
     # what is shown
 
@@ -105,13 +152,20 @@ class CloudScreen(PageScreen):
 
     def _show_page(self, result: CloudPage) -> None:
         self._listing = result
-        items = self.query_one("#items", OptionList)
-        items.clear_options()
-        items.add_options([Option(self._label(item), id=str(item.file_id)) for item in result.items])
+        items = self.query_one("#items", CloudTable)
+        items.clear(columns=True)
+        items.add_column("", width=1, key="cached")
+        items.add_column("ID", width=8, key="id")
+        items.add_column("Size", width=7, key="size")
+        items.add_column("Uploaded", width=10, key="uploaded")
+        folder = self._cache_folder()
+        for item in result.items:
+            items.add_row(self._mark(item, folder), f"#{item.file_id}", f"{item.width}x{item.height}",
+                          item.uploaded[:10], key=str(item.file_id))
         title = next((title for name, title in CATEGORIES if name == self._current_category), self._current_category)
         items.border_title = f"{title}  page {result.page}/{result.total_pages}  ({result.total_count})"
         if result.items:
-            items.highlighted = 0
+            items.move_cursor(row=0)
             width, height = self._display_size
             generic = cloud_gallery.category_name(self._current_category, width, height) == cloud_gallery.GENERIC_CATEGORY
             note = f"  No list for {width}x{height}, this is the generic one." if generic else ""
@@ -120,14 +174,22 @@ class CloudScreen(PageScreen):
             self._info("Nothing here for this size of display.")
 
     @staticmethod
-    def _label(item: CloudItem) -> str:
-        return f"#{item.file_id}  {item.width}x{item.height}  {item.uploaded[:10]}"
+    def _mark(item: CloudItem, folder: Path) -> str:
+        """● for an animation that is downloaded already."""
+        return "●" if (folder / item.file_name).is_file() else ""
+
+    def _refresh_mark(self, item: CloudItem) -> None:
+        try:
+            self.query_one("#items", CloudTable).update_cell(
+                str(item.file_id), "cached", self._mark(item, self._cache_folder()))
+        except (NoMatches, CellDoesNotExist, RowDoesNotExist):
+            return
 
     def _selected(self) -> CloudItem | None:
         if self._listing is None:
             return None
-        highlighted = self.query_one("#items", OptionList).highlighted
-        if highlighted is None or highlighted >= len(self._listing.items):
+        highlighted = self.query_one("#items", CloudTable).cursor_row
+        if highlighted is None or not 0 <= highlighted < len(self._listing.items):
             return None
         return self._listing.items[highlighted]
 
@@ -136,6 +198,60 @@ class CloudScreen(PageScreen):
         width, height = self._display_size
         title = next((title for name, title in CATEGORIES if name == self._current_category), "other")
         return self.app.config_dir / "cloud" / f"{width}x{height}" / title
+
+    # the preview of the highlighted animation: only for downloaded ones, a request per highlight would be too much
+
+    def _schedule_preview(self) -> None:
+        if self._preview_timer is not None:
+            self._preview_timer.stop()
+        self._preview_timer = self.set_timer(PREVIEW_DELAY_SECONDS, self._start_preview)
+
+    def _start_preview(self) -> None:
+        item = self._selected()
+        widget = self.query_one("#cloud-preview")
+        self._previewed = item.file_id if item else None
+        if item is None:
+            widget.show_message("")
+            return
+        path = cloud_gallery.cached(item, self._cache_folder())
+        if path is None:
+            widget.show_message("not downloaded yet\n\nEnter downloads it\nand shows it on the display")
+            return
+        widget.show_message("converting…")
+        options = self.app.session.options
+        size = self._display_size
+        self.run_worker(lambda: self._convert(item, path, size, options), thread=True, exclusive=True,
+                        group="cloud-preview")
+
+    def _convert(self, item: CloudItem, path: Path, size: tuple[int, int], options) -> None:
+        try:
+            preview = convert.convert(path, size, options)
+        except Exception as e:
+            logging.exception(f"could not convert {path}")
+            self.app.call_from_thread(self._show_preview_error, item, e)
+            return
+        self.app.call_from_thread(self._show_preview, item, preview)
+
+    def _show_preview(self, item: CloudItem, preview) -> None:
+        if item.file_id != self._previewed:
+            return
+        try:
+            self.query_one("#cloud-preview").show_frames(preview.frames, preview.durations)
+        except NoMatches:
+            return
+        self._info(f"{len(preview.frames)} frames, {preview.size_bytes / 1024:.0f} KB to send, "
+                   f"about {preview.upload_seconds:.0f} s")
+
+    def _show_preview_error(self, item: CloudItem, error: Exception) -> None:
+        if item.file_id == self._previewed:
+            try:
+                self.query_one("#cloud-preview").show_message(f"cannot be shown: {error}")
+            except NoMatches:
+                return
+
+    @on(DataTable.RowHighlighted, "#items")
+    def _item_highlighted(self) -> None:
+        self._schedule_preview()
 
     # the keys
 
@@ -151,7 +267,7 @@ class CloudScreen(PageScreen):
     def _category_selected(self) -> None:
         self.action_to_items()
 
-    @on(OptionList.OptionSelected, "#items")
+    @on(DataTable.RowSelected, "#items")
     def _item_selected(self) -> None:
         self.action_show()
 
@@ -159,7 +275,7 @@ class CloudScreen(PageScreen):
         self.query_one("#categories", OptionList).focus()
 
     def action_to_items(self) -> None:
-        self.query_one("#items", OptionList).focus()
+        self.query_one("#items", CloudTable).focus()
 
     def action_reload(self) -> None:
         self._cache.clear()
@@ -187,6 +303,8 @@ class CloudScreen(PageScreen):
             except CloudError as e:
                 app.notify(str(e), severity="error", timeout=10)
                 return
+            self._schedule_preview()
+            self._refresh_mark(item)
             await app._show(path)
 
         app.run_device(f"Showing {item.file_name}", show)
@@ -209,6 +327,8 @@ class CloudScreen(PageScreen):
             except OSError as e:
                 app.notify(f"Could not save {target}: {e}", severity="error", timeout=10)
                 return
+            self._schedule_preview()
+            self._refresh_mark(item)
             app.notify(f"Saved {target}")
 
         self.run_worker(save(), name="cloud-save", group="cloud-save")
