@@ -203,8 +203,16 @@ def download(item: CloudItem, folder: Path) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9]{1,8}", item.format):
         raise CloudError(f"unknown file format {item.format!r}")
     path = folder / item.file_name
-    if path.is_file() and looks_like_image(path.read_bytes()[:8]):
-        return path
+    if path.is_file():
+        kept = path.read_bytes()
+        if looks_like_image(kept):
+            return path
+        try:
+            # a file of an earlier version that was written as served: decode it in place
+            _write(path, decode_download(kept))
+            return path
+        except CloudError:
+            pass  # damaged: download it again
     if not item.url.startswith("https://"):
         raise CloudError(f"not a download link: {item.url}")
     request = urllib.request.Request(item.url, headers={"User-Agent": USER_AGENT})
@@ -217,8 +225,12 @@ def download(item: CloudItem, folder: Path) -> Path:
     if not content or len(content) > MAX_DOWNLOAD_BYTES:
         raise CloudError(f"{item.file_name} is empty or too large")
     content = decode_download(content)
-    folder.mkdir(parents=True, exist_ok=True)
+    _write(path, content)
+    return path
+
+
+def _write(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_suffix(path.suffix + ".part")
     partial.write_bytes(content)
     partial.replace(path)
-    return path

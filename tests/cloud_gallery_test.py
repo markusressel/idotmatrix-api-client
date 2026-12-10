@@ -116,6 +116,24 @@ class TestCloudGallery(TestBase):
             with self.assertRaises(CloudError):
                 cloud_gallery.decode_download(content)
 
+    def test_an_obfuscated_file_in_the_cache_is_decoded_in_place(self):
+        # GIVEN a file an earlier version saved as the server served it
+        import base64
+        import urllib.parse
+        gif = b"GIF89a-data"
+        served = ("x" * 32 + urllib.parse.quote(base64.b64encode(gif).decode()[::-1]) + "y" * 32).encode()
+        item = CloudItem(7, "https://images.example/download/a", "gif", 64, 64, "日常_IDM", "")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / item.file_name).write_bytes(served)
+
+            # WHEN it is asked for
+            with patch("urllib.request.urlopen") as urlopen:
+                path = cloud_gallery.download(item, Path(tmp))
+
+            # THEN it is fixed without a request
+            urlopen.assert_not_called()
+            self.assertEqual(gif, path.read_bytes())
+
     def test_a_broken_file_in_the_cache_is_downloaded_again(self):
         import base64
         import urllib.parse
