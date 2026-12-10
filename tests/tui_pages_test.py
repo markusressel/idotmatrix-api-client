@@ -586,13 +586,13 @@ class TestCloudPage(AppHelpers, TestBase):
                 await self._settle(pilot)
             await self._until(pilot, lambda: "3 frames" in str(app.screen.query_one("#cloud-info").render()))
 
-            # THEN only that row is marked
+            # THEN its size and upload time are shown like on the files page, the others are not known yet
             table = app.screen.query_one("#items")
-            self.assertEqual(["●", "", ""], [table.get_cell_at((row, 0)) for row in range(3)])
-            # AND its file size and upload time are known (the others have none), exact once it is converted
-            self.assertRegex(table.get_cell(str(page.items[0].file_id), "file"), r"^\d+ B$|^\d+ KB$")
-            self.assertEqual("", table.get_cell(str(page.items[1].file_id), "file"))
-            await self._until(pilot, lambda: not table.get_cell(str(page.items[0].file_id), "upload").startswith("~"))
+            first, second = str(page.items[0].file_id), str(page.items[1].file_id)
+            self.assertRegex(table.get_cell(first, "size"), r"^\d+ (B|KB)$")
+            self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")
+            self.assertEqual(("", ""), (table.get_cell(second, "size"), table.get_cell(second, "upload")))
+            self.assertEqual("cloud-100.gif", table.get_cell(first, "name"))
 
     async def test_the_progress_of_an_upload_is_shown_on_every_page(self):
         app = self._app()
@@ -663,3 +663,24 @@ class TestCloudPage(AppHelpers, TestBase):
 
             self.assertEqual(data, self.client.gif.upload_gif_data.await_args.args[0])
             self.client.gif.upload_gif_file.assert_not_awaited()
+
+
+@unittest.skipUnless(HAS_TEXTUAL, "textual is not installed")
+class TestUploadColumn(AppHelpers, TestBase):
+
+    async def test_the_files_show_the_upload_time_once_they_are_converted(self):
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            table = app.main_screen.query_one("#files")
+            self.assertEqual(["", "Name", "Size", "Upload"], [str(column.label) for column in table.columns.values()])
+            first = table.coordinate_to_cell_key(table.cursor_coordinate).row_key.value
+
+            # WHEN the highlighted file was converted for the preview
+            await self._until(pilot, lambda: table.get_cell(first, "upload") != "")
+
+            # THEN its upload time is shown, and stays when the folder is shown again
+            self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")
+            app.reload()
+            await pilot.pause()
+            self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")

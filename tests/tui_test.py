@@ -819,7 +819,7 @@ class TestBrowsing(AppHelpers, TestBase):
         long_name = "a" * 120 + ".png"
         Image.new("RGB", (8, 8)).save(self.folder / long_name)
         app = self._app()
-        async with app.run_test(size=(70, 30)) as pilot:
+        async with app.run_test(size=(80, 30)) as pilot:
             await self._previewed(pilot, app)
 
             table = app.query_one("#files", DataTable)

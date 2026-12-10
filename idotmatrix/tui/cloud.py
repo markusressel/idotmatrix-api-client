@@ -8,12 +8,11 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.css.query import NoMatches
-from textual.widgets.data_table import CellDoesNotExist, RowDoesNotExist
 from textual.widgets import DataTable, OptionList, Static
 from textual.widgets.option_list import Option
 
 from idotmatrix.tui import convert
-from idotmatrix.tui.files import format_size
+from idotmatrix.tui.mediatable import MediaRow, MediaTable, format_upload
 from idotmatrix.tui.pages import PageScreen
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
 from idotmatrix.util import cloud_gallery, image_utils
@@ -24,7 +23,7 @@ logging = logging.getLogger(__name__)
 PREVIEW_DELAY_SECONDS = 0.15
 
 
-class CloudTable(DataTable):
+class CloudTable(MediaTable):
     """The list of animations: ← goes back to the categories, the page keys turn the pages of the gallery."""
 
     BINDINGS = [
@@ -32,6 +31,11 @@ class CloudTable(DataTable):
         Binding("pagedown", "screen.turn(1)", "Next page", show=False),
         Binding("pageup", "screen.turn(-1)", "Previous page", show=False),
     ]
+
+    def on_resize(self) -> None:
+        # the names are shortened to the width of the list, like on the files page
+        if isinstance(self.screen, CloudScreen) and self.screen._listing is not None:
+            self.screen._show_page(self.screen._listing, keep_cursor=True)
 
 
 class CloudScreen(PageScreen):
@@ -167,25 +171,15 @@ class CloudScreen(PageScreen):
         self._cache[key] = result
         self._show_page(result)
 
-    def _show_page(self, result: CloudPage) -> None:
+    def _show_page(self, result: CloudPage, keep_cursor: bool = False) -> None:
         self._listing = result
         items = self.query_one("#items", CloudTable)
-        items.clear(columns=True)
-        items.add_column("", width=1, key="cached")
-        items.add_column("ID", width=8, key="id")
-        items.add_column("Screen", width=6, key="screen")
-        items.add_column("File", width=7, key="file")
-        items.add_column("Upload", width=7, key="upload")
-        items.add_column("Added", width=10, key="uploaded")
-        folder = self._cache_folder()
-        for item in result.items:
-            file, upload = self._sizes(item, folder)
-            items.add_row(self._mark(item, folder), f"#{item.file_id}", f"{item.width}x{item.height}", file, upload,
-                          item.uploaded[:10], key=str(item.file_id))
+        row = items.cursor_row if keep_cursor else 0
+        items.fill([self._row(item) for item in result.items])
         title = next((title for name, title in CATEGORIES if name == self._current_category), self._current_category)
         items.border_title = f"{title}  page {result.page}/{result.total_pages}  ({result.total_count})"
         if result.items:
-            items.move_cursor(row=0)
+            items.move_cursor(row=min(row, len(result.items) - 1))
             width, height = self._display_size
             generic = cloud_gallery.category_name(self._current_category, width, height) == cloud_gallery.GENERIC_CATEGORY
             note = f"  No list for {width}x{height}, this is the generic one." if generic else ""
@@ -193,33 +187,30 @@ class CloudScreen(PageScreen):
         else:
             self._info("Nothing here for this size of display.")
 
-    @staticmethod
-    def _mark(item: CloudItem, folder: Path) -> str:
-        """● for an animation that is downloaded already."""
-        return "●" if (folder / item.file_name).is_file() else ""
-
-    def _sizes(self, item: CloudItem, folder: Path) -> tuple[str, str]:
-        """The size of the file and the time it takes to send it. The server does not tell the size, so both are only
-        known for downloaded animations: the time is exact once the animation was converted for the preview (with the
-        options of that moment), before that it is estimated from the file (~)."""
+    def _row(self, item: CloudItem) -> MediaRow:
+        """Like a file of the files page. The server does not tell the size, so the size and the upload time are only
+        known for downloaded animations: exact when it is sent as it is, otherwise once it was converted for the
+        preview (with the options of that moment)."""
+        path = self._cache_folder() / item.file_name
         try:
-            size = (folder / item.file_name).stat().st_size
+            data = path.read_bytes()
         except OSError:
-            return "", ""
-        converted = self._converted.get((item.file_id, self.app.session.options.summary()))
-        if converted is not None:
-            return format_size(size), f"{converted / 1024 * convert.UPLOAD_SECONDS_PER_KB:.0f} s"
-        return format_size(size), f"~{size / 1024 * convert.UPLOAD_SECONDS_PER_KB:.0f} s"
+            return MediaRow(key=str(item.file_id), name=item.file_name)
+        if self._as_is(path, data):
+            seconds = convert.upload_seconds(len(data))
+        else:
+            converted = self._converted.get((item.file_id, self.app.session.options.summary()))
+            seconds = None if converted is None else convert.upload_seconds(converted)
+        return MediaRow(key=str(item.file_id), name=item.file_name, size=len(data), upload_seconds=seconds)
 
-    def _refresh_mark(self, item: CloudItem) -> None:
-        folder = self._cache_folder()
-        file, upload = self._sizes(item, folder)
+    def _refresh_row(self, item: CloudItem) -> None:
+        row = self._row(item)
         try:
             table = self.query_one("#items", CloudTable)
-            for column, value in (("cached", self._mark(item, folder)), ("file", file), ("upload", upload)):
-                table.update_cell(str(item.file_id), column, value)
-        except (NoMatches, CellDoesNotExist, RowDoesNotExist):
+        except NoMatches:
             return
+        table.set_size(row.key, row.size)
+        table.set_upload(row.key, row.upload_seconds)
 
     def _selected(self) -> CloudItem | None:
         if self._listing is None:
@@ -286,13 +277,13 @@ class CloudScreen(PageScreen):
         if item.file_id != self._previewed:
             return
         self._converted[(item.file_id, self.app.session.options.summary())] = preview.size_bytes
-        self._refresh_mark(item)
+        self._refresh_row(item)
         try:
             self.query_one("#cloud-preview").show_frames(preview.frames, preview.durations)
         except NoMatches:
             return
-        self._info(f"{len(preview.frames)} frames, {preview.size_bytes / 1024:.0f} KB to send, "
-                   f"about {preview.upload_seconds:.0f} s")
+        self._info(f"#{item.file_id}, added {item.uploaded[:10]}: {len(preview.frames)} frames, "
+                   f"{preview.size_bytes / 1024:.0f} KB to send, about {format_upload(preview.upload_seconds)}")
 
     def _show_preview_error(self, item: CloudItem, error: Exception) -> None:
         if item.file_id == self._previewed:
@@ -356,7 +347,7 @@ class CloudScreen(PageScreen):
                 app.notify(str(e), severity="error", timeout=10)
                 return
             self._schedule_preview()
-            self._refresh_mark(item)
+            self._refresh_row(item)
             data = await asyncio.to_thread(path.read_bytes)
             if self._as_is(path, data):
                 await app.client.gif.upload_gif_data(data, progress=app._upload_progress(f"Showing {item.file_name}"))
@@ -385,7 +376,7 @@ class CloudScreen(PageScreen):
                 app.notify(f"Could not save {target}: {e}", severity="error", timeout=10)
                 return
             self._schedule_preview()
-            self._refresh_mark(item)
+            self._refresh_row(item)
             app.notify(f"Saved {target}")
 
         self.run_worker(save(), name="cloud-save", group="cloud-save")

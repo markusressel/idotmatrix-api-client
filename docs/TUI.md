@@ -32,9 +32,13 @@ toggles sending every change to the display at once, `s` sends everything, `v` s
 and `w` saves a picture. The mouse paints too (left, right erases, middle picks). The drawing is kept between runs.
 `F8` is the cloud gallery: the animations the vendor of the display offers for its screen size, in five categories. `Enter`
 shows one on the display (it is downloaded first and kept in `~/.config/idotmatrix-tui/cloud/<size>/<category>/`), `s` saves it into the
-folder of the files, `n` and `p` turn the pages. The list is a table, a ● marks the animations that are downloaded, and
-the preview next to it shows those the way they look on the display (the others say that they are not downloaded yet). Requests are at least a second apart, see the cloud gallery section of
-`DEVICE-PROTOCOL.md`.
+folder of the files, `n` and `p` turn the pages. The preview next to the list shows the downloaded animations the way
+they look on the display (the others say that they are not downloaded yet). Requests are at least a second apart, see
+the cloud gallery section of `DEVICE-PROTOCOL.md`.
+
+The files and the cloud gallery use the same list: the mark, the name, the size of the file and how long it takes to
+send it to the display (about 0.3 s plus 0.1 s per KB that is sent). The upload time is known once a file was
+converted for the preview, gallery animations that are sent as they are have it as soon as they are downloaded.
 `o` on the first page sets how pictures are processed and sent: colors, the largest GIF, scale, PNG or raw RGB, the
 palette, one palette for all frames, the color error, and the background.
 

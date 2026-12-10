@@ -10,8 +10,15 @@ from idotmatrix.screensize import ScreenSize
 from idotmatrix.tui.settings import Options
 from idotmatrix.util import image_utils
 
-# seconds of upload per KB, measured on a local BlueZ adapter (a Bluetooth proxy can be slower)
-UPLOAD_SECONDS_PER_KB = 0.12
+# the time an upload takes, measured on a 64x64 over a local BlueZ adapter (2026-12-10: 2.6 KB 0.7 s, 42 KB 4.4 s,
+# 53 KB 5.4 s, 132 KB 13 s; a Bluetooth proxy can be slower)
+UPLOAD_SECONDS_FIXED = 0.3
+UPLOAD_SECONDS_PER_KB = 0.098
+
+
+def upload_seconds(size_bytes: int) -> float:
+    """About how long it takes to send that many bytes to the display."""
+    return UPLOAD_SECONDS_FIXED + size_bytes / 1024 * UPLOAD_SECONDS_PER_KB
 
 
 @dataclass
@@ -28,7 +35,7 @@ class Preview:
 
     @property
     def upload_seconds(self) -> float:
-        return self.size_bytes / 1024 * UPLOAD_SECONDS_PER_KB
+        return upload_seconds(self.size_bytes)
 
 
 def decode_gif(data: bytes) -> Preview:

@@ -21,7 +21,8 @@ from idotmatrix.tui import convert
 from idotmatrix.tui.convert import Preview
 from idotmatrix.tui.devices import DevicesScreen
 from idotmatrix.tui.dialogs import ConfirmDialog, PathDialog, OptionsDialog, SlideshowDialog
-from idotmatrix.tui.files import Entry, files_in, fit_name, format_size, is_supported, list_folder, restore_index
+from idotmatrix.tui.files import Entry, files_in, is_supported, list_folder, restore_index
+from idotmatrix.tui.mediatable import MediaRow, MediaTable, format_upload
 from idotmatrix.tui.devicebar import MAX_BRIGHTNESS, MIN_BRIGHTNESS, DeviceBar
 from idotmatrix.tui.pages import PageScreen, StatusBar
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
@@ -30,11 +31,6 @@ from idotmatrix.tui.settings import Options, Session
 
 logging = logging.getLogger(__name__)
 
-NAME_COLUMN_MIN_WIDTH = 8
-SIZE_COLUMN_WIDTH = 8
-# the width of the cell padding of the three columns, and the mark column
-TABLE_FIXED_WIDTH = 1 + 6 + SIZE_COLUMN_WIDTH
-DEFAULT_TABLE_WIDTH = 60
 MESSAGE_SECONDS = {"information": 5, "warning": 8, "error": 12}
 # a key press dismisses the message, but not before it could be read (a held key would dismiss it at once)
 MESSAGE_MIN_SECONDS = 1.0
@@ -42,7 +38,7 @@ STATUS_COLORS = {"connected": "bold green", "connecting": "bold yellow", "failed
 MESSAGE_STYLES = {"information": "", "warning": "bold yellow", "error": "bold red"}
 
 
-class FileTable(DataTable):
+class FileTable(MediaTable):
     """The list of files: ← goes to the parent folder and → into the selected folder, so it never scrolls sideways."""
 
     BINDINGS = [
@@ -164,6 +160,7 @@ class IDotMatrixApp(App):
         self.text_filter = ""
         self._busy: Worker | None = None
         self._preview_timer = None
+        self._upload_bytes: dict[tuple[str, float, str], int] = {}  # what a file is to send, by its options
         self._activity: tuple[str, int | None, int | None] = ("", None, None)
         self._previewed: Path | None = None
         self._preview: Preview | None = None
@@ -356,19 +353,16 @@ class IDotMatrixApp(App):
     def reload(self, restore: bool = False) -> None:
         """Fills the list with the folder. The cursor stays on the same name if it can, or goes to the one that was
         selected last time in this folder (restore)."""
-        table = self.main_screen.query_one("#files", DataTable)
-        width = table.size.width - table.scrollbar_size_vertical or DEFAULT_TABLE_WIDTH
-        name_width = max(width - TABLE_FIXED_WIDTH, NAME_COLUMN_MIN_WIDTH)
+        table = self.main_screen.query_one("#files", FileTable)
         selected = self._selected_key()
         self._loading = True
-        table.clear(columns=True)
-        table.add_column("", width=1, key="mark")
-        table.add_column("Name", width=name_width, key="name")
-        table.add_column("Size", width=SIZE_COLUMN_WIDTH, key="size")
         entries = list_folder(self.folder, self.text_filter)
-        for entry in entries:
-            table.add_row(self._mark(entry.path), fit_name(entry.name, name_width),
-                          "" if entry.is_dir else format_size(entry.size), key=str(entry.path))
+        width = table.fill([
+            MediaRow(key=str(entry.path), name=entry.name, size=None if entry.is_dir else entry.size,
+                     upload_seconds=None if entry.is_dir else self._known_upload_seconds(entry.path),
+                     mark=self._mark(entry.path))
+            for entry in entries
+        ])
         names = [str(entry.path) for entry in entries]
         if restore:
             remembered = self.session.selection(self.folder)
@@ -401,6 +395,17 @@ class IDotMatrixApp(App):
 
     def _mark(self, path: Path) -> str:
         return "✓" if path in self.marked else ""
+
+    def _upload_key(self, path: Path) -> tuple[str, float, str] | None:
+        try:
+            return str(path), path.stat().st_mtime, self.session.options.summary()
+        except OSError:
+            return None
+
+    def _known_upload_seconds(self, path: Path) -> float | None:
+        """How long sending a file takes, once it was converted for the preview with the current options."""
+        size = self._upload_bytes.get(self._upload_key(path))
+        return None if size is None else convert.upload_seconds(size)
 
     def _selected_key(self) -> str | None:
         table = self.main_screen.query_one("#files", DataTable)
@@ -593,7 +598,11 @@ class IDotMatrixApp(App):
         if path != self._previewed:
             return
         self._preview = preview
+        key = self._upload_key(path)
+        if key is not None:
+            self._upload_bytes[key] = preview.size_bytes
         try:
+            self.main_screen.query_one("#files", FileTable).set_upload(str(path), preview.upload_seconds)
             self.main_screen.query_one("#preview").show_frames(preview.frames, preview.durations)
             self._update_info()
         except NoMatches:  # the app closed while the file was converted
@@ -628,7 +637,7 @@ class IDotMatrixApp(App):
                 p = self._preview
                 if p.animated:
                     lines.append(f"{len(p.frames)} frames, {p.loop_seconds:.1f} s loop")
-                lines.append(f"{p.size_bytes / 1024:.0f} KB to send, about {p.upload_seconds:.0f} s")
+                lines.append(f"{p.size_bytes / 1024:.0f} KB to send, about {format_upload(p.upload_seconds)}")
         lines.append(f"options: {self.session.options.summary()}")
         if self.marked:
             lines.append(f"{len(self.marked)} marked")
