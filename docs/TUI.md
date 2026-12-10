@@ -31,7 +31,7 @@ stopwatch, scoreboard, eco mode, music mode and the device (time, info, reset). 
 toggles sending every change to the display at once, `s` sends everything, `v` shows the drawing as a picture, `o` opens
 and `w` saves a picture. The mouse paints too (left, right erases, middle picks). The drawing is kept between runs.
 `F8` is the cloud gallery: the animations the vendor of the display offers for its screen size, in five categories. `Enter`
-shows one on the display (it is downloaded first and kept in `~/.config/idotmatrix-tui/cloud/`), `s` saves it into the
+shows one on the display (it is downloaded first and kept in `~/.config/idotmatrix-tui/cloud/<size>/<category>/`), `s` saves it into the
 folder of the files, `n` and `p` turn the pages. Requests are at least a second apart, see the cloud gallery section of
 `DEVICE-PROTOCOL.md`.
 `o` on the first page sets how pictures are processed and sent: colors, the largest GIF, scale, PNG or raw RGB, the

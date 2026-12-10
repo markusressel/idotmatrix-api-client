@@ -512,7 +512,7 @@ class TestCloudPage(AppHelpers, TestBase):
     async def test_enter_downloads_the_animation_and_shows_it(self):
         from unittest.mock import patch
         app = self._app()
-        shown = []
+        shown, folders = [], []
 
         async def show(path):
             shown.append(path.name)
@@ -521,7 +521,8 @@ class TestCloudPage(AppHelpers, TestBase):
             await self._settle(pilot)
             app._show = show
             with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
-                    patch("idotmatrix.util.cloud_gallery.download", side_effect=lambda item, folder: folder / item.file_name):
+                    patch("idotmatrix.util.cloud_gallery.download",
+                       side_effect=lambda item, folder: folders.append(folder) or folder / item.file_name):
                 await pilot.press("f8")
                 await self._until(pilot, lambda: list_items.called)
                 await self._settle(pilot)
@@ -529,6 +530,7 @@ class TestCloudPage(AppHelpers, TestBase):
                 await self._until(pilot, lambda: shown)
 
             self.assertEqual(["cloud-100.gif"], shown)
+            self.assertEqual(["cloud", "64x64", "Daily"], list(folders[0].parts[-3:]))
 
     async def test_an_error_of_the_server_is_shown_instead_of_the_list(self):
         from unittest.mock import patch

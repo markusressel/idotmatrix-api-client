@@ -131,6 +131,12 @@ class CloudScreen(PageScreen):
             return None
         return self._listing.items[highlighted]
 
+    def _cache_folder(self):
+        """Where downloads are kept: below the size of the display and the category, f.e. `cloud/64x64/Daily`."""
+        width, height = self._display_size
+        title = next((title for name, title in CATEGORIES if name == self._current_category), "other")
+        return self.app.config_dir / "cloud" / f"{width}x{height}" / title
+
     # the keys
 
     @on(OptionList.OptionHighlighted, "#categories")
@@ -173,11 +179,11 @@ class CloudScreen(PageScreen):
         item = self._selected()
         if item is None:
             return
-        app = self.app
+        app, folder = self.app, self._cache_folder()
 
         async def show() -> None:
             try:
-                path = await asyncio.to_thread(cloud_gallery.download, item, app.config_dir / "cloud")
+                path = await asyncio.to_thread(cloud_gallery.download, item, folder)
             except CloudError as e:
                 app.notify(str(e), severity="error", timeout=10)
                 return
@@ -189,11 +195,11 @@ class CloudScreen(PageScreen):
         item = self._selected()
         if item is None:
             return
-        app = self.app
+        app, folder = self.app, self._cache_folder()
 
         async def save() -> None:
             try:
-                path = await asyncio.to_thread(cloud_gallery.download, item, app.config_dir / "cloud")
+                path = await asyncio.to_thread(cloud_gallery.download, item, folder)
             except CloudError as e:
                 app.notify(str(e), severity="error", timeout=10)
                 return
