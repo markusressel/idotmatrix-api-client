@@ -402,6 +402,33 @@ top right on black that move to the top left, each stripe and each gap 4 pixels 
 There is no command that leaves the music sync again: `06 00 00 02 00 00` (`stop_rythm`) had no effect. Showing
 something else, f.e. the clock, does. (**verified**)
 
+## Cloud gallery of the app (list request **verified** with a script on 2026-12-10)
+
+The "Cloud" tabs of the app list animations and pictures from a server. This has nothing to do with the device; it is a plain HTTPS API:
+
+- `POST https://manage.heaton.com.cn/api/rm/getMaterialUnderCategory?sign=<sign>&timestamp=<unix seconds>&random=<8 random letters or digits>`
+- Parameters: `appid=140`, `sort=1`, `page` (from 1), `count` (the app asks for 10 animations or 20 pictures per page),
+  `category_name`, `type` (`动画` animation, `图片` picture), `label`, `width`, `height`, `filter_tags`, `file_lang`
+  (`none,en` or `none,cn`).
+- `category_name` is one of `日常` (daily), `节日` (holidays), `表情` (emoji), `创意` (creative) or `商业` (business) plus
+  `_IDM` for the sizes 16x16, 32x32 and 64x64, and for the animation sizes 32x8 and 64x16. Other sizes use the
+  category `iDotMatrix`. `label` is `ALL,` plus the vendor id and pid of the connected device (`0005` + `01` or `0006`
+  + `01` use only that, without `ALL,`), `filter_tags` is `IDM_` plus the same two numbers. Without a device the app
+  sends `ALL,` and `IDM_`, which also works from a script.
+- `sign` is the lowercase MD5 of the parameters plus `random`, `timestamp` and `app_key`, sorted by name and joined as
+  `k=v&k=v`, URL encoded like Java's `URLEncoder` (but `&`, `=` and `?` stay). `app_key` is a fixed 32 character
+  string of the app.
+- The body (`text/plain`) is the same parameter string without the three extra ones, encrypted with AES
+  with the 32 byte key (that is, AES-256) in CBC mode, PKCS7 padding, IV `0000000000000000`, and Base64 encoded. The
+  key is the same string as `app_key`. The response is encrypted and encoded the same way; decrypted it is JSON
+  `{"status": 0, "msg": ..., "data": {"totalCount", "totalPage", "pageNo", "pageSize", "records": [...]}}`.
+- A record has `file_id`, `file_path` (a plain `https://images.heaton.com.cn/download/<id>` URL that serves the GIF
+  without any signature), `format`, `width`, `height`, `category_name`, `label`, `sort`, `uploadtime`. (**verified**:
+  64x64, `日常_IDM`, 122 animations in 13 pages of 10.)
+
+The files are the vendor's content: they are for trying things on your own device, and the app's key is not a secret
+we may use to hammer the server. Scripts should pause between requests.
+
 ## Not understood yet
 
 - `set_joint` (`05 00 0c 80 <mode>`), `set_mic_type` (`06 00 0b 80 <type>`): not used by the app.
@@ -411,7 +438,7 @@ something else, f.e. the clock, does. (**verified**)
 - Firmware update (OTA) over `ae00`: encrypted, not a goal for now.
 - Alarm and buzzer: `AlarmModule` follows issue #51, untested by us. Open: slots 1 to 9, ring durations above 255 s,
   switching an alarm off, the raw RGB and text picture types, other screen sizes, the meaning of other ack statuses.
-- Cloud API of the app (download and upload of pictures): not looked at.
+- Cloud API of the app: only the gallery list is described (see Cloud gallery), not the upload of own pictures, the firmware info or the `label` and `filter_tags` values of a real device.
 - What byte 6 of the device info stands for, and whether any command produces other notifications.
 
 ## Third-party sources
