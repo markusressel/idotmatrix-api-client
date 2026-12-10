@@ -16,7 +16,7 @@ from idotmatrix.tui import convert
 from idotmatrix.tui.files import format_size
 from idotmatrix.tui.pages import PageScreen
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
-from idotmatrix.util import cloud_gallery
+from idotmatrix.util import cloud_gallery, image_utils
 from idotmatrix.util.cloud_gallery import CATEGORIES, CloudError, CloudItem, CloudPage
 
 logging = logging.getLogger(__name__)
@@ -235,6 +235,16 @@ class CloudScreen(PageScreen):
         title = next((title for name, title in CATEGORIES if name == self._current_category), "other")
         return self.app.config_dir / "cloud" / f"{width}x{height}" / title
 
+    def _as_is(self, path: Path, data: bytes) -> bool:
+        """Whether an animation of the gallery is sent as it is, like the official app does: it is made for the
+        display and the smallest that way. Not with a label, a size limit it exceeds, or if it does not fit."""
+        options = self.app.session.options
+        if options.overlay_for(path) is not None:
+            return False
+        if options.max_size_kb is not None and len(data) > options.max_size_kb * 1024:
+            return False
+        return image_utils.gif_unfit_reason(data, self._display_size) is None
+
     # the preview of the highlighted animation: only for downloaded ones, a request per highlight would be too much
 
     def _schedule_preview(self) -> None:
@@ -261,7 +271,11 @@ class CloudScreen(PageScreen):
 
     def _convert(self, item: CloudItem, path: Path, size: tuple[int, int], options) -> None:
         try:
-            preview = convert.convert(path, size, options)
+            data = path.read_bytes()
+            if self._as_is(path, data):
+                preview = convert.decode_gif(data)
+            else:
+                preview = convert.convert(path, size, options)
         except Exception as e:
             logging.exception(f"could not convert {path}")
             self.app.call_from_thread(self._show_preview_error, item, e)
@@ -343,7 +357,12 @@ class CloudScreen(PageScreen):
                 return
             self._schedule_preview()
             self._refresh_mark(item)
-            await app._show(path)
+            data = await asyncio.to_thread(path.read_bytes)
+            if self._as_is(path, data):
+                await app.client.gif.upload_gif_data(data, progress=app._upload_progress(f"Showing {item.file_name}"))
+                app.notify(f"Showing {item.file_name} as it is")
+            else:
+                await app._show(path)
 
         app.run_device(f"Showing {item.file_name}", show)
 

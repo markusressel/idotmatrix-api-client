@@ -517,12 +517,18 @@ class TestCloudPage(AppHelpers, TestBase):
         async def show(path):
             shown.append(path.name)
 
+        def fake_download(item, folder):
+            # a GIF of another size: it is converted, not sent as it is
+            folders.append(folder)
+            folder.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (16, 16)).save(folder / item.file_name)
+            return folder / item.file_name
+
         async with app.run_test(size=(120, 40)) as pilot:
             await self._settle(pilot)
             app._show = show
             with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
-                    patch("idotmatrix.util.cloud_gallery.download",
-                       side_effect=lambda item, folder: folders.append(folder) or folder / item.file_name):
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
                 await pilot.press("f8")
                 await self._until(pilot, lambda: list_items.called)
                 await self._settle(pilot)
@@ -627,3 +633,33 @@ class TestCloudPage(AppHelpers, TestBase):
             warning = page.query_one("#cloud-preview-warning")
             self.assertTrue(warning.has_class("visible"))
             self.assertIn("32x32 of 64x64", str(warning.render()))
+
+
+    async def test_an_animation_made_for_the_display_is_sent_as_it_is(self):
+        from unittest.mock import patch
+        from idotmatrix.modules.gif import GifModule
+        app = self._app()
+        page = self._page()
+        frames = [Image.new("RGB", (64, 64), (0, 0, 80)) for _ in range(3)]
+        for i, frame in enumerate(frames):
+            frame.paste((255, 255, 0), (i * 8, 10, i * 8 + 4, 14))
+        data = GifModule._save_gif(frames, [100] * 3, 256)
+
+        def fake_download(item, folder):
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / item.file_name).write_bytes(data)
+            return folder / item.file_name
+
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            self.client.gif.upload_gif_data = AsyncMock()
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=page) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+                await pilot.press("enter")
+                await self._until(pilot, lambda: self.client.gif.upload_gif_data.await_count)
+
+            self.assertEqual(data, self.client.gif.upload_gif_data.await_args.args[0])
+            self.client.gif.upload_gif_file.assert_not_awaited()

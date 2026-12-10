@@ -31,6 +31,17 @@ class Preview:
         return self.size_bytes / 1024 * UPLOAD_SECONDS_PER_KB
 
 
+def decode_gif(data: bytes) -> Preview:
+    """The frames of a GIF the way it is sent."""
+    with PILImage.open(io.BytesIO(data)) as gif:
+        frames, durations = [], []
+        for index in range(gif.n_frames):
+            gif.seek(index)
+            frames.append(gif.convert("RGB"))
+            durations.append(gif.info.get("duration", 100))
+    return Preview(frames, durations, len(data), animated=True)
+
+
 def is_animated(path: Path) -> bool:
     with PILImage.open(path) as img:
         return image_utils.is_animated(img)
@@ -51,13 +62,7 @@ def convert(path: Path, canvas_size: int | tuple[int, int], options: Options) ->
             colors=options.colors_value, max_size_kb=options.max_size_kb,
             overlay=options.overlay_for(path), shared_palette=options.shared_palette,
             max_color_error=options.max_color_error)
-        with PILImage.open(io.BytesIO(data)) as gif:
-            frames, durations = [], []
-            for index in range(gif.n_frames):
-                gif.seek(index)
-                frames.append(gif.convert("RGB"))
-                durations.append(gif.info.get("duration", 100))
-        return Preview(frames, durations, len(data), animated=True)
+        return decode_gif(data)
 
     palletize = options.palletize_for(False)
     colors = options.colors_value if isinstance(options.colors_value, int) else 256

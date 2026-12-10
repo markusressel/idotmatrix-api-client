@@ -136,6 +136,39 @@ class GifModule(IDotMatrixModule):
         )
         await self._send_packets(packets=packets, response=True, wait_for_ack=True, progress=progress)
 
+    async def upload_gif_data(
+        self,
+        data: bytes,
+        slot: int | None = None,
+        display_time: int = DEFAULT_DISPLAY_TIME_SECONDS,
+        progress: Callable[[int, int], None] | None = None,
+    ) -> None:
+        """
+        Sends a GIF as it is, without converting it, like the official app does with the animations of its gallery.
+        It has to be made for the screen: check it with `image_utils.gif_unfit_reason` first, or use `upload_gif_file`.
+
+        Args:
+            data: The content of the GIF file.
+            slot (int, optional): Stores the GIF in that slot (0 to 11) instead of showing it right away.
+            display_time (int): Seconds the stored item stays on screen in the cycle. Only used with a slot.
+            progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total).
+        Raises:
+            ValueError: If the GIF does not fit the screen or the device.
+        """
+        if slot is not None:
+            validate_slot(slot)
+            validate_display_time(display_time)
+        reason = image_utils.gif_unfit_reason(data, image_utils.canvas_dimensions(self.screen_size.value))
+        if reason is not None:
+            raise ValueError(f"the GIF cannot be sent as it is: {reason}")
+        packets = self.create_gif_data_packets(
+            gif_data=data,
+            gif_type=INDEX_SHOW_NOW if slot is None else slot,
+            time_sign=0,
+            display_time=None if slot is None else display_time,
+        )
+        await self._send_packets(packets=packets, response=True, wait_for_ack=True, progress=progress)
+
     async def clear_storage(self) -> None:
         """
         Deletes all materials that are stored on the device. This is the command the official app
@@ -262,7 +295,9 @@ class GifModule(IDotMatrixModule):
             append_images=frames[1:],
             loop=0,  # loop forever
             duration=durations,
-            disposal=2,  # Restore to background color after each frame
+            # leave a frame in place for the next one: PIL then writes only the area that changed, like the GIFs of
+            # the official gallery do (disposal 2 needs every frame in full, about twice the bytes)
+            disposal=1,
         )
         # the device does not show a frame that uses a small global color table
         return image_utils.move_global_color_table_to_frames(gif_buffer.getvalue())

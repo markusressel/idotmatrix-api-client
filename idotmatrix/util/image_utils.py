@@ -123,6 +123,69 @@ def move_global_color_table_to_frames(data: bytes) -> bytes:
     return bytes(out)
 
 
+# the smallest global color table the device shows a frame with (docs/DEVICE-PROTOCOL.md)
+MIN_GLOBAL_TABLE_SIZE = 32
+
+
+def gif_unfit_reason(data: bytes, canvas_size: tuple[int, int]) -> str | None:
+    """
+    Why a GIF cannot be sent to the device as it is, or None if it can. Only what is known about the device is checked
+    (docs/DEVICE-PROTOCOL.md): the size of the screen, color tables of the same size in every frame, no global table of
+    fewer than 32 entries, and frames inside the screen.
+
+    :param data: The content of a GIF file.
+    :param canvas_size: (width, height) of the screen.
+    """
+    try:
+        if data[:6] not in (b"GIF87a", b"GIF89a"):
+            return "not a GIF"
+        width, height = int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
+        if (width, height) != tuple(canvas_size):
+            return f"{width}x{height} instead of {canvas_size[0]}x{canvas_size[1]}"
+        flags = data[10]
+        global_size = 2 << (flags & 0x07) if flags & 0x80 else None
+        position = 13 + (3 * global_size if global_size else 0)
+        table_sizes = set()
+        frames = 0
+        while data[position] != 0x3B:
+            block = data[position]
+            if block == 0x21:
+                end = position + 2
+                while data[end]:
+                    end += data[end] + 1
+                position = end + 1
+            elif block == 0x2C:
+                left, top, frame_width, frame_height = (int.from_bytes(data[position + i:position + i + 2], "little")
+                                                        for i in (1, 3, 5, 7))
+                if left + frame_width > width or top + frame_height > height:
+                    return "a frame reaches beyond the screen"
+                local = data[position + 9]
+                position += 10
+                if local & 0x80:
+                    table_sizes.add(2 << (local & 0x07))
+                    position += 3 * (2 << (local & 0x07))
+                elif global_size is None:
+                    return "a frame has no color table"
+                else:
+                    if global_size < MIN_GLOBAL_TABLE_SIZE:
+                        return f"a global color table of {global_size} entries"
+                    table_sizes.add(global_size)
+                end = position + 1
+                while data[end]:
+                    end += data[end] + 1
+                position = end + 1
+                frames += 1
+            else:
+                return f"an unknown block {block:#x}"
+    except IndexError:
+        return "the file is cut off"
+    if not frames:
+        return "no frames"
+    if len(table_sizes) > 1:
+        return "color tables of different sizes"
+    return None
+
+
 def palettize_together(images: list[PILImage.Image], colors: int = 256) -> list[PILImage.Image]:
     """
     Converts the images to one common palette, built from all of them. In an animation that keeps a color the

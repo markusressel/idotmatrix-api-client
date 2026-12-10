@@ -4,10 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from idotmatrix.modules.gif import GifModule
 from idotmatrix.screensize import ScreenSize
+from idotmatrix.util import image_utils
 from idotmatrix.util.image_utils import ResizeMode
 from tests import TestBase
 
@@ -255,3 +256,86 @@ class TestGifOnA24x48Screen(TestBase):
         # THEN
         self.assertEqual((48, 24), convert.call_args.kwargs["canvas_size"])
         connection_manager.send_packets.assert_awaited_once()
+
+
+def _gif_bytes(frames: list, size: tuple[int, int] = (64, 64), **kwargs) -> bytes:
+    out = io.BytesIO()
+    frames[0].save(out, format="GIF", save_all=True, append_images=frames[1:], loop=0, duration=100, **kwargs)
+    return out.getvalue()
+
+
+def _frame_rectangles(data: bytes) -> list[tuple[int, int, int, int]]:
+    """(left, top, width, height) of every frame."""
+    image = Image.open(io.BytesIO(data))
+    rectangles = []
+    for index in range(image.n_frames):
+        image.seek(index)
+        left, top, right, bottom = image.tile[0][1]
+        rectangles.append((left, top, right - left, bottom - top))
+    return rectangles
+
+
+class TestGifDeltaFramesAndAsIs(TestBase):
+
+    def _moving_dot(self) -> list:
+        frames = []
+        for i in range(4):
+            frame = Image.new("RGB", (64, 64), (0, 0, 80))
+            frame.paste((255, 255, 0), (i * 8, 10, i * 8 + 4, 14))
+            frames.append(frame)
+        return frames
+
+    def test_frames_after_the_first_hold_only_what_changed(self):
+        # GIVEN a dot that moves over a still background
+        frames = self._moving_dot()
+
+        # WHEN the GIF is written
+        data = GifModule._save_gif(frames, [100] * 4, 256)
+
+        # THEN the first frame is complete, the others only cover the dot's old and new place
+        rectangles = _frame_rectangles(data)
+        self.assertEqual((0, 0, 64, 64), rectangles[0])
+        for left, top, width, height in rectangles[1:]:
+            self.assertLessEqual(width * height, 12 * 4)
+        # AND every frame looks like its source
+        gif = Image.open(io.BytesIO(data))
+        for index, frame in enumerate(frames):
+            gif.seek(index)
+            self.assertIsNone(ImageChops.difference(gif.convert("RGB"), frame).getbbox())
+
+    def test_a_gif_made_for_the_screen_fits_as_it_is(self):
+        data = GifModule._save_gif(self._moving_dot(), [100] * 4, 256)
+        self.assertIsNone(image_utils.gif_unfit_reason(data, (64, 64)))
+
+    def test_what_does_not_fit_the_device_is_named(self):
+        small = [image_utils.pad_palette(image_utils.palettize(frame, colors=16), 16) for frame in self._moving_dot()]
+        cases = {
+            "32x32 instead of 64x64": _gif_bytes([Image.new("RGB", (32, 32))] * 2),
+            "a global color table of 16 entries": _gif_bytes(small, optimize=False),
+            "not a GIF": b"\x89PNG....",
+            "the file is cut off": GifModule._save_gif(self._moving_dot(), [100] * 4, 256)[:300],
+        }
+        for reason, data in cases.items():
+            with self.subTest(reason=reason):
+                self.assertEqual(reason, image_utils.gif_unfit_reason(data, (64, 64)))
+
+    async def test_a_gif_is_sent_unchanged(self):
+        # GIVEN a GIF made for the screen
+        connection_manager = AsyncMock()
+        under_test = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_64x64)
+        data = GifModule._save_gif(self._moving_dot(), [100] * 4, 256)
+
+        # WHEN it is uploaded as it is
+        await under_test.upload_gif_data(data)
+
+        # THEN the chunks carry exactly its bytes
+        chunks = [b"".join(ble_packets) for ble_packets in connection_manager.send_packets.await_args.kwargs["packets"]]
+        self.assertEqual(data, b"".join(chunk[16:] for chunk in chunks))
+
+    async def test_a_gif_that_does_not_fit_is_not_sent(self):
+        connection_manager = AsyncMock()
+        under_test = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_64x64)
+
+        with self.assertRaises(ValueError):
+            await under_test.upload_gif_data(_gif_bytes([Image.new("RGB", (32, 32))] * 2))
+        connection_manager.send_packets.assert_not_awaited()

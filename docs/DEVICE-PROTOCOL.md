@@ -267,8 +267,31 @@ rainbow effect, and once it rebooted. (**verified**)
   as large as the frames need (`image_utils.used_table_size`, `image_utils.move_global_color_table_to_frames`), so a
   GIF with few colors uploads fewer bytes. Before, `colors` below 32 (also chosen by `colors="auto"` and
   `max_size_kb`) lost the first frame.
-- Frames have to be written without optimization, or PIL trims the tables again. Frames are full size, disposal
-  method 2. (**verified**)
+- Frames have to be written without optimization, or PIL trims the tables again. Full frames with disposal method 2
+  work. (**verified**) The library writes disposal method 1 since the cloud gallery work: PIL then writes only the
+  rectangle that changed for every frame after the first, like the gallery's own GIFs (see below), which halves many
+  uploads (an animation of 197 frames: 111 KB with full frames, 54 KB with changed rectangles, pixel for pixel the
+  same). (**guess** that the device plays them, based on the gallery GIFs; not tried with our own files yet)
+- GIFs of the cloud gallery (15 animations for the 64x64, 3 to 197 frames, 2 to 195 KB, scanned 2026-12-10) all
+  have the same layout, and the official app sends them unchanged (**app**: the downloaded file is decoded, then read
+  as it is and passed to `GifAgreement.sendImageData` with index 13). `GifModule.upload_gif_data` sends a GIF like
+  that, `image_utils.gif_unfit_reason` checks it first. The layout:
+  - Header `GIF87a`, although the files use graphic control extensions (a GIF89a feature). The device does not care.
+  - Logical screen exactly the size of the display (64x64), background color index 0, aspect ratio byte 0.
+  - One **global** color table, no local tables. Sizes seen: 4, 16, 32, 64, 128 and 256 entries. The LZW minimum
+    code size matches it (2 for 4 entries up to 8 for 256).
+  - No application extension: no NETSCAPE loop block, no comments. The device loops anyway.
+  - Every frame has a graphic control extension with disposal method 1 (leave the frame in place) and a transparent
+    color index (a different one per file, an index the pictures do not use otherwise), and a delay in 1/100 s
+    (seen: 0, 2 to 20).
+  - The first frame covers the whole screen. The other frames are only the rectangle that changed, placed with the
+    left/top of the image descriptor (14 of 197 frames were full size in one file, one file has only full frames).
+    Inside the rectangle, unchanged pixels are mostly the transparent index, which compresses well.
+  - Not interlaced, nothing after the trailer.
+  To send a GIF as it is, give it this layout. Open question: a global table of fewer than 32 entries in these files
+  (6 of 15) contradicts the rule above, where frame 1 of a PIL GIF with a global table of 16 entries was not shown.
+  Until a device test settles that, `gif_unfit_reason` refuses global tables below 32 and such files are converted.
+  (**guess**: the difference is something else in the PIL file, f.e. that only frame 1 used the global table)
 - The official app sends a GIF file unchanged: all frames, the delay of every frame, no limit on frames, duration or
   size that I could find in the decompiled code (`GifAgreement.sendImageData`, `MyMaterialActivity`). Only the
   app's own animation editor writes GIFs (`GIFUtils.makeGif2`), with one delay for all frames. (**app**)
