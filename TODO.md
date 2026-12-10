@@ -52,6 +52,9 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [x] Opcode table / protocol layer (`idotmatrix/protocol.py`: `Command`, `build_command`, used by the modules, the ack table and the heartbeat). Not covered: the text and upload headers, which are assembled by hand
 - [x] Moved `digital_picture_frame.py` to `idotmatrix/apps/` (import path changed to `idotmatrix.apps.digital_picture_frame`, no re-export of the old one)
 - [x] GIF upload reliability: ack flow control and uniform color table sizes (see commits)
+- [ ] Confirm on a device that a gap of more than about 1 s between the BLE packets of a chunk makes it drop the chunk
+  (found in timestamps of the host, docs/DEVICE-PROTOCOL.md): delay one write of a chunk on purpose. If so, restart
+  an upload whose chunk is not acknowledged soon after its last write, instead of failing after 5 s
 
 ## 5. Verify on a device (former README roadmap items without confirmation)
 

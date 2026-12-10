@@ -91,6 +91,18 @@ Rules:
   `response=False` is asked for) are still paced.
 - Implemented in `ConnectionManager.send_packets(wait_for_ack=True)` and `util/upload_ack.py`. A device that does
   not answer leads to an `UploadError` after 5 s.
+- The device drops a chunk silently when the BLE packets of the chunk arrive too slowly: with a gap of more than about
+  1 s between two packets it never acknowledges the chunk. Found in the debug log of Home Assistant (ha-idotmatrix
+  behind ESPHome Bluetooth proxies, a 64x64, 2026-12-07 to 2026-12-10, 9,319 chunks of 3 to 15 chunk uploads, the
+  time between two writes measured on the host): with a longest gap below 0.8 s no chunk was lost (5,633), with 0.8 to
+  1.0 s 2 of 568, with 1.0 to 1.2 s 38 of 64, with 1.2 to 1.4 s 73 of 77, and above that all 34. Of 158 uploads that
+  ran into the timeout, 156 never got an acknowledgement, not even late, so a longer timeout does not help. The
+  next upload (a minute later) went through again. (**guess**: the threshold is from the host's timestamps, not
+  measured on the device)
+- How fast the packets go depends on the connection: written with response through an ESPHome proxy, a packet took
+  0.10 s on some connections and 0.31 s (90th percentile 0.62 s, outliers above 1 s) on others, the same from the start
+  of a connection to its end. All 165 upload timeouts in that log happened on slow connections. Which proxy the slow
+  connections went through was not logged (Home Assistant picks one on every connect). (**verified** in that log)
 
 ### For other commands (**verified** on the 64x64)
 
@@ -245,6 +257,16 @@ rainbow effect, and once it rebooted. (**verified**)
   frame uses, so they differ in size from frame to frame. The device then garbles or drops frames: a GIF with a flat
   background showed frame 1 and 11 of 12, another one played 6 of its 12 frames, a third stuttered. With all tables
   padded to 256 entries all of them played completely and smoothly. (**verified**, `image_utils.pad_palette`)
+- The common size can be smaller than 256, but a frame that uses a **global** color table of fewer than 32 entries is
+  not shown. PIL writes the table of the first frame as the global one and local ones for the others. On a 64x64
+  (2026-12-10, from a PC with BlueZ), a counter animation of 12 frames (500 ms each, frame n uses n + 1 colors):
+  tables of 256, 64 and 32 entries (global for frame 1) played all frames; with 16 entries frame 1 was missing, the
+  animation started with "2" and the last frame stayed on for its own time and that of frame 1. The same 16 entry
+  GIF with the global table moved into a local table of frame 1 (no global table) played all frames, and so did 8 and 4
+  entries that way. (**verified**) The library writes no global table since then: every frame has a local table, only
+  as large as the frames need (`image_utils.used_table_size`, `image_utils.move_global_color_table_to_frames`), so a
+  GIF with few colors uploads fewer bytes. Before, `colors` below 32 (also chosen by `colors="auto"` and
+  `max_size_kb`) lost the first frame.
 - Frames have to be written without optimization, or PIL trims the tables again. Frames are full size, disposal
   method 2. (**verified**)
 - The official app sends a GIF file unchanged: all frames, the delay of every frame, no limit on frames, duration or

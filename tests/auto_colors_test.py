@@ -12,7 +12,7 @@ from idotmatrix.screensize import ScreenSize
 from idotmatrix.util.image_utils import ResizeMode, palettize_together
 from idotmatrix.util.quality import color_difference, color_error, color_score
 from tests import TestBase
-from tests.gif_module_test import _color_table_sizes
+from tests.gif_module_test import _table_size
 from tests.media_fixtures import GIFS, IMAGES
 
 
@@ -85,8 +85,9 @@ class TestAutoColors(TestBase):
     def test_a_picture_with_few_colors_gets_a_small_palette(self):
         data = self._encode("pixel_art", colors="auto")
 
-        self.assertLessEqual(_color_table_sizes(data)[0], 16)
-        self.assertLess(len(data), len(self._encode("pixel_art")))
+        self.assertLessEqual(_table_size(data), 16)
+        # the tables are only as large as the frames need anyway
+        self.assertLessEqual(len(data), len(self._encode("pixel_art")))
 
     def test_the_result_is_within_the_limit_and_smaller_than_with_all_colors(self):
         for name in self.gifs:
@@ -109,7 +110,7 @@ class TestAutoColors(TestBase):
             data = self._encode("noisy", colors="auto", max_color_error=-1)
 
         self.assertIn("no palette is within the color error", logs.output[0])
-        self.assertEqual(256, _color_table_sizes(data)[0])
+        self.assertEqual(256, _table_size(data))
 
     def test_auto_continues_with_max_size_kb_if_the_chosen_gif_is_too_big(self):
         free = self._encode("noisy", colors="auto", max_color_error=100)
@@ -132,9 +133,7 @@ class TestAutoColors(TestBase):
     def test_shared_palette_gives_every_frame_the_same_colors(self):
         data = self._encode("noisy", colors=64, shared_palette=True)
 
-        global_size, local_sizes = _color_table_sizes(data)
-        self.assertEqual(64, global_size)
-        self.assertTrue(all(local in (0, 64) for local in local_sizes))
+        self.assertEqual(64, _table_size(data))
 
     async def test_invalid_colors_are_still_rejected(self):
         gif = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)

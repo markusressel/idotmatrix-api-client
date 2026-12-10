@@ -1,8 +1,11 @@
+import io
+
 from PIL import Image as PILImage
 
 from idotmatrix.util import image_utils
 from idotmatrix.util.image_utils import ResizeMode
 from tests import TestBase
+from tests.gif_module_test import _color_table_sizes
 
 NEAREST = PILImage.Resampling.NEAREST
 
@@ -160,3 +163,61 @@ class TestResizeToRectangle(TestBase):
                     result = image_utils.resize_image(image, self.CANVAS, resize_mode, NEAREST, mode="RGBA")
 
                     self.assertEqual((48, 24), result.size)
+
+
+class TestGifColorTables(TestBase):
+
+    @staticmethod
+    def _gif(colors: int) -> bytes:
+        frames = []
+        for frame in range(3):
+            image = PILImage.new("RGB", (8, 8))
+            for i in range(colors):
+                image.putpixel((i % 8, i // 8), ((i * 37 + frame) % 256, i * 11 % 256, 255 - i))
+            frames.append(image_utils.pad_palette(image_utils.palettize(image, colors=colors), colors))
+        out = io.BytesIO()
+        frames[0].save(out, format="GIF", save_all=True, append_images=frames[1:], optimize=False, duration=100, loop=0)
+        return out.getvalue()
+
+    @staticmethod
+    def _frames(data: bytes) -> list[list]:
+        image = PILImage.open(io.BytesIO(data))
+        frames = []
+        for index in range(image.n_frames):
+            image.seek(index)
+            frames.append(list(image.convert("RGB").getdata()))
+        return frames
+
+    def test_the_global_color_table_becomes_a_local_one_of_the_first_frame(self):
+        # GIVEN a GIF as PIL writes it: the table of the first frame is the global one
+        data = self._gif(16)
+        global_size, local_sizes = _color_table_sizes(data)
+        self.assertEqual((16, [0, 16, 16]), (global_size, local_sizes))
+
+        # WHEN
+        result = image_utils.move_global_color_table_to_frames(data)
+
+        # THEN every frame has a local table, and the frames are the same
+        self.assertEqual((0, [16, 16, 16]), _color_table_sizes(result))
+        self.assertEqual(self._frames(data), self._frames(result))
+        self.assertEqual(len(data), len(result))
+
+    def test_a_gif_without_a_global_color_table_is_unchanged(self):
+        data = image_utils.move_global_color_table_to_frames(self._gif(4))
+
+        self.assertIs(data, image_utils.move_global_color_table_to_frames(data))
+
+    def test_the_table_size_is_what_the_frames_use_at_most_the_one_for_colors(self):
+        few = [image_utils.palettize(PILImage.new("RGB", (4, 4), (255, 0, 0)))]
+        some = [image_utils.palettize(self._frame_with(13))]
+
+        self.assertEqual(4, image_utils.used_table_size(few))
+        self.assertEqual(16, image_utils.used_table_size(some))
+        self.assertEqual(8, image_utils.used_table_size(some, colors=8))
+
+    @staticmethod
+    def _frame_with(colors: int) -> PILImage.Image:
+        image = PILImage.new("RGB", (8, 8))
+        for i in range(colors):
+            image.putpixel((i % 8, i // 8), (i * 19, 255 - i * 19, 0))
+        return image

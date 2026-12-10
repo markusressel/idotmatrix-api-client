@@ -81,7 +81,8 @@ The most important rules:
 
 - Image and GIF uploads must wait for the acknowledgement of each chunk (`send_packets(wait_for_ack=True)`).
 - Show photos with `ImageModule.show_image_file`. Do not reintroduce DIY mode switching in slideshows.
-- All frames of a GIF need color tables of the same size (`image_utils.pad_palette`).
+- All frames of a GIF need color tables of the same size (`image_utils.pad_palette`), and local ones: a frame that uses a
+  global table of fewer than 32 entries is not shown (`image_utils.move_global_color_table_to_frames`).
 
 ## Testing
 

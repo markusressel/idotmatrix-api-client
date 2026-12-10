@@ -79,6 +79,17 @@ def _color_table_sizes(data: bytes) -> tuple[int, list[int]]:
     return global_size, local_sizes
 
 
+def _table_size(data: bytes) -> int:
+    """
+    The size of the color tables of a GIF converted for the device, after checking that it has no global table and
+    that every frame has a local one of that size.
+    """
+    global_size, local_sizes = _color_table_sizes(data)
+    assert global_size == 0, f"the GIF has a global color table of {global_size} entries"
+    assert local_sizes and len(set(local_sizes)) == 1 and local_sizes[0], f"local color tables: {local_sizes}"
+    return local_sizes[0]
+
+
 class TestGifStorage(TestBase):
 
     async def test_clear_storage(self):
@@ -131,8 +142,22 @@ class TestGifEncoding(TestBase):
 
                 global_size, local_sizes = _color_table_sizes(data)
 
-                self.assertEqual(256, global_size)
-                self.assertEqual({0, 256}, set(local_sizes))
+                # no global table: the device does not show a frame that uses a small one
+                self.assertEqual(0, global_size)
+                # as large as the frame with the most colors needs (64: one color per column)
+                self.assertEqual([64] * 5, local_sizes)
+
+    def test_the_color_tables_are_only_as_large_as_the_frames_need(self):
+        for color_counts, expected in (([2, 3], 4), ([2, 13, 5], 16), ([2, 33, 5], 64)):
+            with self.subTest(color_counts=color_counts):
+                data = self._encode(color_counts)
+
+                self.assertEqual(expected, _table_size(data))
+
+    def test_fewer_colors_than_the_frames_have_limit_the_table(self):
+        data = self._encode([2, 20, 100, 3, 40], colors=16)
+
+        self.assertEqual(16, _table_size(data))
 
     def test_frame_count_and_duration_are_kept(self):
         data = self._encode([2, 20, 100, 3, 40])

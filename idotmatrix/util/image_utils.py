@@ -42,6 +42,71 @@ def palette_table_size(colors: int) -> int:
     return max(4, 1 << (validate_colors(colors) - 1).bit_length())
 
 
+def used_table_size(images: list[PILImage.Image], colors: int = 256) -> int:
+    """
+    The smallest color table that holds every palette index the palettized images use (and their transparent index),
+    at most the table for `colors`. A GIF whose frames share this size loses no color, and every entry it does not
+    need is 3 bytes less per frame to upload.
+    """
+    needed = 2
+    for image in images:
+        needed = max(needed, image.getextrema()[1] + 1)
+        transparency = image.info.get("transparency")
+        if isinstance(transparency, int):
+            needed = max(needed, transparency + 1)
+    return min(palette_table_size(colors), palette_table_size(min(needed, 256)))
+
+
+def move_global_color_table_to_frames(data: bytes) -> bytes:
+    """
+    Gives every frame of a GIF that uses the global color table a local copy of it, and removes the global one.
+
+    The iDotMatrix device does not show a frame that uses a global color table of fewer than 32 entries (the first
+    frame of a GIF written by PIL, the others get local tables), while local tables of any size work. See
+    docs/DEVICE-PROTOCOL.md.
+
+    :param data: The content of a GIF file.
+    :return: The same GIF without a global color table, or `data` itself if it has none.
+    """
+    flags = data[10]
+    if not flags & 0x80:
+        return data
+    size_bits = flags & 0x07
+    table_end = 13 + 3 * (2 << size_bits)
+    table = data[13:table_end]
+    header = bytearray(data[:13])
+    header[10] = flags & ~0x87  # no global table, its size bits are 0 then
+    out = bytearray(header)
+    position = table_end
+    while position < len(data) and data[position] != 0x3B:
+        block = data[position]
+        if block == 0x21:  # extension: label, then sub-blocks
+            end = position + 2
+            while data[end]:
+                end += data[end] + 1
+            out += data[position:end + 1]
+            position = end + 1
+        elif block == 0x2C:  # image descriptor, its local table, then the image data
+            descriptor = bytearray(data[position:position + 10])
+            position += 10
+            if descriptor[9] & 0x80:
+                local_end = position + 3 * (2 << (descriptor[9] & 0x07))
+                out += descriptor + data[position:local_end]
+                position = local_end
+            else:
+                descriptor[9] = (descriptor[9] & ~0x07) | 0x80 | size_bits
+                out += descriptor + table
+            end = position + 1  # LZW minimum code size
+            while data[end]:
+                end += data[end] + 1
+            out += data[position:end + 1]
+            position = end + 1
+        else:
+            raise ValueError(f"unexpected GIF block {block:#x} at {position}")
+    out += data[position:]
+    return bytes(out)
+
+
 def palettize_together(images: list[PILImage.Image], colors: int = 256) -> list[PILImage.Image]:
     """
     Converts the images to one common palette, built from all of them. In an animation that keeps a color the
