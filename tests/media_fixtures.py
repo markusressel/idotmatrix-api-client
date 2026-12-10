@@ -76,6 +76,19 @@ def _transparent_gif(path: Path) -> Path:
     return _save_gif(path, frames, duration=100, disposal=2, transparency=0)
 
 
+def _transparent_palette_gif(path: Path) -> Path:
+    """Frames that already have the size of the screen and a palette with a transparent color, like many GIFs of
+    galleries: they are not resized (so not turned into RGBA), and converting them to RGB leaves a color tuple as
+    the transparency, which PIL cannot write."""
+    frames = []
+    for i in range(6):
+        frame = Image.new("P", (64, 64), 0)
+        frame.putpalette([0, 0, 0, 255, 0, 0, 0, 255, 0] + [0, 0, 0] * 253)
+        frame.paste(1 + i % 2, (i * 8, i * 8, i * 8 + 16, i * 8 + 16))
+        frames.append(frame)
+    return _save_gif(path, frames, duration=100, disposal=2, transparency=0)
+
+
 def _wide_gif(path: Path) -> Path:
     return _save_gif(path, [_gradient((600, 30), shift=i * 20).quantize(256) for i in range(5)], duration=100)
 
@@ -153,6 +166,7 @@ GIFS: dict[str, Callable[[Path], Path]] = {
     "zero_duration": _zero_duration_gif,
     "huge": _huge_gif,
     "transparent": _transparent_gif,
+    "transparent_palette": _transparent_palette_gif,
     "wide": _wide_gif,
     "tall": _tall_gif,
     "tiny": _tiny_gif,

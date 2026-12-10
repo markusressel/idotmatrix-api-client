@@ -71,7 +71,7 @@ class TestAutoColors(TestBase):
     @classmethod
     def setUpClass(cls):
         cls._tmp = TemporaryDirectory()
-        cls.gifs = {name: GIFS[name](Path(cls._tmp.name) / f"{name}.gif") for name in ("pixel_art", "noisy", "flat")}
+        cls.gifs = {name: GIFS[name](Path(cls._tmp.name) / f"{name}.gif") for name in ("pixel_art", "noisy", "flat", "transparent_palette")}
         cls.module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
 
     @classmethod

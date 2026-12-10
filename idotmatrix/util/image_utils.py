@@ -117,7 +117,11 @@ def palettize_together(images: list[PILImage.Image], colors: int = 256) -> list[
     for index, image in enumerate(rgb):
         montage.paste(image, (0, index * image.height))
     palette = montage.quantize(colors=colors, dither=PILImage.Dither.NONE)
-    return [image.quantize(palette=palette, dither=PILImage.Dither.NONE) for image in rgb]
+    quantized = [image.quantize(palette=palette, dither=PILImage.Dither.NONE) for image in rgb]
+    for image in quantized:
+        # converting a frame with a transparent color to RGB leaves that color as a tuple, which PIL cannot write
+        image.info.pop("transparency", None)
+    return quantized
 
 
 def pad_palette(image: PILImage.Image, size: int = 256) -> PILImage.Image:
