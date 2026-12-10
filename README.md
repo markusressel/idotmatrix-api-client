@@ -90,6 +90,20 @@ asyncio.run(main())
 
 The [examples](./examples) show more: GIFs, labels, effects, and storing files in the slots of the device.
 
+Large animations take a while to send (about 0.1 s per KB of the converted GIF, so 100 KB take about 10 s). To know
+that before sending, convert first and send the result:
+
+```python
+converted = await client.gif.convert_gif_file("animation.gif", max_size_kb=60)
+print(f"{converted.size_bytes / 1024:.0f} KB, about {converted.upload_seconds:.0f} s")
+await client.gif.upload_gif_data(converted.data)
+```
+
+`client.image.convert_image_file` and `show_image_data` do the same for pictures. `idotmatrix.util.conversion` has the
+same conversion without a device (`convert_file`, blocking), and `estimate_upload_seconds` for any size.
+The animations of the vendor's cloud gallery can be listed and downloaded with `idotmatrix.util.cloud_gallery`; they
+are sent as they are (`conversion.can_send_as_is`), which is smaller than converting them.
+
 #### Digital Picture Frame
 
 The `DigitalPictureFrame` class builds on the client and shows images and GIFs as a slideshow. It can

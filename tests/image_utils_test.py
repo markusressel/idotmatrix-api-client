@@ -188,24 +188,42 @@ class TestGifColorTables(TestBase):
             frames.append(list(image.convert("RGB").getdata()))
         return frames
 
-    def test_the_global_color_table_becomes_a_local_one_of_the_first_frame(self):
-        # GIVEN a GIF as PIL writes it: the table of the first frame is the global one
-        data = self._gif(16)
+    @staticmethod
+    def _shared_palette_gif() -> bytes:
+        frames = [PILImage.new("RGB", (8, 8), color) for color in ((255, 0, 0), (0, 255, 0), (0, 0, 255))]
+        shared = [image_utils.pad_palette(frame, 16) for frame in image_utils.palettize_together(frames, colors=16)]
+        out = io.BytesIO()
+        shared[0].save(out, format="GIF", save_all=True, append_images=shared[1:], optimize=False, duration=100,
+                       loop=0, disposal=1)
+        return out.getvalue()
+
+    def test_tables_that_repeat_the_global_one_are_dropped(self):
+        # GIVEN a GIF whose frames share one palette, which PIL still writes into every frame after the first
+        data = self._shared_palette_gif()
         global_size, local_sizes = _color_table_sizes(data)
-        self.assertEqual((16, [0, 16, 16]), (global_size, local_sizes))
+        self.assertEqual(16, global_size)
+        self.assertIn(16, local_sizes)
 
         # WHEN
-        result = image_utils.move_global_color_table_to_frames(data)
+        result = image_utils.drop_repeated_color_tables(data)
 
-        # THEN every frame has a local table, and the frames are the same
-        self.assertEqual((0, [16, 16, 16]), _color_table_sizes(result))
+        # THEN every frame uses the global table, shows the same, and the GIF is smaller
+        self.assertEqual((16, [0, 0, 0]), _color_table_sizes(result))
         self.assertEqual(self._frames(data), self._frames(result))
-        self.assertEqual(len(data), len(result))
+        self.assertLess(len(result), len(data))
+
+    def test_tables_that_differ_from_the_global_one_are_kept(self):
+        data = self._gif(16)
+
+        result = image_utils.drop_repeated_color_tables(data)
+
+        self.assertEqual(_color_table_sizes(data), _color_table_sizes(result))
+        self.assertEqual(self._frames(data), self._frames(result))
 
     def test_a_gif_without_a_global_color_table_is_unchanged(self):
-        data = image_utils.move_global_color_table_to_frames(self._gif(4))
-
-        self.assertIs(data, image_utils.move_global_color_table_to_frames(data))
+        without_global = bytearray(self._gif(4))
+        without_global[10] &= ~0x87
+        self.assertIs(without_global, image_utils.drop_repeated_color_tables(without_global))
 
     def test_the_table_size_is_what_the_frames_use_at_most_the_one_for_colors(self):
         few = [image_utils.palettize(PILImage.new("RGB", (4, 4), (255, 0, 0)))]

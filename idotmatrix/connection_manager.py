@@ -482,22 +482,65 @@ class ConnectionManager:
                 self._notifications = asyncio.Queue()
 
             for i, packet in enumerate(packets):
-                deadline = asyncio.get_running_loop().time() + UPLOAD_ACK_TIMEOUT_SECONDS
-                await self._write_chunk(
-                    packet,
-                    response,
-                    all_with_response=every_packet_with_response,
-                    paced=wait_for_ack and not every_packet_with_response,
-                    label=f"{i + 1} of {len(packets)}",
-                )
+                status = await self._send_whole_packet(
+                    self._send_packet(packet, response, every_packet_with_response, wait_for_ack,
+                                      label=f"{i + 1} of {len(packets)}"))
                 if wait_for_ack:
-                    status = await self._wait_for_upload_status(deadline)
                     if status == UploadStatus.FINISHED and i < len(packets) - 1:
                         # f.e. the device already has the same data stored
                         self.logging.debug("the device reports the upload as finished, skipping the remaining packets")
                         self._report_progress(progress, len(packets), len(packets))
                         return
                 self._report_progress(progress, i + 1, len(packets))
+
+    async def _send_packet(
+        self, packet: List[bytearray | bytes], response: bool, every_packet_with_response: bool, wait_for_ack: bool,
+        label: str,
+    ) -> UploadStatus | None:
+        """Writes one packet (f.e. a chunk of 4096 bytes of an upload) and waits for its acknowledgement if asked to."""
+        deadline = asyncio.get_running_loop().time() + UPLOAD_ACK_TIMEOUT_SECONDS
+        await self._write_chunk(
+            packet,
+            response,
+            all_with_response=every_packet_with_response,
+            paced=wait_for_ack and not every_packet_with_response,
+            label=label,
+        )
+        if wait_for_ack:
+            return await self._wait_for_upload_status(deadline)
+        return None
+
+    async def _send_whole_packet(self, sending: Awaitable[UploadStatus | None]) -> UploadStatus | None:
+        """
+        Sends a packet, and finishes it when the upload is cancelled in the middle of it, then the cancellation goes on.
+
+        The device reads a packet by the length in its header. If it gets only a part of it, it waits for the rest and
+        takes the start of the next upload for it: that upload is not acknowledged, and the display stays as it was
+        until the device gives up (verified on a 64x64, 2026-12-10, the next try 15 s later worked). An upload that
+        stops between two packets leaves nothing behind, the first packet of the next upload starts anew. The
+        official app has no command to abort an upload, it only stops sending, always between two packets.
+        """
+        task = asyncio.ensure_future(sending)
+        cancelled = False
+        while True:
+            try:
+                status = await asyncio.shield(task)
+                break
+            except asyncio.CancelledError:
+                if task.done():
+                    # the packet itself was cancelled, not the wait for it
+                    raise
+                if not cancelled:
+                    self.logging.info("upload cancelled, finishing the packet that is being sent")
+                cancelled = True
+            except Exception:
+                if cancelled:
+                    # it is cancelled anyway, a failure of the last packet does not matter
+                    raise asyncio.CancelledError() from None
+                raise
+        if cancelled:
+            raise asyncio.CancelledError()
+        return status
 
     def _report_progress(self, progress: Callable[[int, int], None] | None, done: int, total: int) -> None:
         if progress is None:

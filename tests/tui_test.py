@@ -236,6 +236,14 @@ class FakeClient:
         self.image = MagicMock(show_image_file=AsyncMock())
         self.clock = MagicMock(show=AsyncMock())
         self.materials = MagicMock(store=AsyncMock(return_value=[0, 1]), clear=AsyncMock())
+        self.listeners = []
+        self.auto_reconnect = False
+
+    def add_connection_listener(self, listener) -> None:
+        self.listeners.append(listener)
+
+    def set_auto_reconnect(self, auto_reconnect: bool) -> None:
+        self.auto_reconnect = auto_reconnect
 
 
 class AppHelpers:
@@ -313,6 +321,30 @@ class TestApp(AppHelpers, TestBase):
             self.assertEqual(
                 [str(self.folder / "a.gif"), str(self.folder / "b2.png"), str(self.folder / "b10.jpg")],
                 self._rows(app))
+
+    async def test_the_status_follows_a_connection_that_drops_and_comes_back(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            self.assertTrue(self.client.auto_reconnect)
+            listener = self.client.listeners[0]
+
+            # WHEN the display disconnects by itself (f.e. it rebooted)
+            await listener.on_disconnected()
+            await pilot.pause()
+
+            # THEN the status says so, and nothing is sent until it is back
+            self.assertEqual("connecting", app.connection)
+            await pilot.press("down", "enter")
+            await self._settle(pilot)
+            self.client.image.show_image_file.assert_not_awaited()
+
+            # WHEN the library restored the connection
+            await listener.on_connected()
+            await pilot.pause()
+
+            # THEN it is connected again
+            self.assertEqual("connected", app.connection)
 
     async def test_connecting_is_retried_while_bluez_is_still_busy(self):
         client = FakeClient()
@@ -819,7 +851,7 @@ class TestBrowsing(AppHelpers, TestBase):
         long_name = "a" * 120 + ".png"
         Image.new("RGB", (8, 8)).save(self.folder / long_name)
         app = self._app()
-        async with app.run_test(size=(70, 30)) as pilot:
+        async with app.run_test(size=(80, 30)) as pilot:
             await self._previewed(pilot, app)
 
             table = app.query_one("#files", DataTable)
@@ -1050,3 +1082,29 @@ class TestDetectPixelImage(TestBase):
 
         with patch.dict("os.environ", {"IDOTMATRIX_TUI_PIXELS": "off"}):
             self.assertIsNone(detect_pixel_image())
+
+
+class TestLogging(TestBase):
+
+    def test_the_log_goes_to_a_file(self):
+        import logging
+        from idotmatrix.tui.__main__ import setup_logging
+        root = logging.getLogger()
+        before = list(root.handlers), root.level
+        try:
+            with TemporaryDirectory() as tmp:
+                path = Path(tmp) / "a" / "tui.log"
+
+                result = setup_logging(path)
+                logging.getLogger("idotmatrix.test").error("could not identify image")
+                for handler in root.handlers:
+                    handler.flush()
+
+                self.assertEqual(path, result)
+                self.assertIn("could not identify image", path.read_text())
+                for handler in set(root.handlers) - set(before[0]):
+                    handler.close()
+        finally:
+            for handler in set(root.handlers) - set(before[0]):
+                root.removeHandler(handler)
+            root.setLevel(before[1])

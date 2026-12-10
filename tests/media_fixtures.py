@@ -76,6 +76,39 @@ def _transparent_gif(path: Path) -> Path:
     return _save_gif(path, frames, duration=100, disposal=2, transparency=0)
 
 
+def _transparent_palette_gif(path: Path) -> Path:
+    """Frames that already have the size of the screen and a palette with a transparent color, like many GIFs of
+    galleries: they are not resized (so not turned into RGBA), and converting them to RGB leaves a color tuple as
+    the transparency, which PIL cannot write."""
+    frames = []
+    for i in range(6):
+        frame = Image.new("P", (64, 64), 0)
+        frame.putpalette([0, 0, 0, 255, 0, 0, 0, 255, 0] + [0, 0, 0] * 253)
+        frame.paste(1 + i % 2, (i * 8, i * 8, i * 8 + 16, i * 8 + 16))
+        frames.append(frame)
+    return _save_gif(path, frames, duration=100, disposal=2, transparency=0)
+
+
+def _transparent_index_gif(path: Path) -> Path:
+    """Frames of the screen size like a pixel art animation of the cloud gallery: a palette of 128 entries of which 20
+    are used, up to index 74, and a transparent index (76) that no pixel uses. Reducing the colors must keep every
+    pixel: PIL leaves the indices of such a frame as they are, so a smaller color table cut most of them off."""
+    import random
+    rng = random.Random(7)
+    used = [0, 22, 26, 32, 40] + list(range(60, 75))
+    palette = [0, 0, 0] * 128
+    for k, index in enumerate(used[1:]):
+        palette[index * 3:index * 3 + 3] = [80 + (k * 37) % 170, 80 + (k * 91) % 170, 80 + (k * 53) % 170]
+    frames = []
+    for _ in range(6):
+        frame = Image.new("P", (64, 64))
+        frame.putpalette(palette)
+        frame.putdata([rng.choice(used[1:]) for _ in range(64 * 64)])
+        frames.append(frame)
+    # optimize=False keeps the indices where they are, like the encoders of those animations
+    return _save_gif(path, frames, duration=100, disposal=1, transparency=76, optimize=False)
+
+
 def _wide_gif(path: Path) -> Path:
     return _save_gif(path, [_gradient((600, 30), shift=i * 20).quantize(256) for i in range(5)], duration=100)
 
@@ -153,6 +186,8 @@ GIFS: dict[str, Callable[[Path], Path]] = {
     "zero_duration": _zero_duration_gif,
     "huge": _huge_gif,
     "transparent": _transparent_gif,
+    "transparent_palette": _transparent_palette_gif,
+    "transparent_index": _transparent_index_gif,
     "wide": _wide_gif,
     "tall": _tall_gif,
     "tiny": _tiny_gif,

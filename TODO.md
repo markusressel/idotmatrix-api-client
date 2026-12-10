@@ -56,6 +56,15 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
   (found in timestamps of the host, docs/DEVICE-PROTOCOL.md): delay one write of a chunk on purpose. If so, restart
   an upload whose chunk is not acknowledged soon after its last write, instead of failing after 5 s
 
+- [ ] Support the 8x32 and 16x64 displays (screen types 2 and 11 of the device info, `util/device_info.py`): a
+  `ScreenSize` for each (32 wide and 8 high, 64 wide and 16 high), screen size detection, and every module that
+  depends on the size (text, clock, scoreboard, images, GIFs, the TUI canvas). The cloud gallery has animation lists
+  for both (32x8 and 64x16); GIFs (delta frames, color tables, `upload_gif_data`) already work with any size in the
+  tests. Needs an owner of such a display to try it
+- [ ] Cloud gallery for the 24x48: the server returns no animations for 48x24 or 24x48 (2026-12-10, category
+  `iDotMatrix`, what the app asks for sizes without their own list). Find out whether the app shows anything there, f.e.
+  other categories or the pictures (`type` `图片`)
+
 ## 5. Verify on a device (former README roadmap items without confirmation)
 
 - [x] MusicSync with the device microphone works (`set_mic_type`, fixed). Not done: streaming sound from the computer to the device (`06 00 00 02 <level> 01` for the image scenes, 28 frequency levels for the bar scenes, see docs/DEVICE-PROTOCOL.md), and finding out how many scenes exist
@@ -78,6 +87,17 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [x] PNG payload: works on a 64x64 (static and DIY), saves 0.2-0.4 s per upload, the default of `show_image_file` since raw uploads leave a stray dark red pixel at the second LED of the first row. Still to check: 16x16 and 32x32 devices (assumed to behave the same), whether the official app shows the pixel as well
 - [x] Acknowledgements of normal commands: `send_bytes` waits for them by default for the commands in `util/command_ack.py`
 - [x] Heartbeat that detects a silently dead link (`set_heartbeat`, enabled by `DigitalPictureFrame`). Its own dead-link detection is only tested with mocks, BlueZ noticed the power loss first; try it on another platform or with a device that is out of range instead of switched off
+- [ ] Keep the screen off when the connection is lost. On 2026-11-15 the 64x64 in the living room (haad: guests' night)
+  was switched off (`common.turn_off()`, acknowledged 00:52:27), and came back on by itself with the last picture, no
+  reboot (no beep, the old picture was still there). Two candidates: the heartbeat (`HEARTBEAT_COMMAND`, a brightness
+  of 255 that the device rejects) went out at 00:53:27, 61 s after the last activity, and the link was lost at 00:53:53
+  (reported by the BLE stack, not closed by us). No other device was connected. To try in daylight: (1) screen off, keep
+  the connection, wait 2+ minutes without commands: does it come on with the heartbeat? (2) screen off, then close the
+  connection on purpose (`disconnect()`, or switch off the Bluetooth proxy): does it come on? If the heartbeat wakes it,
+  pick a heartbeat command that does not. If the lost link wakes it, look for a setting or command that keeps it off
+  (e.g. what the app sends, the "switch status" byte of the device info, freeze screen, brightness 0). Reconnecting and
+  switching it off again (tried in ha-idotmatrix, not merged) is only a workaround: the reconnect plays the bright
+  connection animation
 - [ ] Add more commands to `util/command_ack.py` once their acknowledgements are verified (eco, graffiti, ...; text, time, speed, joint, freeze behave differently)
 - [x] The reply to the set time command is the device info (firmware, screen type, password flag), see `CommonModule.get_device_info` and docs/DEVICE-PROTOCOL.md. Unknown: what byte 6 ("switch status") stands for, it does not follow the screen
 - [x] Detect the screen size with `get_device_info` (`DeviceInfo.screen_size`): `IDotMatrixClient(screen_size=None)` asks the device in `connect`. Only tried through the 64x64 reply; the 16x16 and 32x32 types are from the app
@@ -87,3 +107,8 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [ ] Look at the effect styles 1, 2 and 6 on a device, and the stripe width of the diagonal right rainbow (0, 3, 4 and 5 are known); the TUI preview of those is a guess, and the width of the diagonal stripes is too (the vertical ones are 4 pixels wide)
 - [ ] The mirroring modes of the drawing (`GraffitiModule`, byte after the command: 1 to 4 in the app, 0 = no mirroring): find out what each one does and support them
 - [ ] `SystemModule.get_device_location`: the app encrypts the request with AES in a native library (`csh.tiro.cc.aes`), the key and mode are not known, so it does not work yet
+- [x] Send a GIF of the cloud gallery itself with `upload_gif_data`: #24105 and #23998 played on the 64x64 like in a
+  browser (2026-12-10)
+- [ ] Gallery GIFs (as they are, and converted with delta frames) on a 16x16 and a 32x32
+- [ ] Measure the upload time on other screen sizes and behind an ESPHome Bluetooth proxy, `conversion.estimate_upload_seconds` only knows the 64x64 over BlueZ (0.3 s + 0.098 s/KB)
+- [ ] Find out why the 64x64 rebooted by itself while it played a GIF (2026-12-10, 16 minutes after the last upload). Suspect: uploads cancelled in the middle of a chunk, before `_send_whole_packet`. Check `tui.log` (uploads are logged now) when it happens again

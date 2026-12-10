@@ -276,6 +276,69 @@ class TestUploadFlowControl(FakeDeviceTestBase):
         self.assertLess(deadlines[0], started + 5 + 0.02)
 
 
+class TestCancelledUpload(FakeDeviceTestBase):
+    """A device that got only a part of a chunk takes the next upload for its rest, so a chunk is always finished."""
+
+    def setUp(self):
+        super().setUp()
+        # the device acknowledges a chunk when its last BLE packet arrived
+        self.transport.auto_reply = lambda data: GIF_NEXT if data.endswith(b"end") else None
+        self.chunks = [[f"{chunk}.{part}".encode() for part in range(3)] + [f"{chunk}.end".encode()]
+                       for chunk in range(3)]
+
+    async def test_a_cancelled_upload_finishes_the_chunk_it_is_sending(self):
+        # GIVEN an upload that is cancelled after the 2nd BLE packet of the 2nd chunk
+        await self.under_test.connect()
+        original = self.transport._write
+
+        async def write(data, response):
+            await original(data, response)
+            if bytes(data) == b"1.1":
+                upload.cancel()
+
+        self.transport.write.side_effect = write
+        upload = asyncio.ensure_future(self.under_test.send_packets(self.chunks, response=True, wait_for_ack=True))
+
+        # WHEN
+        with self.assertRaises(asyncio.CancelledError):
+            await upload
+
+        # THEN the 2nd chunk was written to its end, the 3rd not at all
+        written = [data.decode() for kind, data in self.events if kind == "write"]
+        self.assertEqual(["0.0", "0.1", "0.2", "0.end", "1.0", "1.1", "1.2", "1.end"], written)
+
+    async def test_the_next_upload_can_start_right_after_a_cancelled_one(self):
+        # GIVEN a cancelled upload
+        await self.under_test.connect()
+        upload = asyncio.ensure_future(self.under_test.send_packets(self.chunks, response=True, wait_for_ack=True))
+        await asyncio.sleep(0)
+        upload.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await upload
+
+        # WHEN another one is sent
+        self.events.clear()
+        await self.under_test.send_packets(self.chunks[:1], response=True, wait_for_ack=True)
+
+        # THEN it is sent completely
+        self.assertEqual([b"0.0", b"0.1", b"0.2", b"0.end"], [data for kind, data in self.events if kind == "write"])
+
+    async def test_a_cancel_while_the_ack_is_missing_ends_after_the_timeout(self):
+        # GIVEN a device that does not acknowledge
+        await self.under_test.connect()
+        self.transport.auto_reply = None
+        upload = asyncio.ensure_future(self.under_test.send_packets(self.chunks, response=True, wait_for_ack=True))
+
+        # WHEN it is cancelled
+        with patch("idotmatrix.connection_manager.UPLOAD_ACK_TIMEOUT_SECONDS", 0.2):
+            await asyncio.sleep(0.05)
+            upload.cancel()
+
+            # THEN the cancellation goes on once the device had its time
+            with self.assertRaises(asyncio.CancelledError):
+                await asyncio.wait_for(upload, 2)
+
+
 class TestCommandAcks(FakeDeviceTestBase):
     """Normal commands are answered with 05 00 <command> <subcommand> <status>, 01 = accepted, 00 = rejected."""
 

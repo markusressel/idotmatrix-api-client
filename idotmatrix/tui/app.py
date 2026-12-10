@@ -16,12 +16,14 @@ from textual.widgets import DataTable, Footer, Input, Label, ProgressBar, Static
 from textual.worker import Worker
 
 from idotmatrix.client import IDotMatrixClient
+from idotmatrix.connection_manager import ConnectionListener
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.tui import convert
 from idotmatrix.tui.convert import Preview
 from idotmatrix.tui.devices import DevicesScreen
 from idotmatrix.tui.dialogs import ConfirmDialog, PathDialog, OptionsDialog, SlideshowDialog
-from idotmatrix.tui.files import Entry, files_in, fit_name, format_size, is_supported, list_folder, restore_index
+from idotmatrix.tui.files import Entry, files_in, is_supported, list_folder, restore_index
+from idotmatrix.tui.mediatable import MediaRow, MediaTable, format_upload
 from idotmatrix.tui.devicebar import MAX_BRIGHTNESS, MIN_BRIGHTNESS, DeviceBar
 from idotmatrix.tui.pages import PageScreen, StatusBar
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
@@ -30,11 +32,6 @@ from idotmatrix.tui.settings import Options, Session
 
 logging = logging.getLogger(__name__)
 
-NAME_COLUMN_MIN_WIDTH = 8
-SIZE_COLUMN_WIDTH = 8
-# the width of the cell padding of the three columns, and the mark column
-TABLE_FIXED_WIDTH = 1 + 6 + SIZE_COLUMN_WIDTH
-DEFAULT_TABLE_WIDTH = 60
 MESSAGE_SECONDS = {"information": 5, "warning": 8, "error": 12}
 # a key press dismisses the message, but not before it could be read (a held key would dismiss it at once)
 MESSAGE_MIN_SECONDS = 1.0
@@ -42,7 +39,7 @@ STATUS_COLORS = {"connected": "bold green", "connecting": "bold yellow", "failed
 MESSAGE_STYLES = {"information": "", "warning": "bold yellow", "error": "bold red"}
 
 
-class FileTable(DataTable):
+class FileTable(MediaTable):
     """The list of files: ← goes to the parent folder and → into the selected folder, so it never scrolls sideways."""
 
     BINDINGS = [
@@ -128,6 +125,7 @@ class IDotMatrixApp(App):
         Binding("f5", "dim(-5)", "Dimmer", show=False),
         Binding("f6", "dim(5)", "Brighter", show=False),
         Binding("f7", "power", "Power", show=False),
+        Binding("f8", "page('cloud')", "Cloud", show=False),
     ]
 
     # what only makes sense on the page with the files
@@ -163,6 +161,8 @@ class IDotMatrixApp(App):
         self.text_filter = ""
         self._busy: Worker | None = None
         self._preview_timer = None
+        self._upload_bytes: dict[tuple[str, float, str], int] = {}  # what a file is to send, by its options
+        self._activity: tuple[str, int | None, int | None] = ("", None, None)
         self._previewed: Path | None = None
         self._preview: Preview | None = None
         self._loading = False
@@ -277,9 +277,10 @@ class IDotMatrixApp(App):
 
     def _page(self, page_id: str) -> Screen | None:
         from idotmatrix.tui.controls import ControlsScreen
+        from idotmatrix.tui.cloud import CloudScreen
         from idotmatrix.tui.draw import DrawScreen
         if page_id not in self._installed_pages:
-            screens = {"controls": ControlsScreen, "draw": DrawScreen}
+            screens = {"controls": ControlsScreen, "draw": DrawScreen, "cloud": CloudScreen}
             if page_id not in screens:
                 return None
             self._installed_pages[page_id] = screens[page_id]()
@@ -353,19 +354,16 @@ class IDotMatrixApp(App):
     def reload(self, restore: bool = False) -> None:
         """Fills the list with the folder. The cursor stays on the same name if it can, or goes to the one that was
         selected last time in this folder (restore)."""
-        table = self.main_screen.query_one("#files", DataTable)
-        width = table.size.width - table.scrollbar_size_vertical or DEFAULT_TABLE_WIDTH
-        name_width = max(width - TABLE_FIXED_WIDTH, NAME_COLUMN_MIN_WIDTH)
+        table = self.main_screen.query_one("#files", FileTable)
         selected = self._selected_key()
         self._loading = True
-        table.clear(columns=True)
-        table.add_column("", width=1, key="mark")
-        table.add_column("Name", width=name_width, key="name")
-        table.add_column("Size", width=SIZE_COLUMN_WIDTH, key="size")
         entries = list_folder(self.folder, self.text_filter)
-        for entry in entries:
-            table.add_row(self._mark(entry.path), fit_name(entry.name, name_width),
-                          "" if entry.is_dir else format_size(entry.size), key=str(entry.path))
+        width = table.fill([
+            MediaRow(key=str(entry.path), name=entry.name, size=None if entry.is_dir else entry.size,
+                     upload_seconds=None if entry.is_dir else self._known_upload_seconds(entry.path),
+                     mark=self._mark(entry.path))
+            for entry in entries
+        ])
         names = [str(entry.path) for entry in entries]
         if restore:
             remembered = self.session.selection(self.folder)
@@ -398,6 +396,17 @@ class IDotMatrixApp(App):
 
     def _mark(self, path: Path) -> str:
         return "✓" if path in self.marked else ""
+
+    def _upload_key(self, path: Path) -> tuple[str, float, str] | None:
+        try:
+            return str(path), path.stat().st_mtime, self.session.options.summary()
+        except OSError:
+            return None
+
+    def _known_upload_seconds(self, path: Path) -> float | None:
+        """How long sending a file takes, once it was converted for the preview with the current options."""
+        size = self._upload_bytes.get(self._upload_key(path))
+        return None if size is None else convert.upload_seconds(size)
 
     def _selected_key(self) -> str | None:
         table = self.main_screen.query_one("#files", DataTable)
@@ -590,7 +599,11 @@ class IDotMatrixApp(App):
         if path != self._previewed:
             return
         self._preview = preview
+        key = self._upload_key(path)
+        if key is not None:
+            self._upload_bytes[key] = preview.size_bytes
         try:
+            self.main_screen.query_one("#files", FileTable).set_upload(str(path), preview.upload_seconds)
             self.main_screen.query_one("#preview").show_frames(preview.frames, preview.durations)
             self._update_info()
         except NoMatches:  # the app closed while the file was converted
@@ -625,7 +638,7 @@ class IDotMatrixApp(App):
                 p = self._preview
                 if p.animated:
                     lines.append(f"{len(p.frames)} frames, {p.loop_seconds:.1f} s loop")
-                lines.append(f"{p.size_bytes / 1024:.0f} KB to send, about {p.upload_seconds:.0f} s")
+                lines.append(f"{p.size_bytes / 1024:.0f} KB to send, about {format_upload(p.upload_seconds)}")
         lines.append(f"options: {self.session.options.summary()}")
         if self.marked:
             lines.append(f"{len(self.marked)} marked")
@@ -659,7 +672,10 @@ class IDotMatrixApp(App):
                 except Exception:
                     logging.exception("could not disconnect")
             self.client = self._client_factory(self.session.address)
+            self._follow_connection(self.client)
             await self._connect_client()
+            # a display that rebooted or was out of reach comes back by itself
+            self.client.set_auto_reconnect(True)
             size = self.client.screen_size
             self.canvas_size = size.value if isinstance(size, ScreenSize) else (DEFAULT_CANVAS_SIZE, DEFAULT_CANVAS_SIZE)
             self.connection = "connected"
@@ -674,6 +690,25 @@ class IDotMatrixApp(App):
             if not self.screen_stack[1:]:
                 self.action_devices()
         self._update_status()
+
+    def _follow_connection(self, client) -> None:
+        """Keeps the status in the bar right when the connection drops or comes back without the TUI asking for it."""
+
+        async def connected() -> None:
+            if client is self.client and self.connection != "connected":
+                self.connection = "connected"
+                self._update_status()
+                self.notify("Connected again")
+
+        async def disconnected() -> None:
+            if client is not self.client or self.connection != "connected":
+                return
+            logging.warning("the display disconnected")
+            self.connection = "connecting"
+            self._update_status()
+            self.notify("The display disconnected, reconnecting …", severity="warning")
+
+        client.add_connection_listener(ConnectionListener(on_connected=connected, on_disconnected=disconnected))
 
     async def _connect_client(self) -> None:
         # BlueZ answers InProgress while the search that was running in the device list is still shutting down
@@ -725,21 +760,37 @@ class IDotMatrixApp(App):
 
     async def _run_operation(self, label: str, operation: Callable[[], object]) -> None:
         self.device_generation += 1
+        started = time.monotonic()
+        # what was sent when, so that a display that reboots or freezes later can be traced back
+        logging.info("%s: started", label)
         try:
             await operation()
+            logging.info("%s: done in %.1f s", label, time.monotonic() - started)
         except asyncio.CancelledError:
-            self.notify("Cancelled, the display may show an incomplete upload", severity="warning")
+            logging.info("%s: cancelled after %.1f s", label, time.monotonic() - started)
+            self.notify("Cancelled", severity="warning")
             raise
         except Exception as e:
-            logging.exception(label)
+            logging.exception("%s: failed after %.1f s", label, time.monotonic() - started)
             self.notify(f"{label} failed: {e}", severity="error", timeout=10)
         finally:
             self._busy = None
             self._set_activity("")
 
     def _set_activity(self, text: str, done: int | None = None, total: int | None = None) -> None:
-        self.main_screen.query_one("#activity-text", Label).update(text)
-        bar = self.main_screen.query_one("#progress", ProgressBar)
+        """Shows what the display is doing, with a progress bar, on every page that is open."""
+        self._activity = (text, done, total)
+        for screen in self.screen_stack:
+            self.show_activity(screen)
+
+    def show_activity(self, screen: Screen) -> None:
+        """Puts the current activity on a screen (a page asks for it when it opens in the middle of an upload)."""
+        text, done, total = self._activity
+        try:
+            screen.query_one("#activity-text", Label).update(text)
+            bar = screen.query_one("#progress", ProgressBar)
+        except NoMatches:  # a dialog, or a page that is not composed yet
+            return
         bar.display = bool(text)
         if done is None or not total:
             bar.update(total=None)

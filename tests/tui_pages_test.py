@@ -1,3 +1,4 @@
+import re
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
@@ -479,3 +480,272 @@ class TestCanvasPointer(AppHelpers, TestBase):
             self.assertEqual(((5, 7),), widget._pixels(SimpleNamespace(x=5, y=3, pointer_y=3.75)))
             # and it stays exact once such a terminal was seen
             self.assertEqual(((5, 6),), widget._pixels(SimpleNamespace(x=5, y=3, pointer_y=3.0)))
+
+
+@unittest.skipUnless(HAS_TEXTUAL, "textual is not installed")
+class TestCloudPage(AppHelpers, TestBase):
+
+    def setUp(self):
+        super().setUp()
+        _device_client(self.client)
+        # the highlighted animation is downloaded by itself: no test may reach the network
+        from unittest.mock import patch
+        from idotmatrix.util.cloud_gallery import CloudError
+        no_network = patch("idotmatrix.util.cloud_gallery.download", side_effect=CloudError("no network in tests"))
+        no_network.start()
+        self.addCleanup(no_network.stop)
+
+    def _page(self, count=3):
+        from idotmatrix.util.cloud_gallery import CloudItem, CloudPage
+        items = [CloudItem(100 + i, f"https://images.example/{i}", "gif", 64, 64, "日常_IDM", "2024-06-12 10:00:00")
+                 for i in range(count)]
+        return CloudPage(items=items, page=1, total_pages=2, total_count=count + 5)
+
+    async def test_the_cloud_page_lists_the_animations_for_the_size_of_the_display(self):
+        from unittest.mock import patch
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+
+            self.assertEqual("cloud", app.screen.page_id)
+            self.assertEqual(("日常", 64, 64, 1), list_items.call_args.args)
+            self.assertEqual(3, app.screen.query_one("#items").row_count)
+
+    async def test_enter_downloads_the_animation_and_shows_it(self):
+        from unittest.mock import patch
+        app = self._app()
+        shown, folders = [], []
+
+        async def show(path):
+            shown.append(path.name)
+
+        def fake_download(item, folder):
+            # a GIF of another size: it is converted, not sent as it is
+            folders.append(folder)
+            folder.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (16, 16)).save(folder / item.file_name)
+            return folder / item.file_name
+
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            app._show = show
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+                await pilot.press("enter")
+                await self._until(pilot, lambda: shown)
+
+            self.assertEqual(["cloud-100.gif"], shown)
+            self.assertEqual(["cloud", "64x64", "Daily"], list(folders[0].parts[-3:]))
+
+    async def test_an_error_of_the_server_is_shown_instead_of_the_list(self):
+        from unittest.mock import patch
+        from idotmatrix.util.cloud_gallery import CloudError
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            with patch("idotmatrix.util.cloud_gallery.list_items", side_effect=CloudError("no route")) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+
+            self.assertEqual(0, app.screen.query_one("#items").row_count)
+            self.assertIn("no route", str(app.screen.query_one("#cloud-info").render()))
+
+    async def test_the_highlighted_animation_is_downloaded_and_previewed_without_enter(self):
+        from unittest.mock import patch
+        app = self._app()
+        downloaded = []
+
+        def fake_download(item, folder):
+            downloaded.append(item.file_id)
+            folder.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (16, 16), (255, 0, 0)).save(folder / item.file_name)
+            return folder / item.file_name
+
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                # WHEN the page opens, with the first animation highlighted
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._until(pilot, lambda: "frames" in str(app.screen.query_one("#cloud-info").render()))
+
+            # THEN only that one is downloaded, and it is previewed and its size is shown
+            self.assertEqual([100], downloaded)
+            self.assertNotEqual("", app.screen.query_one("#items").get_cell("100", "size"))
+
+    async def test_the_preview_counts_down_while_the_server_needs_a_pause(self):
+        import time
+        from unittest.mock import patch
+        from idotmatrix.util.cloud_gallery import CloudError
+        app = self._app()
+        free_at = time.monotonic() + 5  # the server gets the next request in 5 s, later in the test right away
+        downloaded = []
+
+        def fake_download(item, folder):
+            downloaded.append(item.file_id)
+            raise CloudError("stop here")
+
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.seconds_until_next_request",
+                          side_effect=lambda: max(0.0, free_at - time.monotonic())), \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                free_at = time.monotonic() + 5
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                preview = app.screen.query_one("#cloud-preview")
+
+                # THEN the preview counts down
+                await self._until(pilot, lambda: re.search(r"downloading in [1-5]\.\d s", str(preview.render())))
+
+                # WHEN another animation is highlighted while it waits, and the server is free again
+                await pilot.press("down")
+                free_at = time.monotonic()
+                await self._until(pilot, lambda: downloaded)
+                await pilot.pause(0.3)
+
+            # THEN only the one that is highlighted now is downloaded
+            self.assertEqual([101], downloaded)
+
+    async def test_a_failed_download_is_shown_in_the_preview(self):
+        app = self._app()
+        from unittest.mock import patch
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                preview = app.screen.query_one("#cloud-preview")
+                await self._until(pilot, lambda: "could not download" in str(preview.render()))
+
+            self.assertIn("no network in tests", str(preview.render()))
+
+    async def test_a_downloaded_animation_is_previewed_and_marked(self):
+        from unittest.mock import patch
+        app = self._app()
+        page = self._page()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            # GIVEN the first animation is in the cache
+            folder = app.config_dir / "cloud" / "64x64" / "Daily"
+            folder.mkdir(parents=True)
+            frames = [Image.new("RGB", (64, 64), (i * 60, 0, 0)) for i in range(3)]
+            frames[0].save(folder / page.items[0].file_name, save_all=True, append_images=frames[1:], duration=100)
+
+            # WHEN the page is opened
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=page) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+            await self._until(pilot, lambda: "3 frames" in str(app.screen.query_one("#cloud-info").render()))
+
+            # THEN its size and upload time are shown like on the files page, the others are not known yet
+            table = app.screen.query_one("#items")
+            first, second = str(page.items[0].file_id), str(page.items[1].file_id)
+            self.assertRegex(table.get_cell(first, "size"), r"^\d+ (B|KB)$")
+            self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")
+            self.assertEqual(("", ""), (table.get_cell(second, "size"), table.get_cell(second, "upload")))
+            self.assertEqual("cloud-100.gif", table.get_cell(first, "name"))
+
+    async def test_the_progress_of_an_upload_is_shown_on_every_page(self):
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f8")
+            await pilot.pause()
+
+            # WHEN an upload is running while a page is open
+            app._set_activity("Showing cloud-1.gif  3/10", 3, 10)
+            await pilot.pause()
+
+            # THEN the page shows the text and the bar
+            page = app.screen
+            self.assertIn("3/10", str(page.query_one("#activity-text").render()))
+            self.assertTrue(page.query_one("#progress").display)
+
+            # AND a page that is opened later shows it too, and it is gone when the upload ends
+            await pilot.press("f2")
+            await pilot.pause()
+            self.assertTrue(app.screen.query_one("#progress").display)
+            app._set_activity("")
+            await pilot.pause()
+            self.assertFalse(app.screen.query_one("#progress").display)
+
+    async def test_the_cloud_preview_warns_when_it_is_drawn_with_fewer_pixels(self):
+        from idotmatrix.tui.preview import Fitted
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f8")
+            await pilot.pause()
+            page = app.screen
+
+            page.query_one("#cloud-preview").post_message(Fitted((32, 32), (64, 64)))
+            await pilot.pause()
+
+            warning = page.query_one("#cloud-preview-warning")
+            self.assertTrue(warning.has_class("visible"))
+            self.assertIn("32x32 of 64x64", str(warning.render()))
+
+
+    async def test_an_animation_made_for_the_display_is_sent_as_it_is(self):
+        from unittest.mock import patch
+        from idotmatrix.modules.gif import GifModule
+        app = self._app()
+        page = self._page()
+        frames = [Image.new("RGB", (64, 64), (0, 0, 80)) for _ in range(3)]
+        for i, frame in enumerate(frames):
+            frame.paste((255, 255, 0), (i * 8, 10, i * 8 + 4, 14))
+        data = GifModule._save_gif(frames, [100] * 3, 256)
+
+        def fake_download(item, folder):
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / item.file_name).write_bytes(data)
+            return folder / item.file_name
+
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            self.client.gif.upload_gif_data = AsyncMock()
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=page) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+                await pilot.press("enter")
+                await self._until(pilot, lambda: self.client.gif.upload_gif_data.await_count)
+
+            self.assertEqual(data, self.client.gif.upload_gif_data.await_args.args[0])
+            self.client.gif.upload_gif_file.assert_not_awaited()
+
+
+@unittest.skipUnless(HAS_TEXTUAL, "textual is not installed")
+class TestUploadColumn(AppHelpers, TestBase):
+
+    async def test_the_files_show_the_upload_time_once_they_are_converted(self):
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            table = app.main_screen.query_one("#files")
+            self.assertEqual(["", "Name", "Size", "Upload"], [str(column.label) for column in table.columns.values()])
+            first = table.coordinate_to_cell_key(table.cursor_coordinate).row_key.value
+
+            # WHEN the highlighted file was converted for the preview
+            await self._until(pilot, lambda: table.get_cell(first, "upload") != "")
+
+            # THEN its upload time is shown, and stays when the folder is shown again
+            self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")
+            app.reload()
+            await pilot.pause()
+            self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")

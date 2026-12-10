@@ -28,6 +28,22 @@ def palettize(
     )
 
 
+def flatten_transparency(image: PILImage.Image, background: tuple[int, int, int] = (0, 0, 0)) -> PILImage.Image:
+    """
+    Fills the transparent pixels of an image with a color, so that the result is plain RGB. The display has no
+    transparency, and a transparent palette index that is kept while the colors are reduced is wrong after that: it
+    then stands for another color, and every pixel of that color disappears.
+
+    Images without transparency are returned unchanged.
+    """
+    if image.mode not in ("RGBA", "LA", "PA") and "transparency" not in image.info:
+        return image
+    rgba = image.convert("RGBA")
+    flat = PILImage.new("RGBA", rgba.size, (*background, 255))
+    flat.alpha_composite(rgba)
+    return flat.convert("RGB")
+
+
 def validate_colors(colors: int) -> int:
     """Raises a ValueError for a number of palette colors that cannot be used (2 to 256)."""
     if isinstance(colors, bool) or not isinstance(colors, int) or not 2 <= colors <= 256:
@@ -57,26 +73,21 @@ def used_table_size(images: list[PILImage.Image], colors: int = 256) -> int:
     return min(palette_table_size(colors), palette_table_size(min(needed, 256)))
 
 
-def move_global_color_table_to_frames(data: bytes) -> bytes:
+def drop_repeated_color_tables(data: bytes) -> bytes:
     """
-    Gives every frame of a GIF that uses the global color table a local copy of it, and removes the global one.
-
-    The iDotMatrix device does not show a frame that uses a global color table of fewer than 32 entries (the first
-    frame of a GIF written by PIL, the others get local tables), while local tables of any size work. See
-    docs/DEVICE-PROTOCOL.md.
+    Removes the local color table of every frame whose table is the same as the global one, so the frame uses the
+    global table, like the GIFs of the official gallery do. PIL writes a local table for most frames even then.
 
     :param data: The content of a GIF file.
-    :return: The same GIF without a global color table, or `data` itself if it has none.
+    :return: The same GIF with fewer bytes, or `data` itself if it has no global table.
     """
     flags = data[10]
     if not flags & 0x80:
         return data
-    size_bits = flags & 0x07
-    table_end = 13 + 3 * (2 << size_bits)
+    global_size = 2 << (flags & 0x07)
+    table_end = 13 + 3 * global_size
     table = data[13:table_end]
-    header = bytearray(data[:13])
-    header[10] = flags & ~0x87  # no global table, its size bits are 0 then
-    out = bytearray(header)
+    out = bytearray(data[:table_end])
     position = table_end
     while position < len(data) and data[position] != 0x3B:
         block = data[position]
@@ -90,12 +101,16 @@ def move_global_color_table_to_frames(data: bytes) -> bytes:
             descriptor = bytearray(data[position:position + 10])
             position += 10
             if descriptor[9] & 0x80:
-                local_end = position + 3 * (2 << (descriptor[9] & 0x07))
-                out += descriptor + data[position:local_end]
-                position = local_end
+                local_size = 2 << (descriptor[9] & 0x07)
+                local = data[position:position + 3 * local_size]
+                position += 3 * local_size
+                if local_size == global_size and local == table:
+                    descriptor[9] &= ~0x87  # no local table, its size bits are 0 then
+                    out += descriptor
+                else:
+                    out += descriptor + local
             else:
-                descriptor[9] = (descriptor[9] & ~0x07) | 0x80 | size_bits
-                out += descriptor + table
+                out += descriptor
             end = position + 1  # LZW minimum code size
             while data[end]:
                 end += data[end] + 1
@@ -105,6 +120,63 @@ def move_global_color_table_to_frames(data: bytes) -> bytes:
             raise ValueError(f"unexpected GIF block {block:#x} at {position}")
     out += data[position:]
     return bytes(out)
+
+
+def gif_unfit_reason(data: bytes, canvas_size: tuple[int, int]) -> str | None:
+    """
+    Why a GIF cannot be sent to the device as it is, or None if it can. Only what is known about the device is checked
+    (docs/DEVICE-PROTOCOL.md): the size of the screen, color tables of the same size in every frame and frames inside the
+    screen.
+
+    :param data: The content of a GIF file.
+    :param canvas_size: (width, height) of the screen.
+    """
+    try:
+        if data[:6] not in (b"GIF87a", b"GIF89a"):
+            return "not a GIF"
+        width, height = int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
+        if (width, height) != tuple(canvas_size):
+            return f"{width}x{height} instead of {canvas_size[0]}x{canvas_size[1]}"
+        flags = data[10]
+        global_size = 2 << (flags & 0x07) if flags & 0x80 else None
+        position = 13 + (3 * global_size if global_size else 0)
+        table_sizes = set()
+        frames = 0
+        while data[position] != 0x3B:
+            block = data[position]
+            if block == 0x21:
+                end = position + 2
+                while data[end]:
+                    end += data[end] + 1
+                position = end + 1
+            elif block == 0x2C:
+                left, top, frame_width, frame_height = (int.from_bytes(data[position + i:position + i + 2], "little")
+                                                        for i in (1, 3, 5, 7))
+                if left + frame_width > width or top + frame_height > height:
+                    return "a frame reaches beyond the screen"
+                local = data[position + 9]
+                position += 10
+                if local & 0x80:
+                    table_sizes.add(2 << (local & 0x07))
+                    position += 3 * (2 << (local & 0x07))
+                elif global_size is None:
+                    return "a frame has no color table"
+                else:
+                    table_sizes.add(global_size)
+                end = position + 1
+                while data[end]:
+                    end += data[end] + 1
+                position = end + 1
+                frames += 1
+            else:
+                return f"an unknown block {block:#x}"
+    except IndexError:
+        return "the file is cut off"
+    if not frames:
+        return "no frames"
+    if len(table_sizes) > 1:
+        return "color tables of different sizes"
+    return None
 
 
 def palettize_together(images: list[PILImage.Image], colors: int = 256) -> list[PILImage.Image]:
@@ -117,7 +189,11 @@ def palettize_together(images: list[PILImage.Image], colors: int = 256) -> list[
     for index, image in enumerate(rgb):
         montage.paste(image, (0, index * image.height))
     palette = montage.quantize(colors=colors, dither=PILImage.Dither.NONE)
-    return [image.quantize(palette=palette, dither=PILImage.Dither.NONE) for image in rgb]
+    quantized = [image.quantize(palette=palette, dither=PILImage.Dither.NONE) for image in rgb]
+    for image in quantized:
+        # converting a frame with a transparent color to RGB leaves that color as a tuple, which PIL cannot write
+        image.info.pop("transparency", None)
+    return quantized
 
 
 def pad_palette(image: PILImage.Image, size: int = 256) -> PILImage.Image:

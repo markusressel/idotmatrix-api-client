@@ -48,7 +48,9 @@ idotmatrix/
                          Nothing outside `tui/` may import it or textual (tests/dependencies_test.py checks that)
   modules/               one class per device feature (clock, text, gif, image, alarm, ...)
     __init__.py          IDotMatrixModule base class (_send_bytes, _connect)
-  util/                  color_utils, image_utils, file_watch, upload_ack, device_material
+  util/                  color_utils, image_utils, file_watch, upload_ack, device_material, conversion (what a file
+                         becomes before it is sent, and the upload time estimate), cloud_gallery (the
+                         vendor's animation list, blocking calls, rate-limited; used by the cloud page of the TUI)
 tests/                   *_module_test.py, one per module; shared TestBase in tests/__init__.py
 examples/                runnable usage examples (need a real device, run from the repo root)
 ```
@@ -81,8 +83,8 @@ The most important rules:
 
 - Image and GIF uploads must wait for the acknowledgement of each chunk (`send_packets(wait_for_ack=True)`).
 - Show photos with `ImageModule.show_image_file`. Do not reintroduce DIY mode switching in slideshows.
-- All frames of a GIF need color tables of the same size (`image_utils.pad_palette`), and local ones: a frame that uses a
-  global table of fewer than 32 entries is not shown (`image_utils.move_global_color_table_to_frames`).
+- All frames of a GIF need color tables of the same size (`image_utils.pad_palette`). Frames after the first hold only
+  the area that changed (disposal 1). GIFs of the cloud gallery are sent as they are (`GifModule.upload_gif_data`).
 
 ## Testing
 
