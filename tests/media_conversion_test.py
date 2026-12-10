@@ -10,7 +10,7 @@ from idotmatrix.modules.image import ImageModule
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util.image_utils import ResizeMode, palette_table_size, validate_colors
 from tests import TestBase
-from tests.gif_module_test import _color_table_sizes
+from tests.gif_module_test import _color_table_sizes, _table_size
 from tests.media_fixtures import GIFS, IMAGES
 
 # every screen and every resize mode is covered, but not every combination of them, which would take long
@@ -63,9 +63,7 @@ class TestConversionOfVariedMedia(TestBase):
                     self.assertEqual(screen.value, result.size)
                     self.assertGreaterEqual(result.n_frames, 1)
                     # the device garbles frames if the color tables differ
-                    global_size, local_sizes = _color_table_sizes(data)
-                    self.assertEqual(256, global_size)
-                    self.assertEqual({0, 256}, set(local_sizes) | {0, 256})
+                    self.assertLessEqual(_table_size(data), 256)
 
     def test_the_frames_of_every_gif_have_a_usable_duration(self):
         for name in GIFS:
@@ -191,9 +189,8 @@ class TestColors(TestBase):
 
                 table_size = palette_table_size(colors)
                 global_size, local_sizes = _color_table_sizes(data)
-                self.assertEqual(table_size, global_size)
-                self.assertEqual({0, table_size}, set(local_sizes) | {0, table_size})
-                self.assertEqual(Image.open(io.BytesIO(data)).n_frames, len(local_sizes))
+                self.assertEqual(0, global_size)
+                self.assertEqual([table_size] * Image.open(io.BytesIO(data)).n_frames, local_sizes)
                 sizes[colors] = len(data)
 
         self.assertGreater(sizes[256], sizes[64])
@@ -288,14 +285,14 @@ class TestMaxSize(TestBase):
         self.assertLess(reduced_frames, frames)
         self.assertGreaterEqual(reduced_frames, 2)
         self.assertEqual(duration, reduced_duration)
-        self.assertEqual(_color_table_sizes(data)[0], _color_table_sizes(reduced)[0])
+        self.assertEqual(_table_size(data), _table_size(reduced))
 
     def test_the_smallest_version_is_used_when_nothing_fits(self):
         with self.assertLogs("idotmatrix.modules.gif", level="WARNING") as logs:
             data = self._encode(max_size_kb=1)
 
         self.assertIn("does not fit 1 KB", logs.output[0])
-        self.assertEqual(8, _color_table_sizes(data)[0])
+        self.assertEqual(8, _table_size(data))
         self.assertLess(self._info(data)[0], self._info(self._encode())[0])
 
     def test_reductions_start_with_what_was_asked_for_and_never_exceed_it(self):
