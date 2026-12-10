@@ -82,13 +82,13 @@ def _color_table_sizes(data: bytes) -> tuple[int, list[int]]:
 
 def _table_size(data: bytes) -> int:
     """
-    The size of the color tables of a GIF converted for the device, after checking that it has no global table and
-    that every frame has a local one of that size.
+    The size of the color table every frame of a GIF converted for the device uses (its local one, or the global one),
+    after checking that it is the same for all frames.
     """
     global_size, local_sizes = _color_table_sizes(data)
-    assert global_size == 0, f"the GIF has a global color table of {global_size} entries"
-    assert local_sizes and len(set(local_sizes)) == 1 and local_sizes[0], f"local color tables: {local_sizes}"
-    return local_sizes[0]
+    used = [size or global_size for size in local_sizes]
+    assert used and len(set(used)) == 1 and used[0], f"global {global_size}, local color tables: {local_sizes}"
+    return used[0]
 
 
 class TestGifStorage(TestBase):
@@ -141,12 +141,9 @@ class TestGifEncoding(TestBase):
             with self.subTest(palletize=palletize):
                 data = self._encode([2, 20, 100, 3, 40], palletize=palletize)
 
-                global_size, local_sizes = _color_table_sizes(data)
-
-                # no global table: the device does not show a frame that uses a small one
-                self.assertEqual(0, global_size)
-                # as large as the frame with the most colors needs (64: one color per column)
-                self.assertEqual([64] * 5, local_sizes)
+                # as large as the frame with the most colors needs (64: one color per column), the global table
+                # included
+                self.assertEqual(64, _table_size(data))
 
     def test_the_color_tables_are_only_as_large_as_the_frames_need(self):
         for color_counts, expected in (([2, 3], 4), ([2, 13, 5], 16), ([2, 33, 5], 64)):
@@ -307,11 +304,15 @@ class TestGifDeltaFramesAndAsIs(TestBase):
         data = GifModule._save_gif(self._moving_dot(), [100] * 4, 256)
         self.assertIsNone(image_utils.gif_unfit_reason(data, (64, 64)))
 
+    def test_a_small_global_color_table_fits(self):
+        # the gallery has GIFs with one global table of 4 to 16 entries, and they play completely (device test)
+        small = [image_utils.pad_palette(frame, 4) for frame in image_utils.palettize_together(self._moving_dot(), 4)]
+        data = image_utils.drop_repeated_color_tables(_gif_bytes(small, optimize=False, disposal=1))
+        self.assertIsNone(image_utils.gif_unfit_reason(data, (64, 64)))
+
     def test_what_does_not_fit_the_device_is_named(self):
-        small = [image_utils.pad_palette(image_utils.palettize(frame, colors=16), 16) for frame in self._moving_dot()]
         cases = {
             "32x32 instead of 64x64": _gif_bytes([Image.new("RGB", (32, 32))] * 2),
-            "a global color table of 16 entries": _gif_bytes(small, optimize=False),
             "not a GIF": b"\x89PNG....",
             "the file is cut off": GifModule._save_gif(self._moving_dot(), [100] * 4, 256)[:300],
         }

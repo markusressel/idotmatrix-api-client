@@ -10,7 +10,7 @@ from idotmatrix.modules.image import ImageModule
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util.image_utils import ResizeMode, palette_table_size, validate_colors
 from tests import TestBase
-from tests.gif_module_test import _color_table_sizes, _table_size
+from tests.gif_module_test import _table_size
 from tests.media_fixtures import GIFS, IMAGES
 
 # every screen and every resize mode is covered, but not every combination of them, which would take long
@@ -187,10 +187,7 @@ class TestColors(TestBase):
             with self.subTest(colors=colors):
                 data = self._encode(self.noisy, colors=colors)
 
-                table_size = palette_table_size(colors)
-                global_size, local_sizes = _color_table_sizes(data)
-                self.assertEqual(0, global_size)
-                self.assertEqual([table_size] * Image.open(io.BytesIO(data)).n_frames, local_sizes)
+                self.assertEqual(palette_table_size(colors), _table_size(data))
                 sizes[colors] = len(data)
 
         self.assertGreater(sizes[256], sizes[64])

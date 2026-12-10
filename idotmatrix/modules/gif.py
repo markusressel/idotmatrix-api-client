@@ -276,8 +276,9 @@ class GifModule(IDotMatrixModule):
     @staticmethod
     def _save_gif(frames: List[PILImage.Image], durations: List[int], colors: int) -> bytes:
         """
-        Writes the frames as a GIF whose frames all have a local color table of the same size, only as large as
-        the frames need (at most the table for `colors`), and no global color table.
+        Writes the frames as a GIF whose color tables all have the same size, only as large as the frames need (at
+        most the table for `colors`). The first frame's table is the global one, other frames have a local table only
+        if their palette differs, and every frame after the first holds only the area that changed.
         """
         frames = [frame if frame.mode == "P" else image_utils.palettize(frame.convert("RGB"), colors=colors)
                   for frame in frames]
@@ -299,8 +300,8 @@ class GifModule(IDotMatrixModule):
             # the official gallery do (disposal 2 needs every frame in full, about twice the bytes)
             disposal=1,
         )
-        # the device does not show a frame that uses a small global color table
-        return image_utils.move_global_color_table_to_frames(gif_buffer.getvalue())
+        # frames whose palette is the global one need no table of their own
+        return image_utils.drop_repeated_color_tables(gif_buffer.getvalue())
 
     def _encode_gif(
         self, frames: List[PILImage.Image], durations: List[int], colors: int, palletize: bool,

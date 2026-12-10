@@ -257,41 +257,43 @@ rainbow effect, and once it rebooted. (**verified**)
   frame uses, so they differ in size from frame to frame. The device then garbles or drops frames: a GIF with a flat
   background showed frame 1 and 11 of 12, another one played 6 of its 12 frames, a third stuttered. With all tables
   padded to 256 entries all of them played completely and smoothly. (**verified**, `image_utils.pad_palette`)
-- The common size can be smaller than 256, but a frame that uses a **global** color table of fewer than 32 entries is
-  not shown. PIL writes the table of the first frame as the global one and local ones for the others. On a 64x64
-  (2026-12-10, from a PC with BlueZ), a counter animation of 12 frames (500 ms each, frame n uses n + 1 colors):
-  tables of 256, 64 and 32 entries (global for frame 1) played all frames; with 16 entries frame 1 was missing, the
-  animation started with "2" and the last frame stayed on for its own time and that of frame 1. The same 16 entry
-  GIF with the global table moved into a local table of frame 1 (no global table) played all frames, and so did 8 and 4
-  entries that way. (**verified**) The library writes no global table since then: every frame has a local table, only
-  as large as the frames need (`image_utils.used_table_size`, `image_utils.move_global_color_table_to_frames`), so a
-  GIF with few colors uploads fewer bytes. Before, `colors` below 32 (also chosen by `colors="auto"` and
-  `max_size_kb`) lost the first frame.
+- The common size can be smaller than 256, also for a **global** color table. An earlier test (2026-12-10, 64x64 over
+  BlueZ, a counter of 12 frames of 500 ms where frame n uses n + 1 colors, written by PIL: frame 1 on a global table,
+  the others on local tables) lost frame 1 with tables of 16 entries and played completely with 256, 64 and 32, which
+  led to "no global table below 32 entries". That did **not** reproduce later the same day: the same layout with 16
+  entries (two variants of the counter), one global table of 16 entries for all frames and one of 4 entries all
+  played 1 to 12. (**verified**, by eye, compared with the same files in a browser) Half of the cloud gallery (1375
+  of 2635 GIFs) has a global table of 4 to 16 entries, and the app sends them unchanged. The library writes the
+  first frame's table as the global one and drops local tables that repeat it
+  (`image_utils.drop_repeated_color_tables`); `image_utils.used_table_size` keeps the tables only as large as the
+  frames need, so a GIF with few colors uploads fewer bytes.
 - Frames have to be written without optimization, or PIL trims the tables again. Full frames with disposal method 2
-  work. (**verified**) The library writes disposal method 1 since the cloud gallery work: PIL then writes only the
-  rectangle that changed for every frame after the first, like the gallery's own GIFs (see below), which halves many
-  uploads (an animation of 197 frames: 111 KB with full frames, 54 KB with changed rectangles, pixel for pixel the
-  same). (**guess** that the device plays them, based on the gallery GIFs; not tried with our own files yet)
-- GIFs of the cloud gallery (15 animations for the 64x64, 3 to 197 frames, 2 to 195 KB, scanned 2026-12-10) all
+  work. (**verified**) The library writes disposal method 1: PIL then writes only the rectangle that changed for every
+  frame after the first, like the gallery's own GIFs (see below). That makes uploads 4 to 71 % smaller, 42 % over 19
+  pixel art animations (3041 to 1774 KB), and pixel for pixel the same (an animation of 197 frames: 111 KB with full
+  frames, 54 KB with changed rectangles). A pixel art animation written like that played like in a browser.
+  (**verified**, 2026-12-10)
+- GIFs of the cloud gallery (2635 animations for 16x16, 32x32, 64x64, 32x8 and 64x16, scanned 2026-12-10) all
   have the same layout, and the official app sends them unchanged (**app**: the downloaded file is decoded, then read
   as it is and passed to `GifAgreement.sendImageData` with index 13). `GifModule.upload_gif_data` sends a GIF like
   that, `image_utils.gif_unfit_reason` checks it first. The layout:
-  - Header `GIF87a`, although the files use graphic control extensions (a GIF89a feature). The device does not care.
-  - Logical screen exactly the size of the display (64x64), background color index 0, aspect ratio byte 0.
-  - One **global** color table, no local tables. Sizes seen: 4, 16, 32, 64, 128 and 256 entries. The LZW minimum
+  - Header `GIF87a` (6 of 2635 `GIF89a`), although the files use graphic control extensions (a GIF89a feature).
+    The device does not care.
+  - Logical screen exactly the size of the display (f.e. 64x64), background color index 0, aspect ratio byte 0.
+  - One **global** color table, no local tables. Sizes seen: 4 to 256 entries, 52 % of them below 32. The LZW minimum
     code size matches it (2 for 4 entries up to 8 for 256).
-  - No application extension: no NETSCAPE loop block, no comments. The device loops anyway.
-  - Every frame has a graphic control extension with disposal method 1 (leave the frame in place) and a transparent
+  - No application extension: no NETSCAPE loop block (41 of 2635 have one), no comments. The device loops anyway.
+  - Every frame has a graphic control extension with disposal method 1 (all but 1 of 2635 files with a transparent index) (leave the frame in place), the transparent
     color index (a different one per file, an index the pictures do not use otherwise), and a delay in 1/100 s
     (seen: 0, 2 to 20).
   - The first frame covers the whole screen. The other frames are only the rectangle that changed, placed with the
     left/top of the image descriptor (14 of 197 frames were full size in one file, one file has only full frames).
     Inside the rectangle, unchanged pixels are mostly the transparent index, which compresses well.
   - Not interlaced, nothing after the trailer.
-  To send a GIF as it is, give it this layout. Open question: a global table of fewer than 32 entries in these files
-  (6 of 15) contradicts the rule above, where frame 1 of a PIL GIF with a global table of 16 entries was not shown.
-  Until a device test settles that, `gif_unfit_reason` refuses global tables below 32 and such files are converted.
-  (**guess**: the difference is something else in the PIL file, f.e. that only frame 1 used the global table)
+  To send a GIF as it is, give it this layout: the size of the display, one global table or local tables of the
+  same size, frames inside the screen (what `image_utils.gif_unfit_reason` checks). All 2635 GIFs of the gallery
+  (16x16, 32x32, 64x64, 32x8 and 64x16) pass that check. GIFs we wrote in this layout played on a 64x64; a gallery
+  file itself was not sent from the library yet.
 - The official app sends a GIF file unchanged: all frames, the delay of every frame, no limit on frames, duration or
   size that I could find in the decompiled code (`GifAgreement.sendImageData`, `MyMaterialActivity`). Only the
   app's own animation editor writes GIFs (`GIFUtils.makeGif2`), with one delay for all frames. (**app**)
