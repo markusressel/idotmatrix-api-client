@@ -110,3 +110,4 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [x] Send a GIF of the cloud gallery itself with `upload_gif_data`: #24105 and #23998 played on the 64x64 like in a
   browser (2026-12-10)
 - [ ] Gallery GIFs (as they are, and converted with delta frames) on a 16x16 and a 32x32
+- [ ] Measure the upload time on other screen sizes and behind an ESPHome Bluetooth proxy, `conversion.estimate_upload_seconds` only knows the 64x64 over BlueZ (0.3 s + 0.098 s/KB)

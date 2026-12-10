@@ -15,7 +15,8 @@ from idotmatrix.tui import convert
 from idotmatrix.tui.mediatable import MediaRow, MediaTable, format_upload
 from idotmatrix.tui.pages import PageScreen
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
-from idotmatrix.util import cloud_gallery, image_utils
+from idotmatrix.util import cloud_gallery
+from idotmatrix.util.conversion import can_send_as_is
 from idotmatrix.util.cloud_gallery import CATEGORIES, CloudError, CloudItem, CloudPage
 
 logging = logging.getLogger(__name__)
@@ -232,9 +233,7 @@ class CloudScreen(PageScreen):
         options = self.app.session.options
         if options.overlay_for(path) is not None:
             return False
-        if options.max_size_kb is not None and len(data) > options.max_size_kb * 1024:
-            return False
-        return image_utils.gif_unfit_reason(data, self._display_size) is None
+        return can_send_as_is(data, self._display_size, options.max_size_kb)
 
     # the preview of the highlighted animation: only for downloaded ones, a request per highlight would be too much
 

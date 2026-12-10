@@ -14,6 +14,7 @@ from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.protocol import build_command
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import image_utils, color_utils
+from idotmatrix.util.conversion import ConvertedMedia, validate_max_size_kb
 from idotmatrix.util.device_material import (
     DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, convert_display_time, validate_display_time, validate_slot,
 )
@@ -47,6 +48,75 @@ class GifModule(IDotMatrixModule):
         super().__init__(connection_manager=connection_manager)
         self.screen_size = screen_size
 
+    async def convert_gif_file(
+        self,
+        file_path: PathLike | str,
+        resize_mode: ResizeMode = ResizeMode.FIT,
+        palletize: bool = True,
+        background_color: Tuple[int, int, int] | int | str = (0, 0, 0),
+        duration_per_frame_in_ms: int = None,
+        colors: int | str = 256,
+        max_size_kb: int | None = None,
+        overlay: TextOverlay | None = None,
+        shared_palette: bool = False,
+        max_color_error: float = DEFAULT_MAX_COLOR_ERROR,
+    ) -> ConvertedMedia:
+        """
+        Converts a GIF file for the screen, the way `upload_gif_file` does with the same arguments, without sending it.
+        The result tells how many bytes would be transferred and about how long that takes (`upload_seconds`), and
+        `upload_gif_data(result.data)` sends it without converting it again.
+
+        Args:
+            file_path (str): path to the image file
+            resize_mode (ResizeMode): The mode to resize the image.
+            palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
+                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
+            background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every
+                frame keeps the duration it has in the GIF file (100 ms if it has none).
+            colors (int | str): The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
+                upload smaller and
+                faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
+                rougher colors. Less than 256 reduces the colors even if `palletize` is off.
+            max_size_kb (int, optional): The most the converted GIF may have, which is what is transferred (a large
+                one takes 10 s or more). If it is bigger, quality is given up until it fits, in this order: frames
+                (every 2nd, 3rd, ... frame, the animation takes as long as before), then colors (down to 8). With
+                colors="auto" this starts from the palette that `auto` chose. If it still does not fit the smallest
+                version is used and a warning is logged.
+            overlay (TextOverlay, optional): A text that is drawn on top of every frame, f.e. to label it.
+            shared_palette (bool): One palette for all frames instead of one for each, which can flicker when the
+                colors differ from frame to frame (it also changes the colors a little more). Not for "auto".
+            max_color_error (float): With colors="auto": the GIF with the fewest bytes whose color error is at most
+                this is used. The error is the mean color difference to the GIF with 256 colors (delta E) plus 8 times the
+                flicker. On a 64x64 up to 5 looks good, up to 9 is still acceptable but duller, more looks broken
+                (about 3 is nearly lossless). The palette sizes 256 to 16 are tried, with a palette for each frame
+                and with a shared one.
+        Raises:
+            ValueError: If an argument is not valid.
+        """
+        if colors != AUTO_COLORS:
+            validate_colors(colors)
+        validate_max_size_kb(max_size_kb)
+        background_color = color_utils.parse_color_rgb(background_color)
+
+        # reading and converting the file takes a while, the event loop must not be blocked
+        data = await asyncio.to_thread(
+            self._load_gif_and_adapt_to_canvas,
+            file_path=file_path,
+            canvas_size=self.screen_size.value,
+            resize_mode=resize_mode,
+            palletize=palletize,
+            background_color=background_color,
+            duration_per_frame_in_ms=duration_per_frame_in_ms,
+            colors=colors,
+            max_size_kb=max_size_kb,
+            overlay=overlay,
+            shared_palette=shared_palette,
+            max_color_error=max_color_error,
+        )
+        width, height = image_utils.canvas_dimensions(self.screen_size.value)
+        return ConvertedMedia(data=bytes(data), animated=True, width=width, height=height)
+
     async def upload_gif_file(
         self,
         file_path: PathLike | str,
@@ -64,7 +134,8 @@ class GifModule(IDotMatrixModule):
         progress: Callable[[int, int], None] | None = None,
     ):
         """
-        Uploads a GIF file to the device. It is shown right away, unless a slot is given.
+        Uploads a GIF file to the device. It is shown right away, unless a slot is given. To know beforehand how long
+        the upload takes, convert it with `convert_gif_file` and send the result with `upload_gif_data`.
 
         Args:
             file_path (str): path to the image file
@@ -97,21 +168,11 @@ class GifModule(IDotMatrixModule):
                 is transferred, each time the device has acknowledged a chunk of 4096 bytes. It is called after the
                 conversion, which can take a few seconds for a long animation.
         """
-        if colors != AUTO_COLORS:
-            validate_colors(colors)
-        if max_size_kb is not None and (isinstance(max_size_kb, bool) or not isinstance(max_size_kb, int)
-                                        or max_size_kb < 1):
-            raise ValueError(f"max_size_kb must be a positive number, got: {max_size_kb!r}")
         if slot is not None:
             validate_slot(slot)
             validate_display_time(display_time)
-        background_color = color_utils.parse_color_rgb(background_color)
-
-        # reading and converting the file takes a while, the event loop must not be blocked
-        gif_data = await asyncio.to_thread(
-            self._load_gif_and_adapt_to_canvas,
+        converted = await self.convert_gif_file(
             file_path=file_path,
-            canvas_size=self.screen_size.value,
             resize_mode=resize_mode,
             palletize=palletize,
             background_color=background_color,
@@ -122,6 +183,7 @@ class GifModule(IDotMatrixModule):
             shared_palette=shared_palette,
             max_color_error=max_color_error,
         )
+        gif_data = converted.data
 
         # If the device already has the exact same GIF stored, it answers the first chunk with "finished"
         # and skips the rest of the upload, which is why uploading the same file twice is fast.
@@ -146,6 +208,8 @@ class GifModule(IDotMatrixModule):
         """
         Sends a GIF as it is, without converting it, like the official app does with the animations of its gallery.
         It has to be made for the screen: check it with `image_utils.gif_unfit_reason` first, or use `upload_gif_file`.
+        The `data` of the result of `convert_gif_file` always fits. `estimate_upload_seconds(len(data))` from
+        `idotmatrix.util.conversion` tells about how long it takes.
 
         Args:
             data: The content of the GIF file.

@@ -48,7 +48,8 @@ idotmatrix/
                          Nothing outside `tui/` may import it or textual (tests/dependencies_test.py checks that)
   modules/               one class per device feature (clock, text, gif, image, alarm, ...)
     __init__.py          IDotMatrixModule base class (_send_bytes, _connect)
-  util/                  color_utils, image_utils, file_watch, upload_ack, device_material, cloud_gallery (the
+  util/                  color_utils, image_utils, file_watch, upload_ack, device_material, conversion (what a file
+                         becomes before it is sent, and the upload time estimate), cloud_gallery (the
                          vendor's animation list, blocking calls, rate-limited; used by the cloud page of the TUI)
 tests/                   *_module_test.py, one per module; shared TestBase in tests/__init__.py
 examples/                runnable usage examples (need a real device, run from the repo root)

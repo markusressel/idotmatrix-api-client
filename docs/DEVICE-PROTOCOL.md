@@ -308,6 +308,10 @@ rainbow effect, and once it rebooted. (**verified**)
 - Large GIFs (60+ frames, 50-70 KB) work, a 70 KB upload takes about 5 s. (**verified**)
 - Upload time on a local BlueZ adapter, 64x64, 3 to 125 KB: about 0.1 to 0.15 s per KB, so 120 KB takes 12 to 14 s and
   25 KB about 3 s. (**verified**)
+- Measured again on 2026-12-10 (64x64, local BlueZ adapter): 2.6 KB 0.7 s, 42 KB 4.4 s, 53 KB 5.4 s, 132 KB 13 s, so
+  about 0.3 s plus 0.098 s per KB. `conversion.estimate_upload_seconds` uses that, and the upload times the TUI
+  showed for gallery animations and converted GIFs matched the real uploads. (**verified**) Other sizes and
+  Bluetooth proxies were not measured.
 - What to give up for `max_size_kb`, rated by eye on two 64x64 animations (120 KB, 63 and 51 frames): keeping every 2nd
   frame (half the size, same duration) looks as good as all frames, one of them looked less "nervous". Every 3rd frame
   looks like slow motion, every 4th to 6th very much so, but it is acceptable when size matters most. Fewer colors

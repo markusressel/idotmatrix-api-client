@@ -17,6 +17,7 @@ from idotmatrix.util import image_utils, color_utils
 from idotmatrix.util.device_material import (
     DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, convert_display_time, validate_display_time, validate_slot,
 )
+from idotmatrix.util.conversion import ConvertedMedia
 from idotmatrix.util.image_utils import validate_colors
 from idotmatrix.util.overlay import TextOverlay
 
@@ -190,11 +191,34 @@ class ImageModule(IDotMatrixModule):
             progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total) while the image
                 is transferred, see `GifModule.upload_gif_file`.
         """
-        validate_colors(colors)
-        palletize = palletize or colors < 256
         if slot is not None:
             validate_slot(slot)
             validate_display_time(display_time)
+        converted = await self.convert_image_file(
+            file_path=file_path, resize_mode=resize_mode, palletize=palletize, background_color=background_color,
+            png=png, colors=colors, overlay=overlay)
+        await self.show_image_data(converted.data, slot=slot, display_time=display_time, progress=progress)
+
+    async def convert_image_file(
+        self,
+        file_path: PathLike | str,
+        resize_mode: image_utils.ResizeMode = image_utils.ResizeMode.FIT,
+        palletize: bool = False,
+        background_color: Tuple[int, int, int] | int | str = (0, 0, 0),
+        png: bool = True,
+        colors: int = 256,
+        overlay: TextOverlay | None = None,
+    ) -> ConvertedMedia:
+        """
+        Converts an image file for the screen, the way `show_image_file` does with the same arguments, without sending
+        it. The result tells how many bytes would be transferred and about how long that takes (`upload_seconds`), and
+        `show_image_data(result.data)` sends it without converting it again.
+
+        Raises:
+            ValueError: If an argument is not valid.
+        """
+        validate_colors(colors)
+        palletize = palletize or colors < 256
         background_color = color_utils.parse_color_rgb(background_color)
         # reading and converting the file takes a while, the event loop must not be blocked
         pixel_data = await asyncio.to_thread(
@@ -207,9 +231,50 @@ class ImageModule(IDotMatrixModule):
             colors=colors,
             overlay=overlay,
         )
-        await self._send_static_image_data(
-            pixel_data, png=png, palette=palletize, slot=slot, display_time=display_time, colors=colors,
-            progress=progress)
+        if png:
+            pixel_data = await asyncio.to_thread(self._encode_png, pixel_data, palette=palletize, colors=colors)
+        width, height = image_utils.canvas_dimensions(self.screen_size.value)
+        return ConvertedMedia(data=bytes(pixel_data), animated=False, width=width, height=height)
+
+    async def show_image_data(
+        self,
+        data: bytes,
+        slot: int | None = None,
+        display_time: int = DEFAULT_DISPLAY_TIME_SECONDS,
+        progress: Callable[[int, int], None] | None = None,
+    ) -> None:
+        """
+        Shows a converted image, see `convert_image_file`: a PNG of the size of the screen, or its raw RGB pixels,
+        row by row. It is shown right away, unless a slot is given.
+
+        Args:
+            data: The PNG file or the pixels.
+            slot (int, optional): Stores the image in that slot (0 to 11) instead of showing it right away.
+            display_time (int): Seconds the stored item stays on screen in the cycle. Only used with a slot.
+            progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total).
+        Raises:
+            ValueError: If the data is neither a PNG of the size of the screen nor the pixels of the screen.
+        """
+        if slot is not None:
+            validate_slot(slot)
+            validate_display_time(display_time)
+        width, height = image_utils.canvas_dimensions(self.screen_size.value)
+        if data[:4] == b"\x89PNG":
+            try:
+                with PILImage.open(io.BytesIO(data)) as image:
+                    size = image.size
+            except Exception as e:
+                raise ValueError(f"the PNG cannot be read: {e}") from e
+            if size != (width, height):
+                raise ValueError(f"the PNG is {size[0]}x{size[1]}, the screen {width}x{height}")
+        elif len(data) != width * height * 3:
+            raise ValueError(f"raw pixels need {width * height * 3} bytes ({width}x{height} RGB), got {len(data)}")
+        packets = self._create_static_image_data_packets(
+            bytearray(data),
+            index=INDEX_SHOW_NOW if slot is None else slot,
+            display_time=None if slot is None else display_time,
+        )
+        await self._send_packets(packets, response=True, wait_for_ack=True, progress=progress)
 
     async def show_image_pixeldata(
         self,
