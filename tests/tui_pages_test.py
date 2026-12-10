@@ -479,3 +479,68 @@ class TestCanvasPointer(AppHelpers, TestBase):
             self.assertEqual(((5, 7),), widget._pixels(SimpleNamespace(x=5, y=3, pointer_y=3.75)))
             # and it stays exact once such a terminal was seen
             self.assertEqual(((5, 6),), widget._pixels(SimpleNamespace(x=5, y=3, pointer_y=3.0)))
+
+
+@unittest.skipUnless(HAS_TEXTUAL, "textual is not installed")
+class TestCloudPage(AppHelpers, TestBase):
+
+    def setUp(self):
+        super().setUp()
+        _device_client(self.client)
+
+    def _page(self, count=3):
+        from idotmatrix.util.cloud_gallery import CloudItem, CloudPage
+        items = [CloudItem(100 + i, f"https://images.example/{i}", "gif", 64, 64, "日常_IDM", "2024-06-12 10:00:00")
+                 for i in range(count)]
+        return CloudPage(items=items, page=1, total_pages=2, total_count=count + 5)
+
+    async def test_the_cloud_page_lists_the_animations_for_the_size_of_the_display(self):
+        from unittest.mock import patch
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+
+            self.assertEqual("cloud", app.screen.page_id)
+            self.assertEqual(("日常", 64, 64, 1), list_items.call_args.args)
+            self.assertEqual(3, app.screen.query_one("#items").option_count)
+
+    async def test_enter_downloads_the_animation_and_shows_it(self):
+        from unittest.mock import patch
+        app = self._app()
+        shown = []
+
+        async def show(path):
+            shown.append(path.name)
+
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            app._show = show
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=lambda item, folder: folder / item.file_name):
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+                await pilot.press("enter")
+                await self._until(pilot, lambda: shown)
+
+            self.assertEqual(["cloud-100.gif"], shown)
+
+    async def test_an_error_of_the_server_is_shown_instead_of_the_list(self):
+        from unittest.mock import patch
+        from idotmatrix.util.cloud_gallery import CloudError
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            with patch("idotmatrix.util.cloud_gallery.list_items", side_effect=CloudError("no route")) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+
+            self.assertEqual(0, app.screen.query_one("#items").option_count)
+            self.assertIn("no route", str(app.screen.query_one("#cloud-info").render()))

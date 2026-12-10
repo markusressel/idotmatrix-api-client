@@ -128,6 +128,7 @@ class IDotMatrixApp(App):
         Binding("f5", "dim(-5)", "Dimmer", show=False),
         Binding("f6", "dim(5)", "Brighter", show=False),
         Binding("f7", "power", "Power", show=False),
+        Binding("f8", "page('cloud')", "Cloud", show=False),
     ]
 
     # what only makes sense on the page with the files
@@ -277,9 +278,10 @@ class IDotMatrixApp(App):
 
     def _page(self, page_id: str) -> Screen | None:
         from idotmatrix.tui.controls import ControlsScreen
+        from idotmatrix.tui.cloud import CloudScreen
         from idotmatrix.tui.draw import DrawScreen
         if page_id not in self._installed_pages:
-            screens = {"controls": ControlsScreen, "draw": DrawScreen}
+            screens = {"controls": ControlsScreen, "draw": DrawScreen, "cloud": CloudScreen}
             if page_id not in screens:
                 return None
             self._installed_pages[page_id] = screens[page_id]()

@@ -11,6 +11,7 @@ PAGES = (
     ("files", "Files", "f1"),
     ("controls", "Controls", "f2"),
     ("draw", "Draw", "f3"),
+    ("cloud", "Cloud", "f8"),
 )
 
 
