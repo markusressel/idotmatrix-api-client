@@ -164,6 +164,7 @@ class IDotMatrixApp(App):
         self.text_filter = ""
         self._busy: Worker | None = None
         self._preview_timer = None
+        self._activity: tuple[str, int | None, int | None] = ("", None, None)
         self._previewed: Path | None = None
         self._preview: Preview | None = None
         self._loading = False
@@ -740,8 +741,19 @@ class IDotMatrixApp(App):
             self._set_activity("")
 
     def _set_activity(self, text: str, done: int | None = None, total: int | None = None) -> None:
-        self.main_screen.query_one("#activity-text", Label).update(text)
-        bar = self.main_screen.query_one("#progress", ProgressBar)
+        """Shows what the display is doing, with a progress bar, on every page that is open."""
+        self._activity = (text, done, total)
+        for screen in self.screen_stack:
+            self.show_activity(screen)
+
+    def show_activity(self, screen: Screen) -> None:
+        """Puts the current activity on a screen (a page asks for it when it opens in the middle of an upload)."""
+        text, done, total = self._activity
+        try:
+            screen.query_one("#activity-text", Label).update(text)
+            bar = screen.query_one("#progress", ProgressBar)
+        except NoMatches:  # a dialog, or a page that is not composed yet
+            return
         bar.display = bool(text)
         if done is None or not total:
             bar.update(total=None)

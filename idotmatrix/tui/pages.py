@@ -2,7 +2,7 @@ from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Horizontal
 from textual.screen import Screen
-from textual.widgets import Footer, Static
+from textual.widgets import Footer, Label, ProgressBar, Static
 
 from idotmatrix.tui.devicebar import DeviceBar
 
@@ -65,8 +65,14 @@ class PageScreen(Screen):
     def compose(self) -> ComposeResult:
         yield StatusBar(self.page_id)
         yield from self.content()
+        with Horizontal(id="activity"):
+            yield Label("", id="activity-text")
+            yield ProgressBar(id="progress", show_eta=False, total=100)
         yield DeviceBar()
         yield Footer()
+
+    def on_mount(self) -> None:
+        self.app.show_activity(self)
 
     def content(self) -> ComposeResult:
         return iter(())

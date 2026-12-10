@@ -583,3 +583,27 @@ class TestCloudPage(AppHelpers, TestBase):
             # THEN only that row is marked
             table = app.screen.query_one("#items")
             self.assertEqual(["●", "", ""], [table.get_cell_at((row, 0)) for row in range(3)])
+
+    async def test_the_progress_of_an_upload_is_shown_on_every_page(self):
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f8")
+            await pilot.pause()
+
+            # WHEN an upload is running while a page is open
+            app._set_activity("Showing cloud-1.gif  3/10", 3, 10)
+            await pilot.pause()
+
+            # THEN the page shows the text and the bar
+            page = app.screen
+            self.assertIn("3/10", str(page.query_one("#activity-text").render()))
+            self.assertTrue(page.query_one("#progress").display)
+
+            # AND a page that is opened later shows it too, and it is gone when the upload ends
+            await pilot.press("f2")
+            await pilot.pause()
+            self.assertTrue(app.screen.query_one("#progress").display)
+            app._set_activity("")
+            await pilot.pause()
+            self.assertFalse(app.screen.query_one("#progress").display)
