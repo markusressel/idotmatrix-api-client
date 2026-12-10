@@ -292,8 +292,11 @@ rainbow effect, and once it rebooted. (**verified**)
   - Not interlaced, nothing after the trailer.
   To send a GIF as it is, give it this layout: the size of the display, one global table or local tables of the
   same size, frames inside the screen (what `image_utils.gif_unfit_reason` checks). All 2635 GIFs of the gallery
-  (16x16, 32x32, 64x64, 32x8 and 64x16) pass that check. GIFs we wrote in this layout played on a 64x64; a gallery
-  file itself was not sent from the library yet.
+  (16x16, 32x32, 64x64, 32x8 and 64x16) pass that check. On a 64x64 (2026-12-10, BlueZ) gallery files sent as they are with
+  `upload_gif_data` played like in a browser: #24105 (a global table of 4 entries, 10 frames, 2.6 KB, 0.7 s upload)
+  and #23998 (197 frames of 20 and 50 ms, 42 KB, 4.4 to 4.7 s; converted with delta frames 53 KB, 5.4 s; with full
+  frames it was 111 KB). (**verified**) Browsers play a GIF without a NETSCAPE block only once, so to compare one with
+  the device, view a copy with that block added.
 - The official app sends a GIF file unchanged: all frames, the delay of every frame, no limit on frames, duration or
   size that I could find in the decompiled code (`GifAgreement.sendImageData`, `MyMaterialActivity`). Only the
   app's own animation editor writes GIFs (`GIFUtils.makeGif2`), with one delay for all frames. (**app**)

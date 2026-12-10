@@ -107,5 +107,6 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [ ] Look at the effect styles 1, 2 and 6 on a device, and the stripe width of the diagonal right rainbow (0, 3, 4 and 5 are known); the TUI preview of those is a guess, and the width of the diagonal stripes is too (the vertical ones are 4 pixels wide)
 - [ ] The mirroring modes of the drawing (`GraffitiModule`, byte after the command: 1 to 4 in the app, 0 = no mirroring): find out what each one does and support them
 - [ ] `SystemModule.get_device_location`: the app encrypts the request with AES in a native library (`csh.tiro.cc.aes`), the key and mode are not known, so it does not work yet
-- [ ] Send a GIF of the cloud gallery itself with `upload_gif_data` (so far only GIFs we wrote in that layout were
-  tried), f.e. #24105 (64x64, a global color table of 4 entries, 10 frames), and gallery GIFs on a 16x16 and a 32x32
+- [x] Send a GIF of the cloud gallery itself with `upload_gif_data`: #24105 and #23998 played on the 64x64 like in a
+  browser (2026-12-10)
+- [ ] Gallery GIFs (as they are, and converted with delta frames) on a 16x16 and a 32x32
