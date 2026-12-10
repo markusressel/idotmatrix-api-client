@@ -13,6 +13,7 @@ from textual.widgets import DataTable, OptionList, Static
 from textual.widgets.option_list import Option
 
 from idotmatrix.tui import convert
+from idotmatrix.tui.files import format_size
 from idotmatrix.tui.pages import PageScreen
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
 from idotmatrix.util import cloud_gallery
@@ -72,6 +73,7 @@ class CloudScreen(PageScreen):
         self._fetching_key: tuple[str, int, int, int] | None = None
         self._preview_timer = None
         self._previewed: int | None = None
+        self._converted: dict[tuple[int, str], int] = {}  # the bytes to send of an animation, by the options
 
     def content(self) -> ComposeResult:
         with Horizontal(id="cloud"):
@@ -156,11 +158,14 @@ class CloudScreen(PageScreen):
         items.clear(columns=True)
         items.add_column("", width=1, key="cached")
         items.add_column("ID", width=8, key="id")
-        items.add_column("Size", width=7, key="size")
-        items.add_column("Uploaded", width=10, key="uploaded")
+        items.add_column("Screen", width=6, key="screen")
+        items.add_column("File", width=7, key="file")
+        items.add_column("Upload", width=7, key="upload")
+        items.add_column("Added", width=10, key="uploaded")
         folder = self._cache_folder()
         for item in result.items:
-            items.add_row(self._mark(item, folder), f"#{item.file_id}", f"{item.width}x{item.height}",
+            file, upload = self._sizes(item, folder)
+            items.add_row(self._mark(item, folder), f"#{item.file_id}", f"{item.width}x{item.height}", file, upload,
                           item.uploaded[:10], key=str(item.file_id))
         title = next((title for name, title in CATEGORIES if name == self._current_category), self._current_category)
         items.border_title = f"{title}  page {result.page}/{result.total_pages}  ({result.total_count})"
@@ -178,10 +183,26 @@ class CloudScreen(PageScreen):
         """● for an animation that is downloaded already."""
         return "●" if (folder / item.file_name).is_file() else ""
 
-    def _refresh_mark(self, item: CloudItem) -> None:
+    def _sizes(self, item: CloudItem, folder: Path) -> tuple[str, str]:
+        """The size of the file and the time it takes to send it. The server does not tell the size, so both are only
+        known for downloaded animations: the time is exact once the animation was converted for the preview (with the
+        options of that moment), before that it is estimated from the file (~)."""
         try:
-            self.query_one("#items", CloudTable).update_cell(
-                str(item.file_id), "cached", self._mark(item, self._cache_folder()))
+            size = (folder / item.file_name).stat().st_size
+        except OSError:
+            return "", ""
+        converted = self._converted.get((item.file_id, self.app.session.options.summary()))
+        if converted is not None:
+            return format_size(size), f"{converted / 1024 * convert.UPLOAD_SECONDS_PER_KB:.0f} s"
+        return format_size(size), f"~{size / 1024 * convert.UPLOAD_SECONDS_PER_KB:.0f} s"
+
+    def _refresh_mark(self, item: CloudItem) -> None:
+        folder = self._cache_folder()
+        file, upload = self._sizes(item, folder)
+        try:
+            table = self.query_one("#items", CloudTable)
+            for column, value in (("cached", self._mark(item, folder)), ("file", file), ("upload", upload)):
+                table.update_cell(str(item.file_id), column, value)
         except (NoMatches, CellDoesNotExist, RowDoesNotExist):
             return
 
@@ -235,6 +256,8 @@ class CloudScreen(PageScreen):
     def _show_preview(self, item: CloudItem, preview) -> None:
         if item.file_id != self._previewed:
             return
+        self._converted[(item.file_id, self.app.session.options.summary())] = preview.size_bytes
+        self._refresh_mark(item)
         try:
             self.query_one("#cloud-preview").show_frames(preview.frames, preview.durations)
         except NoMatches:

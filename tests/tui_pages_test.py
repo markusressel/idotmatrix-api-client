@@ -583,6 +583,10 @@ class TestCloudPage(AppHelpers, TestBase):
             # THEN only that row is marked
             table = app.screen.query_one("#items")
             self.assertEqual(["●", "", ""], [table.get_cell_at((row, 0)) for row in range(3)])
+            # AND its file size and upload time are known (the others have none), exact once it is converted
+            self.assertRegex(table.get_cell(str(page.items[0].file_id), "file"), r"^\d+ B$|^\d+ KB$")
+            self.assertEqual("", table.get_cell(str(page.items[1].file_id), "file"))
+            await self._until(pilot, lambda: not table.get_cell(str(page.items[0].file_id), "upload").startswith("~"))
 
     async def test_the_progress_of_an_upload_is_shown_on_every_page(self):
         app = self._app()
