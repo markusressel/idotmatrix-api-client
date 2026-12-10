@@ -16,6 +16,7 @@ from textual.widgets import DataTable, Footer, Input, Label, ProgressBar, Static
 from textual.worker import Worker
 
 from idotmatrix.client import IDotMatrixClient
+from idotmatrix.connection_manager import ConnectionListener
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.tui import convert
 from idotmatrix.tui.convert import Preview
@@ -671,7 +672,10 @@ class IDotMatrixApp(App):
                 except Exception:
                     logging.exception("could not disconnect")
             self.client = self._client_factory(self.session.address)
+            self._follow_connection(self.client)
             await self._connect_client()
+            # a display that rebooted or was out of reach comes back by itself
+            self.client.set_auto_reconnect(True)
             size = self.client.screen_size
             self.canvas_size = size.value if isinstance(size, ScreenSize) else (DEFAULT_CANVAS_SIZE, DEFAULT_CANVAS_SIZE)
             self.connection = "connected"
@@ -686,6 +690,25 @@ class IDotMatrixApp(App):
             if not self.screen_stack[1:]:
                 self.action_devices()
         self._update_status()
+
+    def _follow_connection(self, client) -> None:
+        """Keeps the status in the bar right when the connection drops or comes back without the TUI asking for it."""
+
+        async def connected() -> None:
+            if client is self.client and self.connection != "connected":
+                self.connection = "connected"
+                self._update_status()
+                self.notify("Connected again")
+
+        async def disconnected() -> None:
+            if client is not self.client or self.connection != "connected":
+                return
+            logging.warning("the display disconnected")
+            self.connection = "connecting"
+            self._update_status()
+            self.notify("The display disconnected, reconnecting …", severity="warning")
+
+        client.add_connection_listener(ConnectionListener(on_connected=connected, on_disconnected=disconnected))
 
     async def _connect_client(self) -> None:
         # BlueZ answers InProgress while the search that was running in the device list is still shutting down
@@ -737,13 +760,18 @@ class IDotMatrixApp(App):
 
     async def _run_operation(self, label: str, operation: Callable[[], object]) -> None:
         self.device_generation += 1
+        started = time.monotonic()
+        # what was sent when, so that a display that reboots or freezes later can be traced back
+        logging.info("%s: started", label)
         try:
             await operation()
+            logging.info("%s: done in %.1f s", label, time.monotonic() - started)
         except asyncio.CancelledError:
-            self.notify("Cancelled, the display may show an incomplete upload", severity="warning")
+            logging.info("%s: cancelled after %.1f s", label, time.monotonic() - started)
+            self.notify("Cancelled", severity="warning")
             raise
         except Exception as e:
-            logging.exception(label)
+            logging.exception("%s: failed after %.1f s", label, time.monotonic() - started)
             self.notify(f"{label} failed: {e}", severity="error", timeout=10)
         finally:
             self._busy = None

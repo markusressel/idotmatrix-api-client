@@ -99,6 +99,18 @@ Rules:
   ran into the timeout, 156 never got an acknowledgement, not even late, so a longer timeout does not help. The
   next upload (a minute later) went through again. (**guess**: the threshold is from the host's timestamps, not
   measured on the device)
+- Stopping an upload: there is no command for it. The app only stops sending (after an acknowledgement, after its
+  timeout of 5 s, or when the connection drops), so it always stops between two chunks. (**app**) A stop between two
+  chunks leaves nothing behind: the first chunk of the next upload (byte 4 of the header `00`) starts anew and is
+  acknowledged normally. A stop in the middle of a chunk does not: the device waits for the rest of that chunk (it
+  reads a chunk by the length in its header) and takes the next upload for it, which is never acknowledged and does
+  not show. A try 15 s later worked again. Seen on 2026-12-10 on the 64x64: a 236 KB GIF stopped after 3 BLE packets
+  of chunk 4, then a 1-chunk GIF was not acknowledged within 5 s and did not show; the device showed moving horizontal
+  rainbow lines instead, and the next GIF 15 s later played. (**verified**) A cancelled upload therefore finishes the
+  chunk it is sending and waits for its acknowledgement before it stops (`ConnectionManager._send_whole_packet`).
+  With that, the same test went through: the cancel took 0.37 s, the next GIF was acknowledged at once. (**verified**)
+  Whether the device gives up on the broken chunk after a fixed time, or whether the bytes of the failed upload
+  completed it, is not known. (**guess**: either)
 - How fast the packets go depends on the connection: written with response through an ESPHome proxy, a packet took
   0.10 s on some connections and 0.31 s (90th percentile 0.62 s, outliers above 1 s) on others, the same from the start
   of a connection to its end. All 165 upload timeouts in that log happened on slow connections. Which proxy the slow
@@ -477,6 +489,9 @@ we may use to hammer the server. Scripts should pause between requests.
   switching an alarm off, the raw RGB and text picture types, other screen sizes, the meaning of other ack statuses.
 - Cloud API of the app: only the gallery list is described (see Cloud gallery), not the upload of own pictures, the firmware info or the `label` and `filter_tags` values of a real device.
 - What byte 6 of the device info stands for, and whether any command produces other notifications.
+- The 64x64 rebooted on its own on 2026-12-10, about 16 minutes after the last upload of the TUI, while it played that
+  GIF (the TUI saw the disconnect at 23:25:20). Uploads cancelled in the middle of a chunk before that are a suspect,
+  not confirmed: the TUI did not log its uploads then. It logs them now (start, end, cancel, failure) in `tui.log`.
 
 ## Third-party sources
 
