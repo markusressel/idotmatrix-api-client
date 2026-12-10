@@ -422,9 +422,14 @@ The "Cloud" tabs of the app list animations and pictures from a server. This has
   with the 32 byte key (that is, AES-256) in CBC mode, PKCS7 padding, IV `0000000000000000`, and Base64 encoded. The
   key is the same string as `app_key`. The response is encrypted and encoded the same way; decrypted it is JSON
   `{"status": 0, "msg": ..., "data": {"totalCount", "totalPage", "pageNo", "pageSize", "records": [...]}}`.
-- A record has `file_id`, `file_path` (a plain `https://images.heaton.com.cn/download/<id>` URL that serves the GIF
-  without any signature), `format`, `width`, `height`, `category_name`, `label`, `sort`, `uploadtime`. (**verified**:
+- A record has `file_id`, `file_path` (a `https://images.heaton.com.cn/download/<id>` URL that needs no signature, but
+  serves the GIF obfuscated, see below), `format`, `width`, `height`, `category_name`, `label`, `sort`, `uploadtime`. (**verified**:
   64x64, `日常_IDM`, 122 animations in 13 pages of 10.)
+
+The download is not the picture: it is text of Base64 that is written backwards and URL encoded, with 32 characters
+of padding in front and behind. To get the file, drop the first and last 32 characters, replace `+` by `-`, URL decode,
+reverse the text and decode the Base64. (**verified** on a 64x64 animation: 6306 bytes of text became a 4456 byte GIF
+with 5 frames.)
 
 The files are the vendor's content: they are for trying things on your own device, and the app's key is not a secret
 we may use to hammer the server. Scripts should pause between requests.

@@ -163,6 +163,36 @@ def list_items(category: str, width: int, height: int, page: int = 1, count: int
                      total_count=int(data.get("totalCount") or len(items)))
 
 
+_IMAGE_MAGIC = (b"GIF8", b"\x89PNG", b"\xff\xd8\xff")
+
+
+def looks_like_image(content: bytes) -> bool:
+    return content.startswith(_IMAGE_MAGIC)
+
+
+def decode_download(content: bytes) -> bytes:
+    """
+    The file behind a link. The server does not give the picture itself: it is Base64, written backwards, URL encoded
+    and with 32 characters of padding on each side. A picture is passed through unchanged.
+
+    Raises:
+        CloudError: If the content is neither a picture nor in that format.
+    """
+    if looks_like_image(content):
+        return content
+    try:
+        text = content.decode("ascii")
+        if len(text) <= 64:
+            raise ValueError("too short")
+        text = urllib.parse.unquote(text[32:-32].replace("+", "-"))[::-1]
+        picture = base64.b64decode("".join(text.split()), validate=True)
+    except Exception as e:
+        raise CloudError(f"the download is not a picture and cannot be decoded: {e}") from e
+    if not looks_like_image(picture):
+        raise CloudError("the decoded download is not a picture")
+    return picture
+
+
 def download(item: CloudItem, folder: Path) -> Path:
     """
     Downloads an item into a folder, unless it is already there.
@@ -173,7 +203,7 @@ def download(item: CloudItem, folder: Path) -> Path:
     if not re.fullmatch(r"[A-Za-z0-9]{1,8}", item.format):
         raise CloudError(f"unknown file format {item.format!r}")
     path = folder / item.file_name
-    if path.is_file() and path.stat().st_size > 0:
+    if path.is_file() and looks_like_image(path.read_bytes()[:8]):
         return path
     if not item.url.startswith("https://"):
         raise CloudError(f"not a download link: {item.url}")
@@ -186,6 +216,7 @@ def download(item: CloudItem, folder: Path) -> Path:
         raise CloudError(f"could not download {item.file_name}: {e}") from e
     if not content or len(content) > MAX_DOWNLOAD_BYTES:
         raise CloudError(f"{item.file_name} is empty or too large")
+    content = decode_download(content)
     folder.mkdir(parents=True, exist_ok=True)
     partial = path.with_suffix(path.suffix + ".part")
     partial.write_bytes(content)

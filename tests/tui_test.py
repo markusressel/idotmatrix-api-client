@@ -1050,3 +1050,29 @@ class TestDetectPixelImage(TestBase):
 
         with patch.dict("os.environ", {"IDOTMATRIX_TUI_PIXELS": "off"}):
             self.assertIsNone(detect_pixel_image())
+
+
+class TestLogging(TestBase):
+
+    def test_the_log_goes_to_a_file(self):
+        import logging
+        from idotmatrix.tui.__main__ import setup_logging
+        root = logging.getLogger()
+        before = list(root.handlers), root.level
+        try:
+            with TemporaryDirectory() as tmp:
+                path = Path(tmp) / "a" / "tui.log"
+
+                result = setup_logging(path)
+                logging.getLogger("idotmatrix.test").error("could not identify image")
+                for handler in root.handlers:
+                    handler.flush()
+
+                self.assertEqual(path, result)
+                self.assertIn("could not identify image", path.read_text())
+                for handler in set(root.handlers) - set(before[0]):
+                    handler.close()
+        finally:
+            for handler in set(root.handlers) - set(before[0]):
+                root.removeHandler(handler)
+            root.setLevel(before[1])

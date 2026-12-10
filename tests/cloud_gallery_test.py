@@ -96,6 +96,40 @@ class TestCloudGallery(TestBase):
             self.assertEqual(1, urlopen.call_count)
             self.assertEqual(["cloud-7.gif"], [p.name for p in (Path(tmp) / "cache").iterdir()])
 
+    def test_an_obfuscated_download_is_decoded(self):
+        # GIVEN a GIF the way the server hands it out: Base64, backwards, URL encoded, with padding on both sides
+        import base64
+        import urllib.parse
+        gif = b"GIF89a" + bytes(range(256)) * 3
+        text = urllib.parse.quote(base64.b64encode(gif).decode()[::-1])
+        served = ("x" * 32 + text + "y" * 32).encode()
+
+        # WHEN it is decoded
+        decoded = cloud_gallery.decode_download(served)
+
+        # THEN it is the GIF, and a plain GIF is left alone
+        self.assertEqual(gif, decoded)
+        self.assertEqual(gif, cloud_gallery.decode_download(gif))
+
+    def test_a_download_that_is_no_picture_is_refused(self):
+        for content in (b"short", b"<html>" + b"a" * 100 + b"</html>", "ä".encode() * 40):
+            with self.assertRaises(CloudError):
+                cloud_gallery.decode_download(content)
+
+    def test_a_broken_file_in_the_cache_is_downloaded_again(self):
+        import base64
+        import urllib.parse
+        gif = b"GIF89a-data"
+        served = ("x" * 32 + urllib.parse.quote(base64.b64encode(gif).decode()[::-1]) + "y" * 32).encode()
+        item = CloudItem(7, "https://images.example/download/a", "gif", 64, 64, "日常_IDM", "")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / item.file_name).write_bytes(b"not a picture")
+
+            with patch("urllib.request.urlopen", return_value=_opened(served)):
+                path = cloud_gallery.download(item, Path(tmp))
+
+            self.assertEqual(gif, path.read_bytes())
+
     def test_odd_downloads_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             for item in (CloudItem(1, "http://insecure.example/a", "gif", 1, 1, "", ""),
