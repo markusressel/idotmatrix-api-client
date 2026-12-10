@@ -58,6 +58,9 @@ class CloudScreen(PageScreen):
     CloudScreen #cloud-preview-box { width: 1fr; height: 1fr; margin-left: 1; border: round $primary;
                                      border-title-color: $primary; padding: 0 1; }
     CloudScreen #cloud-preview { height: 1fr; min-height: 8; }
+    CloudScreen #cloud-preview-warning { height: auto; display: none; color: $warning; text-style: bold;
+                                         text-align: center; }
+    CloudScreen #cloud-preview-warning.visible { display: block; }
     CloudScreen #items:focus { border: round $accent; }
     CloudScreen #cloud-lists { height: 1fr; }
     CloudScreen #cloud-info { height: auto; padding: 0 1; color: $text-muted; }
@@ -92,6 +95,7 @@ class CloudScreen(PageScreen):
                             yield PixelPreviewWidget(pixel_image, id="cloud-preview")
                         else:
                             yield PreviewWidget(id="cloud-preview")
+                        yield Static("", id="cloud-preview-warning")
                 yield Static("", id="cloud-info")
 
     def on_mount(self) -> None:
@@ -116,7 +120,18 @@ class CloudScreen(PageScreen):
 
     @on(Fitted)
     def _fitted(self, event: Fitted) -> None:
+        """Says when the preview is drawn with fewer pixels than the display has: it then lacks details."""
         event.stop()  # the warning of the files page is not for this preview
+        try:
+            warning = self.query_one("#cloud-preview-warning", Static)
+        except NoMatches:
+            return
+        (shown_width, shown_height), (actual_width, actual_height) = event.shown, event.actual
+        too_small = actual_width > shown_width > 0
+        warning.set_class(too_small, "visible")
+        if too_small:
+            warning.update(f"⚠ too small: drawn at {shown_width}x{shown_height} of {actual_width}x{actual_height} "
+                           "pixels, enlarge the terminal for an exact picture")
 
     # what is shown
 

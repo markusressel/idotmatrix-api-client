@@ -611,3 +611,19 @@ class TestCloudPage(AppHelpers, TestBase):
             app._set_activity("")
             await pilot.pause()
             self.assertFalse(app.screen.query_one("#progress").display)
+
+    async def test_the_cloud_preview_warns_when_it_is_drawn_with_fewer_pixels(self):
+        from idotmatrix.tui.preview import Fitted
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f8")
+            await pilot.pause()
+            page = app.screen
+
+            page.query_one("#cloud-preview").post_message(Fitted((32, 32), (64, 64)))
+            await pilot.pause()
+
+            warning = page.query_one("#cloud-preview-warning")
+            self.assertTrue(warning.has_class("visible"))
+            self.assertIn("32x32 of 64x64", str(warning.render()))
