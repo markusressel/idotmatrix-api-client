@@ -1,7 +1,8 @@
 """
 idotmatrix.
 
-Library to configure any iDotMatrix compatible 16x16 or 32x32 pixel display without the chinese iDotMatrix android / iOS app.
+Async library to control iDotMatrix pixel displays (16x16, 32x32, 64x64 and 24x48) over Bluetooth Low Energy, without
+the official iDotMatrix app.
 """
 
 __author__ = "Kalle Minkner, Jon-Mailes Graeffe"
