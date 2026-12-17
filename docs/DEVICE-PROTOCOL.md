@@ -481,7 +481,8 @@ we may use to hammer the server. Scripts should pause between requests.
 
 ## Not understood yet
 
-- `set_joint` (`05 00 0c 80 <mode>`), `set_mic_type` (`06 00 0b 80 <type>`): not used by the app.
+- `set_joint` (`05 00 0c 80 <mode>`): not used by the app. (`set_mic_type` is understood, see
+  [Music sync](#music-sync).)
 - `get_device_location` needs an AES step that the app does in a native library (`csh.tiro.cc.aes`) (**app**). The
   library encrypts the request with Fernet and a new random key instead, which the device cannot decrypt, so the method
   warns on every call.
