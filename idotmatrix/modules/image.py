@@ -187,8 +187,9 @@ class ImageModule(IDotMatrixModule):
                 image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).
             png (bool): If True, the image is sent as a PNG file instead of raw RGB data. That is smaller (about 25-45%
                 for photos, more for pixel-art, and a palette PNG with `palletize`), which saves a little upload time,
-                and it avoids a stray dark red pixel in the top row that the device draws after a raw upload. Tested
-                on a 64x64 device only, the official app sends raw RGB. Defaults to True.
+                and it avoids a stray dark red pixel in the top row that the 64x64 device draws after a raw upload.
+                Tried on the 64x64 and the 24x48 devices, not yet on the 16x16 and the 32x32; the official app sends
+                raw RGB. Defaults to True.
             slot (int, optional): If given (0 to 11), the image is stored in that slot of the device instead of being
                 shown right away. The device cycles through the stored items by itself, see `MaterialsModule`.
             display_time (int): Seconds the stored item stays on screen in that cycle. Only used with a slot.
