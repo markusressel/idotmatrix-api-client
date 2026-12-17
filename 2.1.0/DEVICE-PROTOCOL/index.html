@@ -1,0 +1,2966 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An async Python library and a terminal UI to control iDotMatrix pixel displays over Bluetooth">
+      
+      
+        <meta name="author" content="Markus Ressel">
+      
+      
+        <link rel="canonical" href="https://markusressel.github.io/idotmatrix-api-client/latest/DEVICE-PROTOCOL/">
+      
+      
+      
+      
+        <link rel="prev" href="../development/">
+      
+      
+        <link rel="next" href="https://github.com/markusressel/idotmatrix-api-client/releases">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/logo.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Device protocol - idotmatrix-api-client</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="idotmatrix-api-client" class="md-header__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="../images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            idotmatrix-api-client
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Device protocol
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="idotmatrix-api-client" class="md-nav__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="../images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    idotmatrix-api-client
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/first-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First steps with the library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First steps with the terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How it works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../configuration/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Configuration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/pictures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pictures and animations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Slots
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/clock-and-timers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clock and timers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Screen settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/colors-and-effects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Colors and effects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/drawing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drawing pixels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/music/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Music sync
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/alarms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alarms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/picture-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Digital picture frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/bluetooth-stacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home Assistant and other Bluetooth stacks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/cloud-gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The cloud gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/util/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion and utilities
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Connection and transport
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/picture-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Digital picture frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/fonts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fonts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device protocol
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device protocol
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#legend-and-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Legend and sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bluetooth-basics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bluetooth basics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Commands
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acknowledgements-on-fa03" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Acknowledgements on <code>fa03</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Acknowledgements on fa03">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#during-uploads-verified-on-the-64x64" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        During uploads (<strong>verified</strong> on the 64x64)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-other-commands-verified-on-the-64x64" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        For other commands (<strong>verified</strong> on the 64x64)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#device-info-reply-to-set-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device info (reply to set time)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#heartbeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Heartbeat
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-and-gif-uploads" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Image and GIF uploads
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Image and GIF uploads">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#header-of-gif-type-1-and-static-image-type-2-uploads-16-bytes-app-gif-verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Header of GIF (type 1) and static image (type 2) uploads, 16 bytes (<strong>app</strong>, GIF <strong>verified</strong>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#header-of-diy-image-uploads-type-0-9-bytes-verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Header of DIY image uploads (type 0), 9 bytes (<strong>verified</strong>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#photos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Photos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#png-payload" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PNG payload
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gifs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GIFs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Storage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alarm-and-buzzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Alarm and buzzer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Text
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#music-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Music sync
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cloud-gallery-of-the-app-list-request-verified-with-a-script-on-2026-12-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloud gallery of the app (list request <strong>verified</strong> with a script on 2026-12-10)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-understood-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Not understood yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#third-party-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Third-party sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/markusressel/idotmatrix-api-client/releases" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#legend-and-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Legend and sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bluetooth-basics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bluetooth basics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Commands
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acknowledgements-on-fa03" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Acknowledgements on <code>fa03</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Acknowledgements on fa03">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#during-uploads-verified-on-the-64x64" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        During uploads (<strong>verified</strong> on the 64x64)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#for-other-commands-verified-on-the-64x64" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        For other commands (<strong>verified</strong> on the 64x64)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#device-info-reply-to-set-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device info (reply to set time)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#heartbeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Heartbeat
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-and-gif-uploads" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Image and GIF uploads
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Image and GIF uploads">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#header-of-gif-type-1-and-static-image-type-2-uploads-16-bytes-app-gif-verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Header of GIF (type 1) and static image (type 2) uploads, 16 bytes (<strong>app</strong>, GIF <strong>verified</strong>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#header-of-diy-image-uploads-type-0-9-bytes-verified" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Header of DIY image uploads (type 0), 9 bytes (<strong>verified</strong>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#photos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Photos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#png-payload" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PNG payload
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gifs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GIFs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Storage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alarm-and-buzzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Alarm and buzzer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Text
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#music-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Music sync
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cloud-gallery-of-the-app-list-request-verified-with-a-script-on-2026-12-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloud gallery of the app (list request <strong>verified</strong> with a script on 2026-12-10)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-understood-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Not understood yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#third-party-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Third-party sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="./.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../development/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Development
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/markusressel/idotmatrix-api-client/edit/main/docs/DEVICE-PROTOCOL.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="idotmatrix-device-protocol">iDotMatrix device protocol<a class="headerlink" href="#idotmatrix-device-protocol" title="Permanent link">&para;</a></h1>
+<p>Everything we know about how the iDotMatrix BLE displays work. This document is the place for findings, so that they
+are not lost in commit messages or chat logs. <strong>Update it whenever you learn something new or find that something here
+is wrong</strong>, and say how sure you are (see the legend).</p>
+<h2 id="legend-and-sources">Legend and sources<a class="headerlink" href="#legend-and-sources" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>verified</strong></td>
+<td>Tried on a real device, with the result described</td>
+</tr>
+<tr>
+<td><strong>app</strong></td>
+<td>Read in the decompiled official Android app (<code>com.tech.idotmatrix</code>), not tried on a device</td>
+</tr>
+<tr>
+<td><strong>claim</strong></td>
+<td>Said by a third party (see "Third-party sources"), not checked by us</td>
+</tr>
+<tr>
+<td><strong>guess</strong></td>
+<td>Our interpretation of an observation</td>
+</tr>
+</tbody>
+</table>
+<p>Devices used so far: a 64x64 panel on Linux/BlueZ (verified), a 32x32 panel on macOS Catalina (issue #11, reported by
+its owner), a 16x16 panel driven by an ESP32 (issue #51, alarm and buzzer, reported by its owner), a 24x48 panel (48
+pixels wide, 24 high; device info, GIFs and the built-in modes, reported by its owner in #56 and in
+EarMaster/home-assistant-idotmatrix#6).</p>
+<h2 id="bluetooth-basics">Bluetooth basics<a class="headerlink" href="#bluetooth-basics" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Devices advertise as <code>IDM-&lt;6 hex characters&gt;</code>, no pairing is needed. (<strong>verified</strong>)</li>
+<li>Service <code>000000fa-0000-1000-8000-00805f9b34fb</code> is used for everything we do:</li>
+<li><code>fa02</code> accepts commands, as write or write-without-response.</li>
+<li><code>fa03</code> only supports notifications. Reading it always fails with <code>READ_NOT_PERMITTED</code>; the library used to read it
+    after every write for that reason, which only produced errors. (<strong>verified</strong>)</li>
+<li>Service <code>0000ae00-...</code> (<code>ae01</code> write-without-response, <code>ae02</code> notify) is the firmware update (OTA) channel of the
+  Jieli Bluetooth chip, encrypted. (<strong>claim</strong>, plausible because the app references the Jieli OTA SDK)</li>
+<li>The size of a write-without-response depends on the negotiated MTU: 514 bytes on the 64x64 under BlueZ (20 before the
+  MTU exchange completed), 101 on macOS Catalina (MTU 104). Writes above the limit are silently truncated by the OS.
+  <code>ConnectionManager</code> detects the limit on every connect and splits the writes accordingly. (<strong>verified</strong>)</li>
+<li>The ATT MTU is not part of the protocol: the device reassembles the byte stream, so the size of the BLE writes can
+  be chosen freely. (<strong>verified</strong>)</li>
+</ul>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<p>A command is a byte string <code>[length, 0, command, subcommand, ...arguments]</code>. The implemented ones are in
+<code>idotmatrix/modules/</code>, each module documents the source of its bytes. Writes are always sent to <code>fa02</code>.</p>
+<p>Known quirks:</p>
+<ul>
+<li><code>reset()</code> writes <code>04 00 03 80</code> and <code>05 00 04 80 50</code>. The display goes back to its defaults and replays the boot
+  animation. (<strong>verified</strong>) Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
+  <a href="#alarm-and-buzzer">Alarm and buzzer</a>. There is no command that just beeps. (<strong>claim</strong>, issue #51)</li>
+<li>Brightness below 5 % is not accepted. (<strong>claim</strong>)</li>
+<li>The device does not resize anything it is sent. Data for a larger screen is cropped to the top-left corner, so
+  the host has to scale to the exact screen size. (<strong>verified</strong>) The 24x48 does the same with a GIF of another size: a
+  32x32 GIF was drawn 1:1 from the top-left corner, its bottom 8 rows cut off (<strong>verified</strong> by its owner), so GIFs for it
+  are converted to 48x24 frames. Raw RGB (static and DIY images) is read row by row with 48 pixels in a row, like on
+  the square screens (<strong>verified</strong> by its owner with a 48x24 test picture). A 48x24 PNG fills the screen as well (<strong>verified</strong> by its owner). Once a static picture blanked the
+  24x48 and made it restart, which did not happen again (<strong>claim</strong>).</li>
+<li>The 24x48 only runs in landscape: it comes with a stand for that, and the firmware draws 48 wide and 24 high. All
+  built-in clock styles, the countdown and all seven effects work on it (<strong>verified</strong> by its owner). The chronograph,
+  fullscreen color, alarm and drawing were not tried on it.</li>
+</ul>
+<h2 id="acknowledgements-on-fa03">Acknowledgements on <code>fa03</code><a class="headerlink" href="#acknowledgements-on-fa03" title="Permanent link">&para;</a></h2>
+<h3 id="during-uploads-verified-on-the-64x64">During uploads (<strong>verified</strong> on the 64x64)<a class="headerlink" href="#during-uploads-verified-on-the-64x64" title="Permanent link">&para;</a></h3>
+<p>Each 4096 byte chunk of an image or GIF upload is answered with a notification <code>05 00 &lt;type&gt; 00 &lt;status&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Upload</th>
+<th><code>status</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00</code></td>
+<td>DIY image</td>
+<td><code>02</code> = send the next chunk, <code>01</code> (or <code>00</code>) = finished</td>
+</tr>
+<tr>
+<td><code>01</code></td>
+<td>GIF</td>
+<td><code>01</code> = send the next chunk, <code>03</code> = finished, <code>00</code> = rejected (see below)</td>
+</tr>
+<tr>
+<td><code>02</code></td>
+<td>static image</td>
+<td>like GIF (<strong>app</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>An alarm (command <code>00 80</code>) is answered with <code>05 00 00 80 03</code> for every part (<strong>claim</strong>, issue #51), so <code>03</code> means
+"send the next part" there. Other statuses are not known: the library ignores them, so a rejected alarm ends in an
+<code>UploadError</code> after the timeout of 5 s.</p>
+<p>Rules:</p>
+<ul>
+<li>The next chunk must not be sent before the acknowledgement of the previous one. The official app does the same
+  (it also paces the BLE writes 20 ms apart and gives up after 5 s without an answer, counted from the first write of
+  the chunk; any notification stops that timer). If chunks are sent too early,
+  the device answers <code>status 00</code>, drops data, and the animation stutters, loses frames or never changes. In the app,
+  <code>02</code> for a GIF means "not enough space" (<strong>app</strong>). <code>00</code> is the "not ready" answer we saw in practice.</li>
+<li>The last chunk is answered with "finished". If the device already has the exact same data (probably compared by the
+  CRC), it answers "finished" to the first chunk and skips the rest. Uploading the same GIF twice therefore takes well
+  under a second. (<strong>verified</strong>)</li>
+<li>The app writes the 509 byte BLE packets of a chunk 20 ms apart, and with response (Android's default write type;
+  nothing in the app sets write-without-response). We used to write all but the last packet of a chunk back-to-back
+  without response. Pacing them 20 ms apart (0.2.2) did not help behind an ESPHome Bluetooth proxy: in a debug log the
+  device acknowledged chunk 1 of a GIF only 3.4 s after the last write (normally milliseconds), never acknowledged
+  chunk 2 and rebooted. The same file went through without problems from a PC with BlueZ (132 image and 40 GIF
+  uploads). A proxy takes write-without-response packets without real flow control, so packets get lost and the
+  firmware chokes on the gap (<strong>guess</strong>, based on one log). Uploads now write every packet with response like the app,
+  which the device answers one by one, and do not need the pause anymore. Writes without response (only when
+  <code>response=False</code> is asked for) are still paced.</li>
+<li>Implemented in <code>ConnectionManager.send_packets(wait_for_ack=True)</code> and <code>util/upload_ack.py</code>. A device that does
+  not answer leads to an <code>UploadError</code> after 5 s.</li>
+<li>The device drops a chunk silently when the BLE packets of the chunk arrive too slowly: with a gap of more than about
+  1 s between two packets it never acknowledges the chunk. Found in the debug log of Home Assistant (ha-idotmatrix
+  behind ESPHome Bluetooth proxies, a 64x64, 2026-12-07 to 2026-12-10, 9,319 chunks of 3 to 15 chunk uploads, the
+  time between two writes measured on the host): with a longest gap below 0.8 s no chunk was lost (5,633), with 0.8 to
+  1.0 s 2 of 568, with 1.0 to 1.2 s 38 of 64, with 1.2 to 1.4 s 73 of 77, and above that all 34. Of 158 uploads that
+  ran into the timeout, 156 never got an acknowledgement, not even late, so a longer timeout does not help. The
+  next upload (a minute later) went through again. (<strong>guess</strong>: the threshold is from the host's timestamps, not
+  measured on the device)</li>
+<li>Stopping an upload: there is no command for it. The app only stops sending (after an acknowledgement, after its
+  timeout of 5 s, or when the connection drops), so it always stops between two chunks. (<strong>app</strong>) A stop between two
+  chunks leaves nothing behind: the first chunk of the next upload (byte 4 of the header <code>00</code>) starts anew and is
+  acknowledged normally. A stop in the middle of a chunk does not: the device waits for the rest of that chunk (it
+  reads a chunk by the length in its header) and takes the next upload for it, which is never acknowledged and does
+  not show. A try 15 s later worked again. Seen on 2026-12-10 on the 64x64: a 236 KB GIF stopped after 3 BLE packets
+  of chunk 4, then a 1-chunk GIF was not acknowledged within 5 s and did not show; the device showed moving horizontal
+  rainbow lines instead, and the next GIF 15 s later played. (<strong>verified</strong>) A cancelled upload therefore finishes the
+  chunk it is sending and waits for its acknowledgement before it stops (<code>ConnectionManager._send_whole_packet</code>).
+  With that, the same test went through: the cancel took 0.37 s, the next GIF was acknowledged at once. (<strong>verified</strong>)
+  Whether the device gives up on the broken chunk after a fixed time, or whether the bytes of the failed upload
+  completed it, is not known. (<strong>guess</strong>: either)</li>
+<li>How fast the packets go depends on the connection: written with response through an ESPHome proxy, a packet took
+  0.10 s on some connections and 0.31 s (90<sup>th</sup> percentile 0.62 s, outliers above 1 s) on others, the same from the start
+  of a connection to its end. All 165 upload timeouts in that log happened on slow connections. Which proxy the slow
+  connections went through was not logged (Home Assistant picks one on every connect). (<strong>verified</strong> in that log)</li>
+</ul>
+<h3 id="for-other-commands-verified-on-the-64x64">For other commands (<strong>verified</strong> on the 64x64)<a class="headerlink" href="#for-other-commands-verified-on-the-64x64" title="Permanent link">&para;</a></h3>
+<p>Most commands are answered within a few milliseconds with <code>05 00 &lt;command&gt; &lt;subcommand&gt; &lt;status&gt;</code>, where the status
+is <code>01</code> if the command was accepted and <code>00</code> if the device rejected its arguments. The device accepts a command whose
+arguments are out of range silently, the acknowledgement is the only way to notice. A rejected brightness
+command still turns the screen on if it was off (<strong>verified</strong> on a 64x64, see Heartbeat).</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Sent</th>
+<th>Acknowledgement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>brightness 50</td>
+<td><code>05 00 04 80 32</code></td>
+<td><code>05 00 04 80 01</code></td>
+</tr>
+<tr>
+<td>brightness 200 or 0 (invalid)</td>
+<td><code>05 00 04 80 c8</code></td>
+<td><code>05 00 04 80 00</code></td>
+</tr>
+<tr>
+<td>flip</td>
+<td><code>05 00 06 80 00</code></td>
+<td><code>05 00 06 80 01</code></td>
+</tr>
+<tr>
+<td>clock</td>
+<td><code>08 00 06 01 ...</code></td>
+<td><code>05 00 06 01 01</code></td>
+</tr>
+<tr>
+<td>clock with style 99 (invalid)</td>
+<td><code>08 00 06 01 63 ...</code></td>
+<td><code>05 00 06 01 00</code></td>
+</tr>
+<tr>
+<td>fullscreen color</td>
+<td><code>07 00 02 02 ...</code></td>
+<td><code>05 00 02 02 01</code></td>
+</tr>
+<tr>
+<td>effect</td>
+<td><code>... 03 02 ...</code></td>
+<td><code>05 00 03 02 01</code></td>
+</tr>
+<tr>
+<td>countdown</td>
+<td><code>07 00 08 80 ...</code></td>
+<td><code>05 00 08 80 01</code></td>
+</tr>
+<tr>
+<td>chronograph</td>
+<td><code>05 00 09 80 ...</code></td>
+<td><code>05 00 09 80 01</code></td>
+</tr>
+<tr>
+<td>scoreboard</td>
+<td><code>08 00 0a 80 ...</code> (two counters, 2 bytes each, little endian)</td>
+<td><code>05 00 0a 80 01</code></td>
+</tr>
+<tr>
+<td>microphone mode</td>
+<td><code>06 00 0b 80 ...</code></td>
+<td><code>05 00 0b 80 01</code></td>
+</tr>
+<tr>
+<td>screen on</td>
+<td><code>05 00 07 01 01</code></td>
+<td><code>05 00 07 01 01</code></td>
+</tr>
+<tr>
+<td>freeze (it toggles)</td>
+<td><code>04 00 03 00</code></td>
+<td><code>05 00 03 00 00</code>, then <code>05 00 03 00 01</code> for the second call (<strong>guess</strong>: the new state)</td>
+</tr>
+<tr>
+<td>text</td>
+<td>upload</td>
+<td><code>05 00 03 00 03</code> (the upload acknowledgement, type 3 finished)</td>
+</tr>
+<tr>
+<td>set time</td>
+<td><code>0b 00 01 80 ...</code></td>
+<td><code>09 00 01 80 05 09 01 04 00</code>, the device info, see below</td>
+</tr>
+<tr>
+<td>countdown off after the countdown has ended</td>
+<td><code>07 00 08 80 00 ...</code></td>
+<td><code>05 00 04 80 01</code> once, the acknowledgement of a brightness command (<strong>guess</strong>: the device restores the brightness when a countdown ends). Stopping a running countdown is acknowledged normally, <code>05 00 08 80 01</code></td>
+</tr>
+</tbody>
+</table>
+<p>The scoreboard is drawn by the device. The 24x48 shows both counters up to 99, 345 came out as wrong numbers (<strong>verified</strong>
+by its owner), so <code>ScoreboardModule</code> clamps to 99 there. The limit of 999 for the other sizes comes from the original
+library and was not tried. (<strong>claim</strong>)</p>
+<p>No acknowledgement came for <code>set_speed</code>, <code>set_joint</code>, an unknown command (<code>05 00 63 80 01</code>) and a command whose length
+byte does not match (<code>09 00 04 80 32</code>). Knocking on the display or other events do not produce notifications either.</p>
+<p><code>send_bytes</code> waits for the acknowledgement of commands that are known to be acknowledged (the list is
+<code>ACKNOWLEDGED_COMMANDS</code> in <code>util/command_ack.py</code>, matched by command and subcommand, other notifications are skipped) and
+raises <code>CommandRejectedError</code> for status <code>00</code>. A missing acknowledgement is only logged. <code>wait_for_ack=True/False</code>
+forces or disables it. The list holds the commands that were verified: brightness, flip, screen on and off, clock,
+fullscreen color, effects, countdown, chronograph, scoreboard and the microphone mode. These take 25-45 ms on the 64x64
+(the clock 125 ms), and the modules skip the 0.5 s pause they used to make after a command. <code>set_speed</code> and
+<code>set_joint</code> are never acknowledged, freeze, text and <code>set_time</code> are answered differently, so they are not in the list.
+Add a command to the list once its acknowledgement was verified on a device.</p>
+<h3 id="device-info-reply-to-set-time">Device info (reply to set time)<a class="headerlink" href="#device-info-reply-to-set-time" title="Permanent link">&para;</a></h3>
+<p>The device answers the set time command (<code>0b 00 01 80 ...</code>) with <code>09 00 01 80 &lt;major&gt; &lt;minor&gt; &lt;?&gt; &lt;type&gt; &lt;password&gt;</code>.
+The official app reads it right after connecting (<code>MainActivity</code>, <strong>app</strong>), the library as <code>CommonModule.get_device_info</code>.
+On the 64x64 it is <code>09 00 01 80 05 09 01 04 00</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4, 5</td>
+<td><code>05 09</code></td>
+<td>firmware version 5.09 (<strong>app</strong>, <strong>verified</strong> that it is the same for every call)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>01</code></td>
+<td>"switch status", the app treats 0 as off and anything else as on, and updates a switch with it. It does <strong>not</strong> follow the screen: it stayed <code>01</code> while the screen was off (<strong>verified</strong>). Meaning unknown</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>04</code></td>
+<td>screen type: 1 = 16x16, 2 = 8x32, 3 = 32x32, 4 = 64x64 (<strong>verified</strong>), 6 = 24x48 (24 rows of 48 pixels, <code>09 00 01 80 07 01 01 06 00</code> with firmware 7.01, <strong>verified</strong> by its owner), 11 = 16x64 (<strong>app</strong>). The app uses it to choose the screen size, types containing an 8 in hex (splicing displays) open a dialog</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>00</code></td>
+<td>password flag, 1 = the device is protected (<strong>app</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>The reply was identical with the screen on and off, and for repeated calls (<strong>verified</strong>).</p>
+<p>A protected device is unlocked with <code>07 00 05 02 &lt;p1&gt; &lt;p2&gt; &lt;p3&gt;</code> (the password as three two-digit numbers), answered
+with <code>05 00 05 02 01</code> if the password was right (<strong>app</strong>, not tried). The app does this when the password flag is set.</p>
+<h3 id="heartbeat">Heartbeat<a class="headerlink" href="#heartbeat" title="Permanent link">&para;</a></h3>
+<p><code>ConnectionManager.set_heartbeat(seconds)</code> detects a link that died silently. After the device has been silent for the
+given time the standard GATT Device Name characteristic is read (<code>00002a00-0000-1000-8000-00805f9b34fb</code>, service
+<code>00001800</code>). The Bluetooth stack of the chip answers the read; the display firmware is not sent a command, so the
+screen, clock, alarms and timers are left alone. Any value means the device is alive. Any notification also counts.
+Without an answer within 3 s, or if the read fails, the link is closed and restored by the reconnect logic. Verified
+on the 64x64 with the power cut: BlueZ reported the lost connection itself after about 5 s, so the heartbeat's own
+detection was not needed there, and the reconnect worked once the device had power again. Where the Bluetooth stack
+takes long to notice a vanished device the heartbeat is the faster way.</p>
+<p>An earlier heartbeat sent <code>05 00 04 80 ff</code>, a brightness that is out of range. The device rejects it with
+<code>05 00 04 80 00</code>. That was thought to change nothing, and a dimmed display did stay dimmed through values 200, 255, 0
+and 101 (<strong>verified</strong>). On a 64x64 whose screen was off, the same command turned the panel back on, even though the
+acknowledgement was still a rejection (<strong>verified</strong>, Home Assistant, a connection that was kept open, a ping about
+every 60 to 80 s). A later idea was the set time command (<code>0b 00 01 80 ...</code>). That would write the local time of the
+host every interval, which can disagree with the time zone Home Assistant uses, and may affect alarms (see Alarm and
+buzzer). Neither is used as the ping now.</p>
+<p>The read works with a native BlueZ adapter and through an ESPHome Bluetooth proxy (<strong>verified</strong> on two 64x64, one
+with firmware 5.09): the GAP service (<code>0x1800</code>) is listed, and the read returns the advertised name (<code>IDM-xxxxxx</code>)
+in about 0.07 to 0.2 s. A 64x64 whose screen was off was read every 10 s for 5 minutes with no other commands, and
+every read answered (<strong>verified</strong>; that the panel stayed dark was not watched). If the read cannot be made, the
+heartbeat treats the link as dead.</p>
+<p>A third party reports the upload acknowledgements of a 32x32 as <code>01 00 03 00 01</code> and <code>01 00 03 00 03</code>, which
+does not match the 64x64 or the app. (<strong>claim</strong>, probably a transcription error, to be checked on a 32x32)</p>
+<h2 id="image-and-gif-uploads">Image and GIF uploads<a class="headerlink" href="#image-and-gif-uploads" title="Permanent link">&para;</a></h2>
+<p>All uploads split the data into chunks of at most 4096 bytes, put a header in front of each and then split the result
+into BLE writes. All numbers are little endian unless noted.</p>
+<h3 id="header-of-gif-type-1-and-static-image-type-2-uploads-16-bytes-app-gif-verified">Header of GIF (type 1) and static image (type 2) uploads, 16 bytes (<strong>app</strong>, GIF <strong>verified</strong>)<a class="headerlink" href="#header-of-gif-type-1-and-static-image-type-2-uploads-16-bytes-app-gif-verified" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-1</td>
+<td>size of this chunk including the header</td>
+</tr>
+<tr>
+<td>2</td>
+<td>type: 1 = GIF, 2 = static image</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0 for the first chunk, 2 for the following</td>
+</tr>
+<tr>
+<td>5-8</td>
+<td>size of all data</td>
+</tr>
+<tr>
+<td>9-12</td>
+<td>CRC32 of all data</td>
+</tr>
+<tr>
+<td>13-14</td>
+<td>display time of the item in a cycle of stored items, little endian, see below</td>
+</tr>
+<tr>
+<td>15</td>
+<td>index</td>
+</tr>
+</tbody>
+</table>
+<p>The index selects where the item goes: 0 to 11 are slots the device keeps and cycles through (<strong>app</strong>, the app calls
+them "device materials"), 13 shows the item right away, 12 is the one the app uses for text. The official app uses 13
+for showing a photo or GIF, and so do we. The display time is the time the item stays on screen in a cycle of stored
+items; the app takes it from a setting (default 5 s). We sent the value big endian until 0.2.3, which the device
+read as 1280: items in slots 1 to 3 changed in under a second. With the bytes in the order of the app (little endian,
+<code>1e 00</code> for 30 s) items in slots 4 to 6 stayed on screen for about 30 s while the old ones still flashed by.
+(<strong>verified</strong> on a 64x64, by eye; the unit is probably seconds, 5, 10, 30, 60 and 300 are the app's options.)
+Whether the value matters for index 13 (show now) is not known (<strong>guess</strong>: no).</p>
+<h3 id="header-of-diy-image-uploads-type-0-9-bytes-verified">Header of DIY image uploads (type 0), 9 bytes (<strong>verified</strong>)<a class="headerlink" href="#header-of-diy-image-uploads-type-0-9-bytes-verified" title="Permanent link">&para;</a></h3>
+<p><code>[size(2), 0, 0, first/continue(1), total size(4)]</code> followed by raw RGB data, 3 bytes per pixel, row by row. Used by
+the drawing mode of the app. The DIY mode has to be entered first (<code>05 00 04 01 01</code>) and left again
+(<code>05 00 04 01 00</code>) before other content can be shown. (<strong>verified</strong>)</p>
+<h3 id="photos">Photos<a class="headerlink" href="#photos" title="Permanent link">&para;</a></h3>
+<p>The official app shows photos with a static image upload (type 2, index 13) containing raw RGB, no mode switch needed.
+(<strong>verified</strong>: photos and GIFs can follow each other freely without delays) <code>ImageModule.show_image_file</code> does this.</p>
+<h3 id="png-payload">PNG payload<a class="headerlink" href="#png-payload" title="Permanent link">&para;</a></h3>
+<p>The data of a static image (type 2) and of a DIY image (type 0) can also be a PNG file instead of raw RGB, the device
+decodes it. The header is the same, the length and CRC32 refer to the PNG bytes. (<strong>verified</strong> on a 64x64 for RGB and
+palette PNGs; the original Python library and the Homey app do this for DIY images, the official app sends raw RGB.)
+Not tested on 16x16 and 32x32 devices. <code>show_image_file(png=True)</code> does this, and it is the default since a raw upload
+leaves a stray dark red pixel at the second LED of the first row on a 64x64 (<strong>verified</strong>: on black and gray images and
+on photos, with any header time or index, with a single chunk or several; a PNG of the same picture, DIY mode and GIFs
+do not do it; the app sends raw RGB with the same header, so it probably shows it too: <strong>guess</strong>). The pixel is drawn by
+the device, the data has the right color there.</p>
+<p>Measured on a 64x64 (raw RGB is 12288 bytes, 3 chunks): photos shrink to 6.6-10 KB as RGB PNG and 4.6-4.8 KB as palette
+PNG, pixel-art to 4.7 KB / 1.8 KB. Upload time dropped from 0.8-1.1 s (raw) to 0.7-0.85 s (RGB PNG) and 0.5-0.6 s
+(palette PNG), so the gain is small: the time is mostly one acknowledgement round trip per 4096 byte chunk, and PNG only
+saves chunks when it crosses a chunk boundary. RGB PNGs are lossless, palette PNGs lose colors beyond 256. Nobody could
+see a difference on the display. (<strong>verified</strong>)</p>
+<p>Do not use the DIY mode for slideshows. Switching between DIY and GIFs needed <code>DisableDIY</code>, a black screen and <code>reset()</code>
+in between, a GIF that started right after the reset was rejected (<code>status 00</code>), the device briefly showed its default
+rainbow effect, and once it rebooted. (<strong>verified</strong>)</p>
+<h3 id="gifs">GIFs<a class="headerlink" href="#gifs" title="Permanent link">&para;</a></h3>
+<ul>
+<li>All frames need color tables of the same size. PIL writes tables that are only as large as the number of colors a
+  frame uses, so they differ in size from frame to frame. The device then garbles or drops frames: a GIF with a flat
+  background showed frame 1 and 11 of 12, another one played 6 of its 12 frames, a third stuttered. With all tables
+  padded to 256 entries all of them played completely and smoothly. (<strong>verified</strong>, <code>image_utils.pad_palette</code>)</li>
+<li>The common size can be smaller than 256, also for a <strong>global</strong> color table. An earlier test (2026-12-10, 64x64 over
+  BlueZ, a counter of 12 frames of 500 ms where frame n uses n + 1 colors, written by PIL: frame 1 on a global table,
+  the others on local tables) lost frame 1 with tables of 16 entries and played completely with 256, 64 and 32, which
+  led to "no global table below 32 entries". That did <strong>not</strong> reproduce later the same day: the same layout with 16
+  entries (two variants of the counter), one global table of 16 entries for all frames and one of 4 entries all
+  played 1 to 12. (<strong>verified</strong>, by eye, compared with the same files in a browser) Half of the cloud gallery (1375
+  of 2635 GIFs) has a global table of 4 to 16 entries, and the app sends them unchanged. The library writes the
+  first frame's table as the global one and drops local tables that repeat it
+  (<code>image_utils.drop_repeated_color_tables</code>); <code>image_utils.used_table_size</code> keeps the tables only as large as the
+  frames need, so a GIF with few colors uploads fewer bytes.</li>
+<li>Frames have to be written without optimization, or PIL trims the tables again. Full frames with disposal method 2
+  work. (<strong>verified</strong>) The library writes disposal method 1: PIL then writes only the rectangle that changed for every
+  frame after the first, like the gallery's own GIFs (see below). That makes uploads 4 to 71 % smaller, 42 % over 19
+  pixel art animations (3041 to 1774 KB), and pixel for pixel the same (an animation of 197 frames: 111 KB with full
+  frames, 54 KB with changed rectangles). A pixel art animation written like that played like in a browser.
+  (<strong>verified</strong>, 2026-12-10)</li>
+<li>GIFs of the cloud gallery (2635 animations for 16x16, 32x32, 64x64, 32x8 and 64x16, scanned 2026-12-10) all
+  have the same layout, and the official app sends them unchanged (<strong>app</strong>: the downloaded file is decoded, then read
+  as it is and passed to <code>GifAgreement.sendImageData</code> with index 13). <code>GifModule.upload_gif_data</code> sends a GIF like
+  that, <code>image_utils.gif_unfit_reason</code> checks it first. The layout:</li>
+<li>Header <code>GIF87a</code> (6 of 2635 <code>GIF89a</code>), although the files use graphic control extensions (a GIF89a feature).
+    The device does not care.</li>
+<li>Logical screen exactly the size of the display (f.e. 64x64), background color index 0, aspect ratio byte 0.</li>
+<li>One <strong>global</strong> color table, no local tables. Sizes seen: 4 to 256 entries, 52 % of them below 32. The LZW minimum
+    code size matches it (2 for 4 entries up to 8 for 256).</li>
+<li>No application extension: no NETSCAPE loop block (41 of 2635 have one), no comments. The device loops anyway.</li>
+<li>Every frame has a graphic control extension with disposal method 1 (all but 1 of 2635 files with a transparent index) (leave the frame in place), the transparent
+    color index (a different one per file, an index the pictures do not use otherwise), and a delay in 1/100 s
+    (seen: 0, 2 to 20).</li>
+<li>The first frame covers the whole screen. The other frames are only the rectangle that changed, placed with the
+    left/top of the image descriptor (14 of 197 frames were full size in one file, one file has only full frames).
+    Inside the rectangle, unchanged pixels are mostly the transparent index, which compresses well.</li>
+<li>Not interlaced, nothing after the trailer.
+  To send a GIF as it is, give it this layout: the size of the display, one global table or local tables of the
+  same size, frames inside the screen (what <code>image_utils.gif_unfit_reason</code> checks). All 2635 GIFs of the gallery
+  (16x16, 32x32, 64x64, 32x8 and 64x16) pass that check. On a 64x64 (2026-12-10, BlueZ) gallery files sent as they are with
+  <code>upload_gif_data</code> played like in a browser: #24105 (a global table of 4 entries, 10 frames, 2.6 KB, 0.7 s upload)
+  and #23998 (197 frames of 20 and 50 ms, 42 KB, 4.4 to 4.7 s; converted with delta frames 53 KB, 5.4 s; with full
+  frames it was 111 KB). (<strong>verified</strong>) Browsers play a GIF without a NETSCAPE block only once, so to compare one with
+  the device, view a copy with that block added.</li>
+<li>The official app sends a GIF file unchanged: all frames, the delay of every frame, no limit on frames, duration or
+  size that I could find in the decompiled code (<code>GifAgreement.sendImageData</code>, <code>MyMaterialActivity</code>). Only the
+  app's own animation editor writes GIFs (<code>GIFUtils.makeGif2</code>), with one delay for all frames. (<strong>app</strong>)</li>
+<li>The device plays 128 frames (184 KB) and 336 frames (564 KB, an 11 s loop, uploaded in 66 s) at the original speed
+  without errors, and it honors the delay of every frame: a test animation with delays alternating 100 and 400 ms
+  stepped unevenly, one with 250 ms evenly. (<strong>verified</strong>) The library used to cut a GIF to 64 frames and 2 s per
+  loop by dropping frames and keeping the delay, which played long animations up to 8 times too fast: that limit
+  was only meant to shorten uploads and is gone, <code>max_size_kb</code> does that now.</li>
+<li>Large GIFs (60+ frames, 50-70 KB) work, a 70 KB upload takes about 5 s. (<strong>verified</strong>)</li>
+<li>Upload time on a local BlueZ adapter, 64x64, 3 to 125 KB: about 0.1 to 0.15 s per KB, so 120 KB takes 12 to 14 s and
+  25 KB about 3 s. (<strong>verified</strong>)</li>
+<li>Measured again on 2026-12-10 (64x64, local BlueZ adapter): 2.6 KB 0.7 s, 42 KB 4.4 s, 53 KB 5.4 s, 132 KB 13 s, so
+  about 0.3 s plus 0.098 s per KB. <code>conversion.estimate_upload_seconds</code> uses that, and the upload times the TUI
+  showed for gallery animations and converted GIFs matched the real uploads. (<strong>verified</strong>) Other sizes and
+  Bluetooth proxies were not measured.</li>
+<li>What to give up for <code>max_size_kb</code>, rated by eye on two 64x64 animations (120 KB, 63 and 51 frames): keeping every 2<sup>nd</sup>
+  frame (half the size, same duration) looks as good as all frames, one of them looked less "nervous". Every 3<sup>rd</sup> frame
+  looks like slow motion, every 4<sup>th</sup> to 6<sup>th</sup> very much so, but it is acceptable when size matters most. Fewer colors
+  than <code>colors="auto"</code> chose (32 instead of 64 or 128) already looked clearly worse, so frames go first.
+  (<strong>verified</strong>, by eye)</li>
+</ul>
+<h3 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The device has 12 slots (0 to 11, the index byte of the upload header). Items uploaded into a slot stay on the device,
+  also over a power cycle (<strong>guess</strong>, not tried), and the device cycles through the stored items by itself, in the order
+  of the slots, each for the display time of its header. No Bluetooth traffic is needed for that. (<strong>verified</strong> on a
+  64x64: GIFs and images in slots 1 to 6 cycled with 10 s and 30 s) The official app deletes the slots it is about to
+  fill and then sends its items one after another (<code>DeviceMaterialChildFragment</code>). <code>MaterialsModule</code> does the same.</li>
+<li>Deleting slots: <code>&lt;length&gt; 00 02 01 &lt;number of slots&gt; &lt;slot&gt;...</code> (the length is 5 plus the number of slots, so
+  <code>11 00 02 01 0c 00 01 02 03 04 05 06 07 08 09 0a 0b</code> for all of them), answered with <code>05 00 02 01 01</code>.
+  (<strong>verified</strong>) Other slots are not touched.</li>
+<li>The device skips an upload of an item it already holds: same data and same display time (a different display time
+  is transferred in full). The check is not per slot: the same item sent to another slot is answered "finished" at
+  the first chunk too (0.8 s instead of 2 to 10 s), and the device then has it in that slot as well (the item showed
+  up twice in the cycle). With <code>show now</code> (index 13) that is only the last item. (<strong>verified</strong>)</li>
+<li>An upload into an occupied slot replaces what was in it, no delete needed. (<strong>verified</strong>) So <code>MaterialsModule.store</code>
+  does not delete the slots it fills (as the app does): unchanged items cost 0.8 s, and reordering is cheap.</li>
+<li>We never got a "no space" answer. The rejections we saw were all status <code>00</code> ("not ready"). The size of the storage
+  is not known, the app does not ask for it. (<strong>verified</strong>)</li>
+</ul>
+<h2 id="alarm-and-buzzer">Alarm and buzzer<a class="headerlink" href="#alarm-and-buzzer" title="Permanent link">&para;</a></h2>
+<p>Source: issue #51 and the longer write-up of its author
+(<a href="https://github.com/ozeraser/pixel-weather-esphome">ozeraser/pixel-weather-esphome</a>,
+<code>docs/IDOTMATRIX_ALARM_PROTOCOL.md</code>). They read the packet in <code>TimerAgreement.sendData</code> of the official app (2.1.7),
+confirmed it byte for byte with an HCI snoop capture of the app, and made a 16x16 beep with it from an ESP32.
+Everything here is <strong>claim</strong>, from those two sources, unless marked otherwise; nobody tried it on our devices.
+Implemented in <code>AlarmModule</code>.</p>
+<ul>
+<li>The buzzer sounds when an alarm with the buzzer flag goes off. There is no command that just beeps.</li>
+<li>The device has no clock that survives a power cycle. Set the time first (<code>0b 00 01 80 ...</code>, see Device info), then
+  the alarm for a later minute. Setting the clock to a made-up time just before the alarm minute, after the alarm was
+  sent, never made it go off. <code>AlarmModule.set_alarm</code> sets the current time first by default.</li>
+<li>Setting an alarm is an upload: a picture behind a 24 byte header, split into parts of 4096 bytes, each part with
+  the header in front. Each part is acknowledged with <code>05 00 00 80 03</code> (see Acknowledgements).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Byte</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-1</td>
+<td>size of this part including the header</td>
+</tr>
+<tr>
+<td>2-3</td>
+<td><code>00 80</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>slot, the app offers 10 alarms (0 to 9)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>flags: bit 0 = enabled, bits 1 to 7 = repeats on Monday to Sunday, <code>01</code> = once</td>
+</tr>
+<tr>
+<td>6</td>
+<td>hour</td>
+</tr>
+<tr>
+<td>7</td>
+<td>minute</td>
+</tr>
+<tr>
+<td>8-9</td>
+<td>how long it rings in seconds, the app offers 10, 30, 60, 300 and 900. Only 10 s was captured, and the ESP32 code of the write-up writes only byte 8 (at most 255)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>type of the picture: <code>01</code> = GIF file, <code>02</code> = raw 16x16 RGB (768 bytes), <code>03</code> = text</td>
+</tr>
+<tr>
+<td>11</td>
+<td>buzzer: <code>01</code> = on, <code>00</code> = off</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>00</code> for the first part, <code>02</code> for the following</td>
+</tr>
+<tr>
+<td>13-16</td>
+<td>size of the whole picture</td>
+</tr>
+<tr>
+<td>17-20</td>
+<td>CRC32 of the whole picture</td>
+</tr>
+<tr>
+<td>21-22</td>
+<td><code>00 00</code></td>
+</tr>
+<tr>
+<td>23</td>
+<td>id of the picture, the app sends slot + 20</td>
+</tr>
+</tbody>
+</table>
+<p>The capture of the app (slot 0, once, 21:18, 10 s, GIF, buzzer on, a GIF of 4183 bytes):
+<code>18 10 00 80 00 01 15 12 0a 00 01 01 00 57 10 00 00 41 8c ea 21 00 00 14 47 49 46 38 39 61 ...</code></p>
+<ul>
+<li>Switching an alarm off: the app sends only the first 12 bytes (length <code>0c 00</code>, <code>00 80</code>, slot, the flags with bit 0
+  cleared, hour, minute, duration, type, buzzer). (write-up, read in the app, not tried by anyone)
+  <code>AlarmModule.disable_alarm</code>.</li>
+<li>On the 16x16 slot 0 rang. Slot 9 was acknowledged but never went off, slots 1 to 8 were not tried.</li>
+<li>The device shows the picture as a preview as soon as it arrives, and again when the alarm goes off.</li>
+<li>For a while after the alarm went off the device keeps showing its picture and ignores new GIF uploads (it
+  acknowledges them, but does not show them): one about 1 minute later did not show, one about 3 minutes later did.</li>
+<li>Only the GIF type is implemented. The write-up describes the raw RGB type as 16x16 (768 bytes); what larger screens
+  expect there, and how the text type is laid out, is not known.</li>
+<li>While the official app is connected, other clients cannot connect (connect status 133, from the write-up).</li>
+</ul>
+<h2 id="text">Text<a class="headerlink" href="#text" title="Permanent link">&para;</a></h2>
+<p>The device has no fonts: the host draws every character with PIL and sends bitmaps. (<strong>verified</strong>)</p>
+<p>Packet: a 16 byte header (total length at 0-1, payload length at 5-8, CRC32 at 9-12), 14 bytes of metadata (number of
+characters (2), <code>00</code>, <code>01</code>, mode, speed, color mode, RGB, background mode, background RGB), then one bitmap per character.</p>
+<p>The speed is a percentage: the slider of the app goes from 5 to 100 (<code>activity_text.xml</code>: <code>android:min="5"</code>,
+<code>android:max="100"</code>, shown as <code>n%</code>) and <code>TextAgreement</code> sends its value as it is. The device was not tried with other
+values, and which direction is faster is not verified (the percentage suggests: higher is faster). (<strong>app</strong>)</p>
+<p>Two cell sizes exist, chosen for the whole string:</p>
+<table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>Separator</th>
+<th>Bitmap</th>
+<th>Per character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>compact 8x16</td>
+<td><code>02 ff ff ff</code></td>
+<td>16 bytes</td>
+<td>20 bytes</td>
+</tr>
+<tr>
+<td>full 16x32</td>
+<td><code>05 ff ff ff</code></td>
+<td>64 bytes</td>
+<td>68 bytes</td>
+</tr>
+</tbody>
+</table>
+<p>The 24x48 shows nothing with the 16x32 cell, which is higher than its 24 rows; the 8x16 cell scrolls fine (<strong>verified</strong> by
+its owner). <code>TextModule</code> therefore uses 8x16 on every screen with less than 32 rows and makes the font smaller until each
+character fits. That includes the 16x16: a font of size 16 or larger, which needs the 16x32 cell, makes it crash
+(<strong>claim</strong>, EarMaster/home-assistant-idotmatrix#4).</p>
+<p>The number of characters in the metadata must be the real number of characters. Counting separators found 0 in compact
+mode because the bytes of a bitmap can contain anything, and the device then showed 4 characters of "Hello 123".
+(<strong>verified</strong>)</p>
+<h2 id="music-sync">Music sync<a class="headerlink" href="#music-sync" title="Permanent link">&para;</a></h2>
+<p>Two different mechanisms exist in the official app.</p>
+<ol>
+<li><strong>Microphone of the device</strong> (<strong>verified</strong> on the 64x64): <code>06 00 0b 80 &lt;mode&gt; &lt;sensitivity&gt;</code> with the mode starting
+   at 1 and the sensitivity from 0 to 100 (the app default is 50). The device then reacts to sound and knocks on its
+   own, no audio is sent. Modes 1 to 5 each show a different scene (a figure, a heart, two frog-like faces, ...).
+   <code>MusicSyncModule.set_mic_type</code> sends it. The library used to send it without the sensitivity and with a wrong length
+   byte, which is why it never worked.</li>
+<li><strong>Microphone of the phone</strong> (<strong>app</strong>): the app records sound, and about every 60 ms it sends the device the
+   loudness as <code>06 00 00 02 &lt;level 1-7&gt; &lt;variant&gt;</code> (the "image" scenes), or an array of 28 frequency levels for the
+   bar scenes (<code>VisualizerUtil.getSendWave</code>). Sent once, <code>06 00 00 02 &lt;level&gt; 01</code> just shows a still frame of the animation
+   (<strong>verified</strong>: 1 shows a sitting figure, 2 a frog-like face). <code>send_image_rythm</code> sends one such packet. The bar scenes are
+   not implemented.</li>
+</ol>
+<p>Effect styles (looked at on a 64x64): <code>GRADIENT_HORIZONTAL_RAINBOW</code> (0) draws smooth horizontal stripes that move down,
+<code>VERTICAL_RAINBOW</code> (3) hard vertical stripes (4 pixels wide) that move to the right, <code>DIAGONAL_RIGHT_RAINBOW</code> (4) hard stripes without
+blending that run from the top left to the bottom right and move to the top right, and <code>DIAGONAL_LEFT_RAINBOW_ON_BLACK</code> (5) single colored stripes from the bottom left to the
+top right on black that move to the top left, each stripe and each gap 4 pixels wide along a row. (<strong>verified</strong>) The names of the members are fine. The other styles were not looked at.</p>
+<p>There is no command that leaves the music sync again: <code>06 00 00 02 00 00</code> (<code>stop_rythm</code>) had no effect. Showing
+something else, f.e. the clock, does. (<strong>verified</strong>)</p>
+<h2 id="cloud-gallery-of-the-app-list-request-verified-with-a-script-on-2026-12-10">Cloud gallery of the app (list request <strong>verified</strong> with a script on 2026-12-10)<a class="headerlink" href="#cloud-gallery-of-the-app-list-request-verified-with-a-script-on-2026-12-10" title="Permanent link">&para;</a></h2>
+<p>The "Cloud" tabs of the app list animations and pictures from a server. This has nothing to do with the device; it is a plain HTTPS API:</p>
+<ul>
+<li><code>POST https://manage.heaton.com.cn/api/rm/getMaterialUnderCategory?sign=&lt;sign&gt;&amp;timestamp=&lt;unix seconds&gt;&amp;random=&lt;8 random letters or digits&gt;</code></li>
+<li>Parameters: <code>appid=140</code>, <code>sort=1</code>, <code>page</code> (from 1), <code>count</code> (the app asks for 10 animations or 20 pictures per page),
+  <code>category_name</code>, <code>type</code> (<code>动画</code> animation, <code>图片</code> picture), <code>label</code>, <code>width</code>, <code>height</code>, <code>filter_tags</code>, <code>file_lang</code>
+  (<code>none,en</code> or <code>none,cn</code>).</li>
+<li><code>category_name</code> is one of <code>日常</code> (daily), <code>节日</code> (holidays), <code>表情</code> (emoji), <code>创意</code> (creative) or <code>商业</code> (business) plus
+  <code>_IDM</code> for the sizes 16x16, 32x32 and 64x64, and for the animation sizes 32x8 and 64x16. Other sizes use the
+  category <code>iDotMatrix</code>. <code>label</code> is <code>ALL,</code> plus the vendor id and pid of the connected device (<code>0005</code> + <code>01</code> or <code>0006</code></li>
+<li><code>01</code> use only that, without <code>ALL,</code>), <code>filter_tags</code> is <code>IDM_</code> plus the same two numbers. Without a device the app
+  sends <code>ALL,</code> and <code>IDM_</code>, which also works from a script.</li>
+<li><code>sign</code> is the lowercase MD5 of the parameters plus <code>random</code>, <code>timestamp</code> and <code>app_key</code>, sorted by name and joined as
+  <code>k=v&amp;k=v</code>, URL encoded like Java's <code>URLEncoder</code> (but <code>&amp;</code>, <code>=</code> and <code>?</code> stay). <code>app_key</code> is a fixed 32 character
+  string of the app.</li>
+<li>The body (<code>text/plain</code>) is the same parameter string without the three extra ones, encrypted with AES
+  with the 32 byte key (that is, AES-256) in CBC mode, PKCS7 padding, IV <code>0000000000000000</code>, and Base64 encoded. The
+  key is the same string as <code>app_key</code>. The response is encrypted and encoded the same way; decrypted it is JSON
+  <code>{"status": 0, "msg": ..., "data": {"totalCount", "totalPage", "pageNo", "pageSize", "records": [...]}}</code>.</li>
+<li>A record has <code>file_id</code>, <code>file_path</code> (a <code>https://images.heaton.com.cn/download/&lt;id&gt;</code> URL that needs no signature, but
+  serves the GIF obfuscated, see below), <code>format</code>, <code>width</code>, <code>height</code>, <code>category_name</code>, <code>label</code>, <code>sort</code>, <code>uploadtime</code>. (<strong>verified</strong>:
+  64x64, <code>日常_IDM</code>, 122 animations in 13 pages of 10.)</li>
+</ul>
+<p>The download is not the picture: it is text of Base64 that is written backwards and URL encoded, with 32 characters
+of padding in front and behind. To get the file, drop the first and last 32 characters, replace <code>+</code> by <code>-</code>, URL decode,
+reverse the text and decode the Base64. (<strong>verified</strong> on a 64x64 animation: 6306 bytes of text became a 4456 byte GIF
+with 5 frames.)</p>
+<p>The files are the vendor's content: they are for trying things on your own device, and the app's key is not a secret
+we may use to hammer the server. Scripts should pause between requests.</p>
+<h2 id="not-understood-yet">Not understood yet<a class="headerlink" href="#not-understood-yet" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>set_joint</code> (<code>05 00 0c 80 &lt;mode&gt;</code>), <code>set_mic_type</code> (<code>06 00 0b 80 &lt;type&gt;</code>): not used by the app.</li>
+<li><code>get_device_location</code> needs an AES step that the app does in a native library (<code>csh.tiro.cc.aes</code>).</li>
+<li>The password flow: <code>set_password</code> exists (<code>08 00 04 02 01 &lt;3 bytes&gt;</code>). A protected device is unlocked with a verify
+  command according to the app (see Device info), nobody tried it.</li>
+<li>Firmware update (OTA) over <code>ae00</code>: encrypted, not a goal for now.</li>
+<li>Alarm and buzzer: <code>AlarmModule</code> follows issue #51, untested by us. Open: slots 1 to 9, ring durations above 255 s,
+  switching an alarm off, the raw RGB and text picture types, other screen sizes, the meaning of other ack statuses.</li>
+<li>Cloud API of the app: only the gallery list is described (see Cloud gallery), not the upload of own pictures, the firmware info or the <code>label</code> and <code>filter_tags</code> values of a real device.</li>
+<li>What byte 6 of the device info stands for, and whether any command produces other notifications.</li>
+<li>The 64x64 rebooted on its own on 2026-12-10, about 16 minutes after the last upload of the TUI, while it played that
+  GIF (the TUI saw the disconnect at 23:25:20). Uploads cancelled in the middle of a chunk before that are a suspect,
+  not confirmed: the TUI did not log its uploads then. It logs them now (start, end, cancel, failure) in <code>tui.log</code>.</li>
+</ul>
+<h2 id="third-party-sources">Third-party sources<a class="headerlink" href="#third-party-sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p>Issue #51 and <a href="https://github.com/ozeraser/pixel-weather-esphome">ozeraser/pixel-weather-esphome</a>
+  (<code>docs/IDOTMATRIX_ALARM_PROTOCOL.md</code>, <code>components/pixel_weather/pw_extra.h</code>): the alarm and buzzer packet, read in the
+  app, confirmed with a capture and tried on a 16x16 from an ESP32 running ESPHome.</p>
+</li>
+<li>
+<p><a href="https://github.com/fbnlrz/homeyidotmatrix">fbnlrz/homeyidotmatrix</a> (<code>docs/idm.md</code>, <code>docs/AE-SERVICE.md</code>): notes
+  from a Homey integration, tested on a 32x32 and written with the help of an AI, so treat them as claims. Source of
+  the acknowledgements for other commands, the music sync bytes, the buzzer remark and the OTA findings.</p>
+</li>
+<li><a href="https://github.com/derkalle4/python3-idotmatrix-library">derkalle4/python3-idotmatrix-library</a> and
+  <a href="https://github.com/8none1/idotmatrix">8none1/idotmatrix</a>: the origin of this library and further notes.</li>
+<li>The decompiled Android app (<code>com.tech.idotmatrix</code>): <code>ImageAgreement</code>, <code>GifAgreement</code> and <code>Agreement</code> contain the
+  upload protocol.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../development/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Development">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Development
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="https://github.com/markusressel/idotmatrix-api-client/releases" class="md-footer__link md-footer__link--next" aria-label="Next: Releases">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Releases
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Markus Ressel and contributors, GPL-3.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../javascripts/terms.js"></script>
+      
+    
+  </body>
+</html>

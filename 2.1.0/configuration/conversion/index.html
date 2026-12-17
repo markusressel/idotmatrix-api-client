@@ -1,0 +1,2423 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An async Python library and a terminal UI to control iDotMatrix pixel displays over Bluetooth">
+      
+      
+        <meta name="author" content="Markus Ressel">
+      
+      
+        <link rel="canonical" href="https://markusressel.github.io/idotmatrix-api-client/latest/configuration/conversion/">
+      
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../terminal-ui/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/logo.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Conversion - idotmatrix-api-client</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="idotmatrix-api-client" class="md-header__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            idotmatrix-api-client
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Conversion
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="idotmatrix-api-client" class="md-nav__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    idotmatrix-api-client
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First steps with the library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First steps with the terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How it works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Configuration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#which-methods-take-which-option" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which methods take which option
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Which methods take which option">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resize_mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        resize_mode
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#background_color" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        background_color
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#palletize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        palletize
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#colors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        colors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#png" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        png
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#max_size_kb" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        max_size_kb
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared_palette" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        shared_palette
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#max_color_error" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        max_color_error
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#duration_per_frame_in_ms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        duration_per_frame_in_ms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overlay" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        overlay
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        slot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#display_time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        display_time
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        progress
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pictures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pictures and animations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Slots
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/clock-and-timers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clock and timers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Screen settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/colors-and-effects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Colors and effects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/drawing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drawing pixels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/music/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Music sync
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/alarms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alarms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/picture-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Digital picture frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/bluetooth-stacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home Assistant and other Bluetooth stacks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cloud-gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The cloud gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/util/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion and utilities
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Connection and transport
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/picture-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Digital picture frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/fonts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fonts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../development/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DEVICE-PROTOCOL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device protocol
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/markusressel/idotmatrix-api-client/releases" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#which-methods-take-which-option" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which methods take which option
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Which methods take which option">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resize_mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        resize_mode
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#background_color" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        background_color
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#palletize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        palletize
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#colors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        colors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#png" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        png
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#max_size_kb" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        max_size_kb
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shared_palette" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        shared_palette
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#max_color_error" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        max_color_error
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#duration_per_frame_in_ms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        duration_per_frame_in_ms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#overlay" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        overlay
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        slot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#display_time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        display_time
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        progress
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Configuration
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/markusressel/idotmatrix-api-client/edit/main/docs/configuration/conversion.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="conversion">Conversion<a class="headerlink" href="#conversion" title="Permanent link">&para;</a></h1>
+<p>Before a picture or an animation is sent, it is converted: scaled to the screen, its colors reduced, and written as
+the PNG or GIF that is sent (see <a href="../../how-it-works/#conversion-and-upload">Conversion and upload</a>). These options
+change that conversion, and where and how the result is sent. The examples on this page assume a connected <code>client</code>
+inside an <code>async def</code> function, see <a href="../../getting-started/first-steps/">First steps</a>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix.util.image_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResizeMode</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix.util.overlay</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextOverlay</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="s2">"cat.gif"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">resize_mode</span><span class="o">=</span><span class="n">ResizeMode</span><span class="o">.</span><span class="n">FILL</span><span class="p">,</span>       <span class="c1"># fill the screen, cut off what does not fit</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">colors</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>                     <span class="c1"># as few colors as still look fine</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">max_size_kb</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>                    <span class="c1"># give up frames, then colors, until it has 60 KB at most</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">overlay</span><span class="o">=</span><span class="n">TextOverlay</span><span class="p">(</span><span class="s2">"Felix"</span><span class="p">),</span>      <span class="c1"># a text on top</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">progress</span><span class="o">=</span><span class="k">lambda</span> <span class="n">done</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">)</span>
+</span></code></pre></div>
+<h2 id="which-methods-take-which-option">Which methods take which option<a class="headerlink" href="#which-methods-take-which-option" title="Permanent link">&para;</a></h2>
+<p>The methods that convert files take the options of the conversion. The methods that send converted data
+(<code>ImageModule.show_image_data</code>, <code>GifModule.upload_gif_data</code>) take only <code>slot</code>, <code>display_time</code> and <code>progress</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>client.image.show_image_file</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code>, <code>colors</code>, <code>png</code>, <code>overlay</code>, <code>slot</code>, <code>display_time</code>, <code>progress</code></td>
+</tr>
+<tr>
+<td><code>client.image.convert_image_file</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code>, <code>colors</code>, <code>png</code>, <code>overlay</code></td>
+</tr>
+<tr>
+<td><code>client.image.show_image_data</code></td>
+<td><code>slot</code>, <code>display_time</code>, <code>progress</code></td>
+</tr>
+<tr>
+<td><code>client.image.show_image_pixeldata</code></td>
+<td><code>png</code></td>
+</tr>
+<tr>
+<td><code>client.image.upload_image_file</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code> (the DIY mode, see <a href="../../guides/drawing/">Drawing</a>)</td>
+</tr>
+<tr>
+<td><code>client.gif.upload_gif_file</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code>, <code>colors</code>, <code>max_size_kb</code>, <code>shared_palette</code>, <code>max_color_error</code>, <code>duration_per_frame_in_ms</code>, <code>overlay</code>, <code>slot</code>, <code>display_time</code>, <code>progress</code></td>
+</tr>
+<tr>
+<td><code>client.gif.convert_gif_file</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code>, <code>colors</code>, <code>max_size_kb</code>, <code>shared_palette</code>, <code>max_color_error</code>, <code>duration_per_frame_in_ms</code>, <code>overlay</code></td>
+</tr>
+<tr>
+<td><code>client.gif.upload_gif_data</code></td>
+<td><code>slot</code>, <code>display_time</code>, <code>progress</code></td>
+</tr>
+<tr>
+<td><code>client.materials.store</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code>, <code>colors</code>, <code>max_size_kb</code>, <code>shared_palette</code>, <code>max_color_error</code>, <code>overlay</code>, <code>display_time</code>, <code>progress</code> (and <code>slots</code> instead of <code>slot</code>)</td>
+</tr>
+<tr>
+<td><code>client.alarm.set_alarm</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>progress</code></td>
+</tr>
+<tr>
+<td><code>idotmatrix.util.conversion.convert_file</code></td>
+<td><code>resize_mode</code>, <code>background_color</code>, <code>palletize</code>, <code>colors</code>, <code>png</code>, <code>max_size_kb</code>, <code>shared_palette</code>, <code>max_color_error</code>, <code>duration_per_frame_in_ms</code>, <code>overlay</code></td>
+</tr>
+<tr>
+<td><code>DigitalPictureFrame</code></td>
+<td><code>resize_mode</code>, and <code>duration_per_frame_in_ms</code> for each animation (see below)</td>
+</tr>
+</tbody>
+</table>
+<p><code>convert_file</code> converts like the methods of the modules, without a display: an animation like
+<code>client.gif.convert_gif_file</code>, a picture like <code>client.image.convert_image_file</code>. It takes all options and uses those
+that fit the file, the others are ignored. <code>store</code> converts an animation like <code>upload_gif_file</code> and a picture like
+<code>show_image_file</code>. <code>set_alarm</code> converts its picture like <code>upload_gif_file</code> with the defaults, also when it is a still
+picture.</p>
+<p>A method that sends checks <code>slot</code> and <code>display_time</code> first, and the conversion checks <code>colors</code>, <code>max_size_kb</code> and
+<code>background_color</code>. An invalid value raises a <code>ValueError</code> before anything is sent. <code>store</code> checks <code>slots</code>,
+<code>display_time</code> and <code>colors</code> first, but <code>background_color</code> and <code>max_size_kb</code> only later, after it emptied slots: see
+<a href="../../guides/slots/#when-a-call-fails">When a call fails</a>.</p>
+<h3 id="resize_mode">resize_mode<a class="headerlink" href="#resize_mode" title="Permanent link">&para;</a></h3>
+<p>How a file whose size differs from the screen is fitted to it, a <code>ResizeMode</code> from <code>idotmatrix.util.image_utils</code>:</p>
+<ul>
+<li><code>ResizeMode.FIT</code>: scaled until it fits into the screen, with its shape kept. Where it does not cover the screen, the
+  <a href="#background_color"><code>background_color</code></a> shows, as bars at the sides or at the top and bottom.</li>
+<li><code>ResizeMode.FILL</code>: scaled until it covers the whole screen, with its shape kept. What sticks out is cut off, evenly
+  on both sides.</li>
+<li><code>ResizeMode.STRETCH</code>: scaled to exactly the size of the screen. A file of another shape is distorted.</li>
+</ul>
+<p>Default: <code>ResizeMode.FIT</code> in every method.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"panorama.jpg"</span><span class="p">,</span> <span class="n">resize_mode</span><span class="o">=</span><span class="n">ResizeMode</span><span class="o">.</span><span class="n">FILL</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Pictures are scaled with a smooth filter (Lanczos), which suits photos. With <a href="#palletize"><code>palletize</code></a> or fewer than
+256 <a href="#colors"><code>colors</code></a>, they are scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
+Animations are always scaled pixel by pixel; their frames are only scaled if their size differs from the screen.</p>
+<p><code>DigitalPictureFrame(client, resize_mode=...)</code> uses one mode for all its files.</p>
+<h3 id="background_color">background_color<a class="headerlink" href="#background_color" title="Permanent link">&para;</a></h3>
+<p>The color of the parts of the screen that the file does not cover (with <a href="#resize_mode"><code>ResizeMode.FIT</code></a>), and of
+transparent pixels: the display has no transparency.</p>
+<p>Default: <code>(0, 0, 0)</code>, black, in every method that takes it.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"logo.png"</span><span class="p">,</span> <span class="n">background_color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>It takes a color in any of the <a href="../../guides/colors-and-effects/#color-formats">color formats</a>, like <code>"white"</code> or
+<code>(255, 128, 0)</code>.</p>
+<h3 id="palletize">palletize<a class="headerlink" href="#palletize" title="Permanent link">&para;</a></h3>
+<p>Whether a picture is reduced to a palette of at most <a href="#colors"><code>colors</code></a> colors, without dithering.</p>
+<p>Default: <code>False</code> for <code>show_image_file</code> and <code>convert_image_file</code>, <code>True</code> for <code>upload_gif_file</code> and <code>convert_gif_file</code>.
+<code>store</code> and <code>convert_file</code> take <code>None</code>, which means <code>True</code> for an animation and <code>False</code> for a picture.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"sprite.png"</span><span class="p">,</span> <span class="n">palletize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span></code></pre></div>
+<p>For a picture it changes three things:</p>
+<ul>
+<li>The picture is scaled pixel by pixel instead of smoothly (see <a href="#resize_mode"><code>resize_mode</code></a>), which keeps the hard
+  edges of pixel art.</li>
+<li>Its colors are reduced to a palette. A photo with many colors gets rougher.</li>
+<li>With <a href="#png"><code>png</code></a> (the default) it is sent as a PNG with a palette, which is usually smaller: photos for the 64x64
+  screen took 4.6 to 4.8 KB instead of 6.6 to 10 KB. A picture of smooth gradients can get larger. As raw pixels it
+  has the same size either way.</li>
+</ul>
+<p>Fewer than 256 <a href="#colors"><code>colors</code></a> turn it on for a picture, whatever you pass.</p>
+<p>For an animation it currently changes nothing, whatever its default: every frame of a GIF needs a palette, so the
+frames are reduced to <a href="#colors"><code>colors</code></a> colors with <code>palletize=False</code> too. This is a bug.</p>
+<h3 id="colors">colors<a class="headerlink" href="#colors" title="Permanent link">&para;</a></h3>
+<p>The number of colors of the palette, from 2 to 256, or <code>"auto"</code> for animations.</p>
+<p>Default: <code>256</code> in every method that takes it.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="mi">32</span><span class="p">)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Fewer colors make an animation smaller, so it uploads faster, at the price of rougher colors. A test animation of 30
+frames of noise took 145 KB with 256 colors, 87 KB with 64 and 61 KB with 16 on the 64x64 screen. An animation that
+uses few colors anyway, like pixel art, does not get smaller.</p>
+<p><code>"auto"</code> tries palettes of 256, 128, 64, 32 and 16 colors, each one for every frame and one shared by all frames, and
+takes the smallest GIF whose colors stay within <a href="#max_color_error"><code>max_color_error</code></a> of the GIF with 256 colors. If
+none does, it takes the one closest to that. <a href="#shared_palette"><code>shared_palette</code></a> is ignored then, <code>"auto"</code> chooses it.</p>
+<p>For a picture, fewer than 256 colors turn on <a href="#palletize"><code>palletize</code></a>. Sent as a PNG, the picture gets smaller; sent
+as raw pixels (<a href="#png"><code>png=False</code></a>), it keeps its size. <code>client.image.show_image_file</code> and <code>convert_image_file</code> do not
+take <code>"auto"</code> (it raises a <code>ValueError</code>); <code>store</code> and <code>convert_file</code> use 256 colors for a picture then.</p>
+<h3 id="png">png<a class="headerlink" href="#png" title="Permanent link">&para;</a></h3>
+<p>Whether a picture is sent as a PNG file (<code>True</code>) or as its raw pixels, 3 bytes for each (<code>False</code>). Animations are
+always sent as GIFs.</p>
+<p>Default: <code>True</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">png</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The display decodes the PNG itself. A PNG is smaller than the raw pixels (12288 bytes on the 64x64 screen), so the
+upload is a little shorter, and it avoids a stray dark red pixel that the 64x64 display draws in the top row after an
+upload of raw pixels. PNG uploads were tried on the 64x64 and the 24x48 displays, not yet on the 16x16 and the 32x32.
+The official app sends raw pixels: if a picture does not show on your display, try <code>png=False</code>.</p>
+<p><code>store</code> and the digital picture frame always send PNGs.</p>
+<h3 id="max_size_kb">max_size_kb<a class="headerlink" href="#max_size_kb" title="Permanent link">&para;</a></h3>
+<p>The most an animation may have after the conversion, in KB (1024 bytes), which is what the upload transfers.</p>
+<p>Default: <code>None</code>, no limit.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">converted</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">convert_gif_file</span><span class="p">(</span><span class="s2">"long.gif"</span><span class="p">,</span> <span class="n">max_size_kb</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+</span></code></pre></div>
+<p>If the GIF is larger, quality is given up until it fits, in this order:</p>
+<ol>
+<li>Frames: only every 2<sup>nd</sup>, 3<sup>rd</sup>, 4<sup>th</sup>, 6<sup>th</sup> or 8<sup>th</sup> frame is kept, as long as at least 2 frames are left. Each kept frame
+   stays on screen as long as the frames it replaces, so the animation takes as long as before, with fewer steps.</li>
+<li>Colors: 128, 64, 32, 16 and then 8 colors (only those fewer than <a href="#colors"><code>colors</code></a>). Each of them keeps as few
+   frames as the last frame step of step 1 does: of 30 frames, every 8<sup>th</sup>, so 4 frames.</li>
+</ol>
+<p>The first version that fits is used. If none fits, the smallest one is used, and a warning is logged. With
+<code>colors="auto"</code>, the limit starts from the palette that <code>"auto"</code> chose. A test animation of 30 frames and 145 KB came
+out with 4 frames and 19 KB for <code>max_size_kb=20</code>.</p>
+<p>It has to be a whole number of 1 or more, else it raises a <code>ValueError</code>. Pictures ignore it: they are small anyway.</p>
+<h3 id="shared_palette">shared_palette<a class="headerlink" href="#shared_palette" title="Permanent link">&para;</a></h3>
+<p>Whether all frames of an animation get one palette together instead of one each.</p>
+<p>Default: <code>False</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"sunset.gif"</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">shared_palette</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span></code></pre></div>
+<p>With a palette for each frame, a color can change a little from frame to frame, which looks like flicker in calm
+animations. A shared palette keeps it the same, but it has to serve all frames, so the colors are a little further
+from the original. It can also make the GIF smaller. With <code>colors="auto"</code> it is ignored: <code>"auto"</code> tries both.</p>
+<h3 id="max_color_error">max_color_error<a class="headerlink" href="#max_color_error" title="Permanent link">&para;</a></h3>
+<p>With <code>colors="auto"</code>: how far the colors of the chosen GIF may be from those of the GIF with 256 colors.</p>
+<p>Default: <code>5.0</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">max_color_error</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The error is the mean color difference of the frames (CIE76 delta E: below 2 it is hardly visible, 5 is clearly
+visible) plus 8 times the flicker, how much more the colors jump from frame to frame than in the original. It was
+judged by eye on a 64x64 display: up to 5 looks good, up to 9 is still acceptable but duller, more looks broken, and
+about 3 is nearly lossless. A higher value gives a smaller GIF. It changes nothing without <code>colors="auto"</code>.</p>
+<h3 id="duration_per_frame_in_ms">duration_per_frame_in_ms<a class="headerlink" href="#duration_per_frame_in_ms" title="Permanent link">&para;</a></h3>
+<p>How long each frame of an animation is shown, in milliseconds, the same for all frames.</p>
+<p>Default: <code>None</code>, every frame keeps the duration it has in the file.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">duration_per_frame_in_ms</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span></code></pre></div>
+<p>A GIF stores the duration of a frame in steps of 10 ms. With <code>None</code>, each frame keeps the duration it has in the
+file, with these exceptions:</p>
+<ul>
+<li>A frame without a duration, or with one of 10 ms or less, is shown for 100 ms, like browsers do.</li>
+<li>Every frame of an animated PNG or WEBP is shown for 100 ms too, whatever the file says: the library only takes
+  durations that Pillow reads as whole numbers, and it reads those of these formats as decimals or not at all. This
+  is a bug.</li>
+</ul>
+<p>A value you give is currently not checked, which is a bug: 0 and negative values are accepted. It is rounded down to
+the steps of 10 ms: 25 becomes 20 ms, 16 becomes 10 ms, and less than 10 becomes 0 ms. Give 20 or more: what the
+display does with frames of 0 or 10 ms has not been tried, and a frame of 10 ms counts as "10 ms or less" when the
+converted GIF is converted again (e.g. when you save it as a file and send that file later), and then gets 100 ms.</p>
+<p>The digital picture frame takes it for each animation:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix.apps.digital_picture_frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">DigitalPictureFrame</span><span class="p">,</span> <span class="n">PictureFrameGif</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">cat</span> <span class="o">=</span> <span class="n">PictureFrameGif</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">)</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">cat</span><span class="o">.</span><span class="n">duration_per_frame_in_ms</span> <span class="o">=</span> <span class="mi">50</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">frame</span> <span class="o">=</span> <span class="n">DigitalPictureFrame</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">images</span><span class="o">=</span><span class="p">[</span><span class="n">cat</span><span class="p">,</span> <span class="s2">"photo.jpg"</span><span class="p">])</span>
+</span></code></pre></div>
+<p>The digital picture frame takes a list of files and can watch folders as well. It runs on Linux only for now, see
+<a href="../../getting-started/install/#bluetooth">Install</a>.</p>
+<h3 id="overlay">overlay<a class="headerlink" href="#overlay" title="Permanent link">&para;</a></h3>
+<p>A text that is drawn on top of the picture, or on top of every frame of the animation, a <code>TextOverlay</code> from
+<code>idotmatrix.util.overlay</code>.</p>
+<p>Default: <code>None</code>, no text.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix.util.overlay</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextOverlay</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">overlay</span><span class="o">=</span><span class="n">TextOverlay</span><span class="p">(</span><span class="s2">"Paris"</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="s2">"top-left"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"yellow"</span><span class="p">))</span>
+</span></code></pre></div>
+<p>The text is drawn after the file was scaled to the screen and before its colors are reduced, by default with Pixel
+Operator 8 (<code>16-PixelOperator8.ttf</code>, one of the <a href="../../reference/fonts/">bundled fonts</a>). It does not move or change: for
+a text that changes, send the file again. A <code>TextOverlay</code> has these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>(required)</td>
+<td>What to write. An empty text raises a <code>ValueError</code>. A text wider than the screen is cut off at the end.</td>
+</tr>
+<tr>
+<td><code>position</code></td>
+<td><code>"bottom-left"</code></td>
+<td><code>"top-left"</code>, <code>"top-center"</code>, <code>"top-right"</code>, <code>"center"</code>, <code>"bottom-left"</code>, <code>"bottom-center"</code> or <code>"bottom-right"</code></td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td><code>(255, 255, 255)</code></td>
+<td>The color of the text, in any form of <a href="#background_color"><code>background_color</code></a></td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td><code>(0, 0, 0, 160)</code></td>
+<td>A box behind the text, <code>(R, G, B, alpha)</code> with alpha from 0 (invisible) to 255, or <code>None</code> for no box</td>
+</tr>
+<tr>
+<td><code>font_size</code></td>
+<td><code>8</code></td>
+<td>In pixels, at least 4. Pixel Operator 8 is drawn on a grid of 8 pixels, so it is sharp at 8, which fits about 10 characters on a 64 pixel wide screen</td>
+</tr>
+<tr>
+<td><code>font</code></td>
+<td><code>None</code></td>
+<td>The path of a font file, Pixel Operator 8 if not given</td>
+</tr>
+<tr>
+<td><code>margin</code></td>
+<td><code>1</code></td>
+<td>The distance to the edge of the screen, in pixels</td>
+</tr>
+</tbody>
+</table>
+<p><code>store</code> also takes a function that gets the path of each file and returns its <code>TextOverlay</code> (or <code>None</code>), e.g. to
+label each file with its name:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">store</span><span class="p">(</span><span class="n">files</span><span class="p">,</span> <span class="n">overlay</span><span class="o">=</span><span class="k">lambda</span> <span class="n">path</span><span class="p">:</span> <span class="n">TextOverlay</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span><span class="p">))</span>
+</span></code></pre></div>
+<h3 id="slot">slot<a class="headerlink" href="#slot" title="Permanent link">&para;</a></h3>
+<p>The <a href="../../how-it-works/#slots">slot</a> (0 to 11) to store the picture or animation in, instead of showing it right away.</p>
+<p>Default: <code>None</code>, shown right away.</p>
+<div class="admonition warning">
+<p class="admonition-title">Storing replaces what is in the slot</p>
+<p>An upload into a slot deletes the item that was stored there, also one that the official app stored.</p>
+</div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">slot</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">display_time</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Another value raises a <code>ValueError</code>. <code>client.materials.store</code> takes a list <code>slots</code> instead, the slots its files may go
+into. The <code>slot</code> of <code>client.alarm.set_alarm</code> is something else: the number of the alarm (0 to 9), see
+<a href="../../guides/alarms/">Alarms</a>.</p>
+<h3 id="display_time">display_time<a class="headerlink" href="#display_time" title="Permanent link">&para;</a></h3>
+<p>How many seconds a stored item stays on screen, each time the display cycles through its
+<a href="../../how-it-works/#slots">slots</a>.</p>
+<p>Default: <code>5</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">slot</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">display_time</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+</span></code></pre></div>
+<p>It has to be a whole number from 1 to 65535. <code>show_image_file</code>, <code>show_image_data</code>, <code>upload_gif_file</code> and
+<code>upload_gif_data</code> use it only with a <a href="#slot"><code>slot</code></a> and ignore it otherwise; <code>store</code> uses it for every file.</p>
+<h3 id="progress">progress<a class="headerlink" href="#progress" title="Permanent link">&para;</a></h3>
+<p>A function that is called while the data is sent, to show how far the upload is.</p>
+<p>Default: <code>None</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="n">done</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> chunks"</span><span class="p">)</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">)</span>
+</span></code></pre></div>
+<p>It gets the number of chunks of 4096 bytes that the display has acknowledged and the number of chunks in total, after
+each chunk. If the client cannot receive the acknowledgements of the display, it counts the chunks sent instead. The
+upload is done when the two are equal; when the display already has the data and skips the rest, it is called once with
+both equal. It is not called while the file is converted, which can take a few seconds for a long animation.</p>
+<p><code>store</code> calls it with four numbers: the number of the file (counting from 1), the number of files, and the chunks
+of that file. A file that is in its slot already is reported once as <code>(n, files, 1, 1)</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">files</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">done</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"file </span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">files</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> chunks"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The function runs in the event loop, so it must be quick and must not block. An error in it is logged and the upload
+goes on (except in the call of <code>store</code> for a file that is in its slot already: that error stops <code>store</code>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../terminal-ui/" class="md-footer__link md-footer__link--next" aria-label="Next: Terminal UI">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Terminal UI
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Markus Ressel and contributors, GPL-3.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.edit","content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../javascripts/terms.js"></script>
+      
+    
+  </body>
+</html>
