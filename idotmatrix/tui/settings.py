@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import shutil
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -203,7 +204,13 @@ class Session:
         except FileNotFoundError:
             return cls()
         except (OSError, ValueError, TypeError, AttributeError) as e:
-            logging.warning(f"ignoring the session file {path}: {e}")
+            # the defaults are saved over it later: keep what may have been edited by hand
+            backup = path.with_name(path.name + ".broken")
+            try:
+                shutil.copyfile(path, backup)
+                logging.warning(f"ignoring the session file {path}, a copy is in {backup}: {e}")
+            except OSError:
+                logging.warning(f"ignoring the session file {path}: {e}")
             return cls()
 
     def save(self, path: Path | None = None) -> None:

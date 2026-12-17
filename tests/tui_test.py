@@ -53,6 +53,18 @@ class TestSettings(TestBase):
             path.write_text("{ not json")
             self.assertEqual(Session(), Session.load(path))
 
+    def test_a_broken_session_is_kept_as_a_copy_before_it_is_replaced(self):
+        with TemporaryDirectory() as tmp:
+            # GIVEN a session file that was broken by hand
+            path = Path(tmp) / "session.json"
+            path.write_text('{ "folder": "/x", }')
+
+            # WHEN it is loaded and the defaults are saved over it
+            Session.load(path).save(path)
+
+            # THEN what was edited is still there, next to it
+            self.assertEqual('{ "folder": "/x", }', (Path(tmp) / "session.json.broken").read_text())
+
     def test_invalid_values_in_the_session_are_replaced(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "session.json"

@@ -87,11 +87,12 @@ JSON key in parentheses):
 - the color of the pixel editor (`draw_color`, default `#ff0000`);
 - the theme (`theme`, default `nord`), chosen with "Theme" in the command palette (`:`).
 
-!!! warning "A broken session file is replaced: keep a copy before you edit it"
+!!! warning "A broken session file is replaced by the defaults"
     If the file is not readable JSON or not a JSON object, or `options` or `slots` has a type the terminal UI can't
     read (`options` a text, `slots` a number, for example), the terminal UI ignores the whole file, starts with the
-    defaults and writes a warning to the log. It writes the defaults over the file the next time it saves (at the
-    latest when it quits), so the file you edited is gone.
+    defaults and writes a warning to the log. It copies the broken file to `session.json.broken` next to it (over an
+    older copy of that name) and writes the defaults over `session.json` the next time it saves (at the latest when
+    it quits). Fix the copy and put it back while the terminal UI is closed.
 
 You can edit it while the terminal UI is closed (it writes the file again when it quits). It looks like this
 (shortened):
