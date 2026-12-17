@@ -110,10 +110,8 @@ program changed the slots, pass `verify=True`: `store` then does not trust its m
 and sends every file again, into the allowed slots in the order of the slot numbers. Items the display holds already
 are fast (see [What is sent again](#what-is-sent-again)).
 
-`verify=True` still trusts one part of the memory, which is a bug: a slot that `client.materials` emptied itself (with
-`clear` or an earlier `store`) is still believed empty. If that slot gets no file, it is not deleted, even when
-something else filled it since, and that item keeps cycling. Delete such slots with `client.materials.clear(...)`
-first.
+The allowed slots that get no file are deleted too (with `clear_unused`, the default), also those that
+`client.materials` believes empty, because something else may have filled them since.
 
 ```python
 await client.materials.store(["a.gif", "b.png"], slots=[1, 2], verify=True)

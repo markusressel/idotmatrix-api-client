@@ -258,6 +258,19 @@ class TestMaterialsPlanning(TestBase):
         # THEN
         self.assertEqual(2, len(self._uploads()))
 
+    async def test_verify_deletes_unused_slots_that_are_remembered_as_empty(self):
+        # GIVEN slots 2 and 3 were emptied by this module, then something else (the app) may have filled them
+        file = self._picture("a.png", 1)
+        await self.under_test.clear([1, 2, 3])
+        self.connection_manager.send_bytes.reset_mock()
+
+        # WHEN
+        await self.under_test.store([file], slots=[1, 2, 3], verify=True)
+
+        # THEN they are deleted anyway
+        self.connection_manager.send_bytes.assert_awaited_once_with(
+            data=bytearray(bytes.fromhex("07000201" "02" "0203")), response=True)
+
     async def test_keep_order_puts_the_files_into_the_slots_in_order(self):
         # GIVEN
         files = [self._picture(f"{n}.png", n) for n in range(2)]
