@@ -215,12 +215,8 @@ await client.gif.upload_gif_file("cat.gif", duration_per_frame_in_ms=50)
 ```
 
 A GIF stores the duration of a frame in steps of 10 ms. With `None`, each frame keeps the duration it has in the
-file, with these exceptions:
-
-- A frame without a duration, or with one of 10 ms or less, is shown for 100 ms, like browsers do.
-- Every frame of an animated PNG or WEBP is shown for 100 ms too, whatever the file says: the library only takes
-  durations that Pillow reads as whole numbers, and it reads those of these formats as decimals or not at all. This
-  is a bug.
+file, also in an animated PNG or WebP file. A frame without a duration, or with one of 10 ms or less, is shown for
+100 ms, like browsers do.
 
 A value you give is currently not checked, which is a bug: 0 and negative values are accepted. It is rounded down to
 the steps of 10 ms: 25 becomes 20 ms, 16 becomes 10 ms, and less than 10 becomes 0 ms. Give 20 or more: what the

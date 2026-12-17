@@ -98,6 +98,27 @@ class TestConversionOfVariedMedia(TestBase):
             got.append(result.info["duration"])
         self.assertEqual(delays, got)
 
+    def test_animated_png_and_webp_keep_their_frame_durations(self):
+        # Pillow reads the durations of an APNG as decimals and those of a WebP only when the frame is loaded
+        frames = [Image.new("RGB", (64, 64), (i * 80, 0, 255 - i * 80)) for i in range(3)]
+        module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+        for extension in ("png", "webp", "gif"):
+            with self.subTest(format=extension):
+                # GIVEN an animation with frames of 200, 300 and 400 ms
+                path = Path(self._tmp.name) / f"durations.{extension}"
+                frames[0].save(path, save_all=True, append_images=frames[1:], duration=[200, 300, 400], loop=0)
+
+                # WHEN
+                data = module._load_gif_and_adapt_to_canvas(file_path=path, canvas_size=64, resize_mode=ResizeMode.FIT)
+
+                # THEN every frame keeps its duration
+                result = Image.open(io.BytesIO(data))
+                got = []
+                for frame in range(result.n_frames):
+                    result.seek(frame)
+                    got.append(result.info["duration"])
+                self.assertEqual([200, 300, 400], got)
+
     def test_a_given_duration_is_used_for_all_frames(self):
         module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
 

@@ -301,8 +301,9 @@ class GifModule(IDotMatrixModule):
                 # The official app sends GIFs unchanged, with all frames and the delay of each frame, and the device
                 # plays 128 frames in the original speed. How big the upload gets is up to `max_size_kb`.
                 while True:
-                    source_durations.append(img.info.get("duration"))
                     frame = img.copy()
+                    # after copy(): Pillow reads the duration of a WebP frame only when the frame is loaded
+                    source_durations.append(img.info.get("duration"))
 
                     if frame.size != canvas_size:
                         # needs to use NEAREST to to avoid color distortion
@@ -610,13 +611,16 @@ class GifModule(IDotMatrixModule):
         return crc
 
     @staticmethod
-    def _frame_durations(source_durations: List[int | None], override: int | None) -> List[int]:
+    def _frame_durations(source_durations: List[int | float | None], override: int | None) -> List[int]:
         """The duration of every frame in ms: the given one for all frames, or the delay each frame has in the file."""
         if override is not None:
             return [override] * len(source_durations)
         durations = []
         for duration in source_durations:
-            if not isinstance(duration, int) or duration <= 10:
+            # Pillow reads the durations of an animated PNG as decimals (200.0)
+            if isinstance(duration, float):
+                duration = round(duration)
+            if isinstance(duration, bool) or not isinstance(duration, int) or duration <= 10:
                 duration = DEFAULT_DURATION_PER_FRAME_MS
             durations.append(max(duration, MIN_DURATION_PER_FRAME_MS))
         return durations
