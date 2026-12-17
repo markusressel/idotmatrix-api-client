@@ -38,8 +38,11 @@ class EffectModule(IDotMatrixModule):
         Set the effect mode of the device.
 
         Args:
-            style (int): Style of the effect 0-6.
-            colors (list[tuple[int, int, int]]): list of red, green, blue tuples 2-7.
+            style (EffectStyle | int): Style of the effect, an `EffectStyle` or its number 0 to 6.
+            colors (List[Tuple[int, int, int] | int | str]): 2 to 7 colors, each in any form `parse_color_rgb` takes.
+
+        Raises:
+            ValueError: If the style is not 0 to 6, or there are fewer than 2 or more than 7 colors.
         """
         if isinstance(style, EffectStyle):
             style = style.value
