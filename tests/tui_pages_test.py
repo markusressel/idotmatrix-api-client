@@ -325,6 +325,24 @@ class TestPages(AppHelpers, TestBase):
         with Image.open(self.session_path.parent / "canvas.png") as saved:
             self.assertEqual(RED, saved.convert("RGB").getpixel((0, 0)))
 
+    async def test_a_relative_path_to_save_the_drawing_starts_at_the_folder_of_the_files(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # WHEN the drawing is saved under a relative path
+            await pilot.press("w")
+            await pilot.pause()
+            app.screen.query_one("#text").value = "art/mine"
+            (self.folder / "art").mkdir()
+            await pilot.click("#ok")
+            await pilot.pause()
+
+            # THEN it is in the folder of the files page, like o opens it
+            self.assertTrue((self.folder / "art" / "mine.png").is_file())
+
     async def test_the_canvas_has_the_shape_of_a_24x48_display(self):
         # GIVEN a display that is 48 pixels wide and 24 high
         self.client.screen_size = ScreenSize.SIZE_24x48

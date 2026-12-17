@@ -519,7 +519,7 @@ class DrawScreen(PageScreen):
         def chosen(text: str | None) -> None:
             if text is None:
                 return
-            path = Path(text).expanduser()
+            path = self.app.folder / Path(text).expanduser()  # a relative path starts at the folder, like `o`
             path = path if path.suffix else path.with_suffix(".png")
             try:
                 self.canvas.to_image().save(path)

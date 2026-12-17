@@ -185,7 +185,7 @@ name without asking. `o` asks for the path of a picture (like `g` on the files p
 relative path starts at the folder of the files page) and opens it: it is scaled to the canvas without smoothing, so
 pixel art stays sharp. `w` asks for a file name and saves the drawing there. The field starts with the full path of
 `drawing.png` in the folder of the files page; a name without an extension gets `.png`. A relative path you type
-starts at the folder the terminal UI was started in, not at the folder of the files page as with `o`.
+starts at the folder of the files page, as with `o`.
 
 ## Cloud
 
