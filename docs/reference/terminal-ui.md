@@ -52,8 +52,9 @@ The page keys do nothing while a dialog or the list of displays is open.
 In the filter field: typing filters, `↑` `↓` `pgup` `pgdn` move the cursor of the list, `enter` goes back to the
 list, `backspace` in the empty field and `esc` close the filter.
 
-On the Cloud page, `esc` does the same as here, see [Cloud page](#cloud-page). On the Controls and Draw pages, `esc`
-has a meaning of its own, and an upload can't be cancelled there.
+On the other pages, `esc` cancels the running upload and leaves the filter and the marks of the files page as they
+are. On the Controls and Draw pages it does that only when it has nothing else to do there, see
+[Controls page](#controls-page) and [Draw page](#draw-page).
 
 ### List of displays
 
@@ -81,7 +82,7 @@ has a meaning of its own, and an upload can't be cancelled there.
 |---|---|
 | `↑`, `↓` | In the list: choose a feature. In a form: next or previous field or row of buttons (hidden) |
 | `→` | In the list: go into the form (hidden) |
-| `esc` | Back to the list ("List") |
+| `esc` | In a form: back to the list ("List"). In the list: cancel the running upload |
 | `enter` | In the list: go into the form. In a form: run the first button ("Apply"); on a button: press it |
 | `ctrl+j`, `ctrl+enter` | Run the first button (hidden) |
 | `←`, `→` | On a button: the previous or next button of the row (hidden) |
@@ -122,7 +123,7 @@ The Scoreboard:
 | `f` | Fill the area of one color around the cursor |
 | `l` | Line: the first press sets one end, the second draws to the cursor |
 | `b` | Box: the first press sets one corner, the second draws the outline to the cursor |
-| `esc` | Cancel a line or box (hidden) |
+| `esc` | Cancel a line or box; without one, cancel the running upload (hidden) |
 | `p` | Pick the color under the cursor |
 | `c` | Enter any color |
 | `1` … `9`, `0` | Colors 1 to 10 of the palette (hidden) |
@@ -137,10 +138,6 @@ The Scoreboard:
 
 ### Cloud page
 
-!!! warning "`esc` on the Cloud page drops your marks"
-    With no upload running, `esc` on the Cloud page unmarks every file you marked on the files page, also those of
-    other folders, without a message.
-
 | Key | What it does |
 |---|---|
 | `↑`, `↓` | Choose a category or an animation (hidden) |
@@ -150,7 +147,7 @@ The Scoreboard:
 | `n`, `p` | Next or previous page of the list |
 | `pgdn`, `pgup` | Next or previous page, in the list of animations (hidden) |
 | `r` | Load the list again (hidden) |
-| `esc` | Acts on the files page, as `esc` there: closes the filter of the files page if it is open, else cancels the running upload, else unmarks all marked files of the files page ("Cancel") |
+| `esc` | Cancel the running upload ("Cancel") |
 
 
 ### Mouse

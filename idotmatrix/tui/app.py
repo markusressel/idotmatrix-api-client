@@ -550,7 +550,17 @@ class IDotMatrixApp(App):
     def _filter_submitted(self) -> None:
         self.main_screen.query_one("#files", DataTable).focus()
 
+    def cancel_running(self) -> bool:
+        """Cancels the running operation on the display (an upload, f.e.). Returns whether one was running."""
+        if self._busy is None:
+            return False
+        self._busy.cancel()
+        return True
+
     def action_escape(self) -> None:
+        if self.screen is not self.main_screen:  # the filter and the marks belong to the files page
+            self.cancel_running()
+            return
         field = self.main_screen.query_one("#filter", Input)
         if field.has_class("visible"):
             field.value = ""

@@ -75,7 +75,7 @@ switches the display to its clock. `esc` cancels a running upload.
 marked file unmarks it (go back up to it first).
 `shift+↑` and `shift+↓` mark the files the cursor passes. `a` marks every file of the folder (also those the filter
 hides). Marks stay when you change folders, so you can collect files from several folders. `esc` unmarks all, when no
-filter is open and no upload runs; on the Cloud page too (see [Cloud page](../reference/terminal-ui.md#cloud-page)).
+filter is open and no upload runs.
 
 !!! warning "Storing empties the other slots, `x` empties all"
     The dialog of `s` ticks all 12 slots the first time (later the slots you chose last). Every ticked slot is

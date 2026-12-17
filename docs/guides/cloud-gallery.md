@@ -43,8 +43,7 @@ before it is sent.
   `.jpeg` and `.gif`). The files page has no key to read the folder again: it lists the file once you go to another
   folder and back (`←`, then `enter` on the folder), or type and clear a filter.
 - `r` loads the list again, for example after the server could not be reached.
-- `esc` cancels a running upload, but with no upload running it unmarks the files you marked on the files page; see
-  [Cloud page](../reference/terminal-ui.md#cloud-page).
+- `esc` cancels a running upload.
 
 An animation that fits the screen is sent as it is, whatever the options of the files page say, unless they ask
 for a label, or "Largest GIF in KB" is set and the animation is larger; then it is converted with all the options.

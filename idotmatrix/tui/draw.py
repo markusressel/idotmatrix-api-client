@@ -426,6 +426,10 @@ class DrawScreen(PageScreen):
         self._changed()
 
     def action_cancel(self) -> None:
+        """Cancels a line or box; without one, the running operation on the display."""
+        if self.tool is None and self._widget.anchor is None:
+            self.app.cancel_running()
+            return
         self.tool = None
         self._widget.anchor = None
         self._changed()

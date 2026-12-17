@@ -571,6 +571,39 @@ class TestCloudPage(AppHelpers, TestBase):
                  for i in range(count)]
         return CloudPage(items=items, page=1, total_pages=2, total_count=count + 5)
 
+    async def test_escape_on_the_other_pages_cancels_the_upload_and_keeps_the_marks_and_the_filter(self):
+        import asyncio
+        from unittest.mock import patch
+
+        async def hang(*args, **kwargs):
+            await asyncio.sleep(60)
+
+        self.client.image.show_image_file.side_effect = hang
+        self.client.gif.upload_gif_file.side_effect = hang
+        for page in ("f2", "f3", "f8"):
+            with self.subTest(page=page), patch("idotmatrix.util.cloud_gallery.list_items",
+                                                return_value=self._page()):
+                app = self._app()
+                async with app.run_test(size=(120, 40)) as pilot:
+                    await self._settle(pilot)
+                    # GIVEN a marked file, an open filter and an upload that runs
+                    await pilot.press("space")
+                    await pilot.press("slash", "b", "enter")
+                    await pilot.press("enter")
+                    await self._until(pilot, lambda: app.busy)
+                    marked = list(app.marked)
+                    self.assertTrue(marked)
+                    await pilot.press(page)
+                    await pilot.pause()
+
+                    # WHEN esc is pressed on another page
+                    await pilot.press("escape")
+                    await self._until(pilot, lambda: not app.busy)
+
+                    # THEN the upload is cancelled, and the marks and the filter of the files page stay
+                    self.assertEqual(marked, app.marked)
+                    self.assertTrue(app.main_screen.query_one("#filter").has_class("visible"))
+
     async def test_the_cloud_page_lists_the_animations_for_the_size_of_the_display(self):
         from unittest.mock import patch
         app = self._app()

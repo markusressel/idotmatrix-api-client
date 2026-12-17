@@ -58,4 +58,9 @@ class ControlsScreen(PageScreen):
             self.query_one("#forms", ContentSwitcher).visible_content.focus_first()
 
     def action_to_list(self) -> None:
-        self.query_one("#features", OptionList).focus()
+        """Goes back to the list of features; in the list, cancels the running operation on the display."""
+        features = self.query_one("#features", OptionList)
+        if features.has_focus:
+            self.app.cancel_running()
+        else:
+            features.focus()
