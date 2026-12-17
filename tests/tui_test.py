@@ -65,6 +65,19 @@ class TestSettings(TestBase):
             # THEN what was edited is still there, next to it
             self.assertEqual('{ "folder": "/x", }', (Path(tmp) / "session.json.broken").read_text())
 
+    def test_a_label_text_that_is_not_a_text_is_dropped(self):
+        with TemporaryDirectory() as tmp:
+            # GIVEN a session file with a number as the text of the label
+            path = Path(tmp) / "session.json"
+            path.write_text(json.dumps({"options": {"label": "text", "label_text": 5}}))
+
+            # WHEN it is loaded and a file gets its label
+            options = Session.load(path).options
+
+            # THEN the text is empty, so there is no label, and nothing fails
+            self.assertEqual("", options.label_text)
+            self.assertIsNone(options.overlay_for("pic.gif"))
+
     def test_invalid_values_in_the_session_are_replaced(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "session.json"

@@ -48,6 +48,8 @@ class Options:
             self.resize_mode = "fill"
         if self.label not in LABEL_CHOICES:
             self.label = "none"
+        if not isinstance(self.label_text, str):
+            self.label_text = ""
         if self.label_position not in POSITIONS:
             self.label_position = "bottom-left"
         if not isinstance(self.max_size_kb, int) or isinstance(self.max_size_kb, bool) or self.max_size_kb < 1:

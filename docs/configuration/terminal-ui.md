@@ -117,7 +117,7 @@ You can edit it while the terminal UI is closed (it writes the file again when i
 
 A value that doesn't fit (an unknown value of an option, a
 brightness below 5 or above 100, a display time outside 1 to 65535, a background or a
-color of the pixel editor that is not a color) falls back to its
+color of the pixel editor that is not a color, a `label_text` that is not a text) falls back to its
 default, the rest is kept. Unknown names of options are dropped. A slot outside 0 to 11 is left out of the list of
 slots; when none is left, all 12 are used.
 
