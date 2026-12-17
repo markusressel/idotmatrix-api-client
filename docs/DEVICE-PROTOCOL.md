@@ -481,7 +481,9 @@ we may use to hammer the server. Scripts should pause between requests.
 ## Not understood yet
 
 - `set_joint` (`05 00 0c 80 <mode>`), `set_mic_type` (`06 00 0b 80 <type>`): not used by the app.
-- `get_device_location` needs an AES step that the app does in a native library (`csh.tiro.cc.aes`).
+- `get_device_location` needs an AES step that the app does in a native library (`csh.tiro.cc.aes`) (**app**). The
+  library encrypts the request with Fernet and a new random key instead, which the device cannot decrypt, so the method
+  warns on every call.
 - The password flow: `set_password` exists (`08 00 04 02 01 <3 bytes>`). A protected device is unlocked with a verify
   command according to the app (see Device info), nobody tried it.
 - Firmware update (OTA) over `ae00`: encrypted, not a goal for now.

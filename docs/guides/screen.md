@@ -177,7 +177,7 @@ forked from:
 - `client.common.set_speed(speed)`: the display does not answer it, and the official app does not use it.
 - `client.common.set_joint(mode)`: the display does not answer it either.
 - `client.system.get_device_location()`: the official app encrypts this request in a way that is not known, so what
-  the method sends cannot work.
+  the method sends cannot work. Every call issues a Python `UserWarning` that says so.
 
 They are listed in the [API reference](../reference/api/modules.md#idotmatrix.modules.common.CommonModule) with the
 other methods of `CommonModule` and `SystemModule`.

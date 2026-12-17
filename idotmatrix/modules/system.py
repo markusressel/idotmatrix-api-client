@@ -1,4 +1,5 @@
 import logging
+import warnings
 
 from cryptography.fernet import Fernet
 
@@ -48,8 +49,16 @@ class SystemModule(IDotMatrixModule):
 
     async def get_device_location(self):
         """
-        Gets the device location (untested yet). Missing some AES encryption stuff of iDotMatrix to work.
+        Meant to ask the device for its location, but what it sends cannot work: the iDotMatrix Android App encrypts
+        this request with AES in a native library whose key and mode are not known, while this method encrypts it with
+        Fernet and a new random key on every call, which the device cannot decrypt. It returns nothing and every call
+        issues a `UserWarning` that says so.
         """
+        warnings.warn(
+            "get_device_location sends a request the device cannot decrypt: the encryption of the app is not known",
+            UserWarning,
+            stacklevel=2,
+        )
         # the app encrypts this with AES in a native library, which is not known (docs/DEVICE-PROTOCOL.md)
         command = bytearray(
             [

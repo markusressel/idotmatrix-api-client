@@ -22,12 +22,25 @@ class TestSystemModule(TestBase):
         connection_manager = AsyncMock()
         under_test = SystemModule(connection_manager=connection_manager)
 
-        await under_test.get_device_location()
+        with self.assertWarns(UserWarning):
+            await under_test.get_device_location()
 
         connection_manager.send_bytes.assert_awaited_once()
         data = connection_manager.send_bytes.await_args.kwargs["data"]
         self.assertIsInstance(data, bytes)
         self.assertGreater(len(data), 16)
+
+    async def test_get_device_location_warns_that_the_display_cannot_read_it(self):
+        # GIVEN a system module
+        connection_manager = AsyncMock()
+        under_test = SystemModule(connection_manager=connection_manager)
+
+        # WHEN the location is asked for
+        with self.assertWarns(UserWarning) as warning:
+            await under_test.get_device_location()
+
+        # THEN the caller is told that what is sent cannot work
+        self.assertIn("cannot", str(warning.warning))
 
     def test_encrypt_aes_roundtrip(self):
         from cryptography.fernet import Fernet
