@@ -536,6 +536,26 @@ class TestApp(AppHelpers, TestBase):
             # THEN the files are stored in the slots that are still ticked
             self.assertEqual([1, 2, 3], self.client.materials.store.await_args.kwargs["slots"])
 
+    async def test_a_sign_alone_in_a_number_field_is_explained(self):
+        for key, field, message in (("s", "#time", "The time has to be between 1 and 65535 seconds"),
+                                    ("o", "#max_size", "The largest GIF has to be a whole number of KB")):
+            with self.subTest(field=field):
+                app = self._app()
+                async with app.run_test(size=(120, 40)) as pilot:
+                    await self._settle(pilot)
+                    await pilot.press(key)
+                    await pilot.pause()
+
+                    # GIVEN a number field that holds only a sign, which the field lets through
+                    app.screen.query_one(field).value = "-"
+
+                    # WHEN OK is pressed
+                    await pilot.click("#ok")
+                    await pilot.pause()
+
+                    # THEN the dialog explains it in words, not with the error of Python
+                    self.assertEqual(message, str(app.screen.query_one("#error").render()))
+
     async def test_more_files_than_slots_is_refused_in_the_dialog(self):
         app = self._app()
         app.session.slots = [4]

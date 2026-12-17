@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -115,7 +116,9 @@ class OptionsDialog(Dialog):
 
     def result(self) -> Options:
         max_size = self.query_one("#max_size", Input).value.strip()
-        if max_size and int(max_size) < 1:
+        if max_size and whole_number(max_size) is None:
+            raise ValueError("The largest GIF has to be a whole number of KB")
+        if max_size and whole_number(max_size) < 1:
             raise ValueError("The largest GIF has to be at least 1 KB")
         try:
             max_error = float(self.query_one("#max_error", Input).value)
@@ -134,7 +137,7 @@ class OptionsDialog(Dialog):
             raise ValueError("Enter the text of the label")
         return Options(
             colors=self.query_one("#colors", Select).value,
-            max_size_kb=int(max_size) if max_size else None,
+            max_size_kb=whole_number(max_size) if max_size else None,
             resize_mode=self.query_one("#resize", Select).value,
             label=label,
             label_text=label_text,
@@ -178,10 +181,10 @@ class SlideshowDialog(Dialog):
             raise ValueError("Select at least one slot")
         if len(slots) < self._count:
             raise ValueError(f"{self._count} files do not fit into {len(slots)} slots")
-        text = self.query_one("#time", Input).value.strip()
-        if not text or not 1 <= int(text) <= MAX_DISPLAY_TIME_SECONDS:
+        seconds = whole_number(self.query_one("#time", Input).value)
+        if seconds is None or not 1 <= seconds <= MAX_DISPLAY_TIME_SECONDS:
             raise ValueError(f"The time has to be between 1 and {MAX_DISPLAY_TIME_SECONDS} seconds")
-        return slots, int(text)
+        return slots, seconds
 
 
 class NumberDialog(Dialog):
@@ -198,10 +201,16 @@ class NumberDialog(Dialog):
         yield Input(str(self._value), id="number", type="integer", compact=True)
 
     def result(self) -> int:
-        text = self.query_one("#number", Input).value.strip()
-        if not text or not self._low <= int(text) <= self._high:
+        number = whole_number(self.query_one("#number", Input).value)
+        if number is None or not self._low <= number <= self._high:
             raise ValueError(f"Enter a number from {self._low} to {self._high}")
-        return int(text)
+        return number
+
+
+def whole_number(text: str) -> int | None:
+    """The number in a field of type "integer", or None: the field also lets a sign alone, or `1_`, through."""
+    text = text.strip()
+    return int(text) if re.fullmatch(r"[+-]?[0-9]+", text) else None
 
 
 def parse_path(text: str, base: Path) -> Path:
