@@ -94,7 +94,9 @@ class AlarmModule(IDotMatrixModule):
             sync_time (bool): Whether to set the time of the device to the current time first. An alarm only goes off
                 if the device knows the time, which it loses when it is powered off. Defaults to True.
             resize_mode (ResizeMode): How the picture is fitted to the screen.
-            background_color (Tuple[int, int, int] | int | str): The color of transparent pixels. Defaults to black.
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the picture does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
             progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total) while the
                 picture is transferred, see `ConnectionManager.send_packets`.
 

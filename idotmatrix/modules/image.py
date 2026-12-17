@@ -81,8 +81,9 @@ class ImageModule(IDotMatrixModule):
             resize_mode (image_utils.ResizeMode): The mode to use for resizing the image (ResizeMode.FIT, ResizeMode.FILL, ResizeMode.STRETCH).
             palletize (bool): If True, the image will be converted to a palette-based image. Usually bad for images with
                 high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.
-            background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
-                image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
         """
         background_color = color_utils.parse_color_rgb(background_color)
         # reading and converting the file takes a while, the event loop must not be blocked
@@ -115,7 +116,8 @@ class ImageModule(IDotMatrixModule):
             canvas_size (int | Tuple[int, int]): Size of the canvas in pixels, one number for a square canvas or
                 (width, height).
             palletize (bool): If True, the image will be converted to a palette-based image.
-            background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
+            background_color (Tuple[int, int, int]): The color of the parts of the canvas the image does not cover
+                and of transparent pixels.
             colors (int): The number of colors of the palette that `palletize` reduces the image to.
             overlay (TextOverlay, optional): A text that is drawn on top of the image.
             nearest (bool, optional): Scale pixel by pixel (nearest neighbour) instead of smoothly (Lanczos). None
@@ -183,8 +185,9 @@ class ImageModule(IDotMatrixModule):
             resize_mode (image_utils.ResizeMode): The mode to use for resizing the image.
             palletize (bool): If True, the image will be converted to a palette-based image. Usually bad for images with
                 high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.
-            background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
-                image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
             png (bool): If True, the image is sent as a PNG file instead of raw RGB data. That is smaller (about 25-45%
                 for photos, more for pixel-art, and a palette PNG with `palletize`), which saves a little upload time,
                 and it avoids a stray dark red pixel in the top row that the 64x64 device draws after a raw upload.

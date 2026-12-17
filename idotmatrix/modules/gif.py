@@ -89,7 +89,9 @@ class GifModule(IDotMatrixModule):
             palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
                 reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
                 Defaults to True.
-            background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
                 GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
                 duration it has in the file (100 ms if it has none or one of 10 ms or less).
@@ -163,7 +165,9 @@ class GifModule(IDotMatrixModule):
             palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
                 reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
                 Defaults to True.
-            background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
                 GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
                 duration it has in the file (100 ms if it has none or one of 10 ms or less).
@@ -302,7 +306,8 @@ class GifModule(IDotMatrixModule):
                 - ResizeMode.STRETCH: Stretch the image to fit the canvas, may distort the image.
                 - ResizeMode.CROP: Crop the image to fit the canvas without resizing.
             palletize (bool): Has no effect, every frame gets a palette of at most `colors` colors.
-            background_color (Tuple[int, int, int]): Background color to fill transparent pixels.
+            background_color (Tuple[int, int, int]): The color of the parts of the canvas the frames do not cover
+                and of transparent pixels.
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).
             colors (int): The number of colors of the palette (2 to 256).
             max_size_kb (int, optional): The size the GIF may have at most, see `upload_gif_file`.
