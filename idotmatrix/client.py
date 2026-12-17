@@ -72,6 +72,9 @@ class IDotMatrixClient:
         # created again when the screen size becomes known, see `text` and `scoreboard`
         self._text: Optional[TextModule] = None
         self._scoreboard: Optional[ScoreboardModule] = None
+        # created once and told about a new screen size, because `materials` and `alarm` use them too
+        self._gif: Optional[GifModule] = None
+        self._image: Optional[ImageModule] = None
         self.mac_address = mac_address
 
     @property
@@ -95,13 +98,33 @@ class IDotMatrixClient:
 
     @screen_size.setter
     def screen_size(self, screen_size: ScreenSize) -> None:
+        self._set_screen_size(screen_size)
+
+    def _set_screen_size(self, screen_size: Optional[ScreenSize]) -> None:
+        """Uses the size from now on, also in the modules that were created with the old one."""
         self._screen_size = screen_size
+        for module in (self._gif, self._image):
+            if module is not None:
+                module.screen_size = screen_size
+
+    def _gif_module(self) -> GifModule:
+        """The GIF module, also while the screen size is not known (its `screen_size` is None then)."""
+        if self._gif is None:
+            self._gif = GifModule(connection_manager=self._connection_manager, screen_size=self._screen_size)
+        return self._gif
+
+    def _image_module(self) -> ImageModule:
+        """The image module, also while the screen size is not known (its `screen_size` is None then)."""
+        if self._image is None:
+            self._image = ImageModule(connection_manager=self._connection_manager, screen_size=self._screen_size)
+        return self._image
 
     @cached_property
     def alarm(self) -> AlarmModule:
+        """Works without a known screen size, only an alarm with a picture needs it."""
         return AlarmModule(
             connection_manager=self._connection_manager,
-            gif=self.gif,
+            gif=self._gif_module(),
             common=self.common,
         )
 
@@ -147,12 +170,14 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
         )
 
-    @cached_property
+    @property
     def gif(self) -> GifModule:
-        return GifModule(
-            connection_manager=self._connection_manager,
-            screen_size=self.screen_size
-        )
+        """
+        Raises:
+            RuntimeError: If the screen size is not known yet.
+        """
+        _ = self.screen_size  # raises if the size is not known
+        return self._gif_module()
 
     @cached_property
     def graffiti(self) -> GraffitiModule:
@@ -160,15 +185,21 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
         )
 
-    @cached_property
+    @property
     def image(self) -> ImageModule:
-        return ImageModule(
-            connection_manager=self._connection_manager,
-            screen_size=self.screen_size
-        )
+        """
+        Raises:
+            RuntimeError: If the screen size is not known yet.
+        """
+        _ = self.screen_size  # raises if the size is not known
+        return self._image_module()
 
     @cached_property
     def materials(self) -> MaterialsModule:
+        """
+        Raises:
+            RuntimeError: If the screen size is not known yet.
+        """
         return MaterialsModule(
             connection_manager=self._connection_manager,
             gif=self.gif,
@@ -242,7 +273,7 @@ class IDotMatrixClient:
         if info.screen_size is None:
             raise RuntimeError(
                 f"The screen type {info.screen_type} of the device is not supported, firmware {info.firmware_version}.")
-        self._screen_size = info.screen_size
+        self._set_screen_size(info.screen_size)
         return info.screen_size
 
     def set_ble_device(self, ble_device: BLEDevice) -> None:

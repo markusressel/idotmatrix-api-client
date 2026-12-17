@@ -60,12 +60,12 @@ The arguments:
 - `progress`: a function that is called with the number of chunks the display acknowledged and the number of chunks in total, see
   [the conversion options](../configuration/conversion.md#progress).
 
-A value out of range raises a `ValueError` before anything is sent. The client needs to know the screen size (see
-[Screen size](../how-it-works.md#screen-size)). The picture is sent in chunks of 4096 bytes, like any upload (see
-[Conversion and upload](../how-it-works.md#conversion-and-upload)), and the display confirms each one. If a
-confirmation does not come within 5 seconds, `set_alarm` raises an `UploadError` (from
-`idotmatrix.connection_manager`). Only the confirmation that accepts a chunk is known, so a picture the display rejects
-also ends in that error.
+A value out of range raises a `ValueError` before anything is sent. `set_alarm` needs to know the screen size (see
+[Screen size](../how-it-works.md#screen-size)), or it raises a `RuntimeError`. The picture is sent in chunks of 4096
+bytes, like any upload (see [Conversion and upload](../how-it-works.md#conversion-and-upload)), and the display
+confirms each one. If a confirmation does not come within 5 seconds, `set_alarm` raises an `UploadError` (from
+`idotmatrix.connection_manager`). Only the confirmation that accepts a chunk is known, so a picture the display
+rejects also ends in that error.
 
 Only animations are sent as the picture of an alarm. The official app can also send raw pixels of a 16x16 or a text,
 which the library does not support.

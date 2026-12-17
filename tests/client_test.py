@@ -134,6 +134,57 @@ class TestIDotMatrixClient(TestBase):
         self.assertEqual(ScreenSize.SIZE_16x16, client.text.screen_size)
         self.assertEqual(ScreenSize.SIZE_16x16, client.scoreboard.screen_size)
 
+    def test_a_changed_screen_size_reaches_every_sized_module(self):
+        # GIVEN a client whose sized modules were already used
+        client = IDotMatrixClient(screen_size=ScreenSize.SIZE_16x16)
+        gif, image, materials, alarm = client.gif, client.image, client.materials, client.alarm
+
+        # WHEN the screen size is changed
+        client.screen_size = ScreenSize.SIZE_64x64
+
+        # THEN all of them use the new size
+        self.assertEqual(ScreenSize.SIZE_64x64, client.gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, client.image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, materials._gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, materials._image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, alarm._gif.screen_size)
+        self.assertIs(gif, client.gif)
+        self.assertIs(image, client.image)
+
+    async def test_a_detected_screen_size_reaches_every_sized_module(self):
+        # GIVEN a client whose sized modules were used with a size that turns out wrong
+        self._device_answers(screen_type=6)
+        client = IDotMatrixClient(screen_size=ScreenSize.SIZE_16x16, mac_address=ADDRESS)
+        materials, alarm = client.materials, client.alarm
+
+        # WHEN the size is detected
+        await client.detect_screen_size()
+
+        # THEN all of them use the detected size
+        self.assertEqual(ScreenSize.SIZE_24x48, client.gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, client.image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, materials._image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, alarm._gif.screen_size)
+
+    async def test_alarm_works_without_a_screen_size(self):
+        # GIVEN a client that does not know the screen size yet
+        client = IDotMatrixClient(mac_address=ADDRESS)
+
+        # WHEN an alarm is disabled, which sends no picture
+        await client.alarm.disable_alarm(slot=0, hour=7, minute=0)
+
+        # THEN it is sent
+        self.manager.send_bytes.assert_awaited()
+
+    async def test_alarm_with_a_picture_needs_the_screen_size(self):
+        # GIVEN a client that does not know the screen size yet
+        client = IDotMatrixClient(mac_address=ADDRESS)
+
+        # WHEN an alarm with a picture is set
+        # THEN it says what is missing
+        with self.assertRaisesRegex(RuntimeError, "screen size is not known"):
+            await client.alarm.set_alarm(slot=0, hour=7, minute=0, file_path=self._test_data_folder / "nope.gif")
+
     async def test_text_and_scoreboard_get_the_screen_size_once_it_is_detected(self):
         # GIVEN
         self._device_answers(screen_type=6)

@@ -99,6 +99,7 @@ class AlarmModule(IDotMatrixModule):
                 picture is transferred, see `ConnectionManager.send_packets`.
 
         Raises:
+            RuntimeError: If the screen size is not known yet (the client was created without it and did not connect).
             UploadError: If the device does not acknowledge a part in time. Only the acknowledgement that accepts a
                 part is known, so a rejection shows up as a missing acknowledgement.
 
@@ -108,6 +109,10 @@ class AlarmModule(IDotMatrixModule):
         flags = self._flags(enabled=True, weekdays=weekdays)
         self._validate(slot=slot, hour=hour, minute=minute, ring_duration=ring_duration)
         background_color = color_utils.parse_color_rgb(background_color)
+        if self._gif.screen_size is None:
+            raise RuntimeError(
+                "The screen size is not known yet, pass screen_size to IDotMatrixClient, or connect first to let "
+                "the client ask the device.")
 
         # reading and converting the file takes a while, the event loop must not be blocked
         gif_data = await asyncio.to_thread(

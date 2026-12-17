@@ -50,7 +50,8 @@ When it is `None`, `connect` asks the display for it after connecting (`detect_s
 of the display to the time of the computer. A display that does not answer, or reports a screen type the library does
 not support, makes `connect` raise a `RuntimeError`, while the connection stays open. Only `connect` asks: a command
 that connects by itself does not. You can call `await client.detect_screen_size()` yourself, or set
-`client.screen_size` later.
+`client.screen_size` later. Either way the new size counts for every module from then on, also for one you used
+before.
 
 The client does not check a size you give against the display. A wrong size makes pictures too small or cut off. What
 needs the size is in [Screen size](../how-it-works.md#screen-size).
