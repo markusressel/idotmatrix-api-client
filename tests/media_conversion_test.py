@@ -9,7 +9,7 @@ from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util.conversion import convert_file
-from idotmatrix.util.image_utils import ResizeMode, palette_table_size, validate_colors
+from idotmatrix.util.image_utils import ResizeMode, palette_table_size, palettize, validate_colors
 from tests import TestBase
 from tests.gif_module_test import _table_size
 from tests.media_fixtures import GIFS, IMAGES
@@ -300,6 +300,20 @@ class TestColors(TestBase):
             await image.show_image_file(self.picture, colors=300)
 
         connection_manager.send_packets.assert_not_awaited()
+
+    async def test_fewer_colors_keep_the_smooth_scaling_of_a_picture(self):
+        # GIVEN a photo scaled smoothly with all colors, then reduced to 64 colors
+        image = ImageModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+        smooth = await image.convert_image_file(self.picture, png=False)
+        expected = palettize(Image.frombytes("RGB", (64, 64), smooth.data), colors=64).convert("RGB").tobytes()
+
+        # WHEN it is converted with 64 colors, without palletize
+        converted = await image.convert_image_file(self.picture, png=False, colors=64)
+        from_convert_file = convert_file(self.picture, ScreenSize.SIZE_64x64, png=False, colors=64)
+
+        # THEN it is scaled smoothly as well, not pixel by pixel
+        self.assertEqual(expected, converted.data)
+        self.assertEqual(expected, from_convert_file.data)
 
     def test_fewer_colors_reduce_the_colors_of_an_image(self):
         for colors in (2, 8, 64):

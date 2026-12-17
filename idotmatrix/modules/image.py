@@ -104,6 +104,7 @@ class ImageModule(IDotMatrixModule):
         background_color: Tuple[int, int, int],
         colors: int = 256,
         overlay: TextOverlay | None = None,
+        nearest: bool | None = None,
     ) -> bytearray:
         """
         Loads an image from a file, resizes it to the size of the canvas,
@@ -116,6 +117,8 @@ class ImageModule(IDotMatrixModule):
             background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
             colors (int): The number of colors of the palette that `palletize` reduces the image to.
             overlay (TextOverlay, optional): A text that is drawn on top of the image.
+            nearest (bool, optional): Scale pixel by pixel (nearest neighbour) instead of smoothly (Lanczos). None
+                means the same as `palletize`.
         Returns:
             bytearray: A bytearray containing the raw pixel data of the processed image in RGB format, row by row.
         """
@@ -128,7 +131,9 @@ class ImageModule(IDotMatrixModule):
 
             # LANCZOS leads to a more pleasing result for images with high detail,
             # NEAREST is better for pixel-art images, as it preserves the pixel structure.
-            resample_mode = PILImage.Resampling.NEAREST if palletize else PILImage.Resampling.LANCZOS
+            if nearest is None:
+                nearest = palletize
+            resample_mode = PILImage.Resampling.NEAREST if nearest else PILImage.Resampling.LANCZOS
             img = image_utils.resize_image(
                 image=img,
                 canvas_size=canvas_size,
@@ -188,7 +193,8 @@ class ImageModule(IDotMatrixModule):
             display_time (int): Seconds the stored item stays on screen in that cycle. Only used with a slot.
             colors (int): The number of colors of the palette (2 to 256) that `palletize` reduces the image to. The
                 raw upload has the same size either way, with `png` fewer colors make it smaller. Less than 256 reduces
-                the colors even if `palletize` is off.
+                the colors even if `palletize` is off; the image is then still scaled smoothly, only `palletize` scales
+                it pixel by pixel.
             overlay (TextOverlay, optional): A text that is drawn on top of the image, f.e. to label it.
             progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total) while the image
                 is transferred, see `GifModule.upload_gif_file`.
@@ -220,6 +226,8 @@ class ImageModule(IDotMatrixModule):
             ValueError: If an argument is not valid.
         """
         validate_colors(colors)
+        # fewer colors reduce the colors, but only palletize scales pixel by pixel
+        nearest = bool(palletize)
         palletize = palletize or colors < 256
         background_color = color_utils.parse_color_rgb(background_color)
         # reading and converting the file takes a while, the event loop must not be blocked
@@ -232,6 +240,7 @@ class ImageModule(IDotMatrixModule):
             background_color=background_color,
             colors=colors,
             overlay=overlay,
+            nearest=nearest,
         )
         if png:
             pixel_data = await asyncio.to_thread(self._encode_png, pixel_data, palette=palletize, colors=colors)

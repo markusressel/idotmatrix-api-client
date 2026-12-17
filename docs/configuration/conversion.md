@@ -66,8 +66,8 @@ Default: `ResizeMode.FIT` in every method.
 await client.image.show_image_file("panorama.jpg", resize_mode=ResizeMode.FILL)
 ```
 
-Pictures are scaled with a smooth filter (Lanczos), which suits photos. With [`palletize`](#palletize) or fewer than
-256 [`colors`](#colors), they are scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
+Pictures are scaled with a smooth filter (Lanczos), which suits photos. With [`palletize`](#palletize), they are
+scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
 Animations are always scaled pixel by pixel; their frames are only scaled if their size differs from the screen.
 
 `DigitalPictureFrame(client, resize_mode=...)` uses one mode for all its files.
@@ -106,7 +106,8 @@ For a picture it changes three things:
   screen took 4.6 to 4.8 KB instead of 6.6 to 10 KB. A picture of smooth gradients can get larger. As raw pixels it
   has the same size either way.
 
-Fewer than 256 [`colors`](#colors) turn it on for a picture, whatever you pass.
+Fewer than 256 [`colors`](#colors) reduce the colors of a picture to a palette and send it as a PNG with a palette
+without `palletize` too. Only `palletize` scales it pixel by pixel, so a photo with `colors=64` stays smooth.
 
 For an animation it changes nothing, whatever its default: every frame of a GIF has a palette of at most 256
 colors, so the frames are reduced to [`colors`](#colors) colors with `palletize=False` too. The animation methods
@@ -131,8 +132,8 @@ uses few colors anyway, like pixel art, does not get smaller.
 takes the smallest GIF whose colors stay within [`max_color_error`](#max_color_error) of the GIF with 256 colors. If
 none does, it takes the one closest to that. [`shared_palette`](#shared_palette) is ignored then, `"auto"` chooses it.
 
-For a picture, fewer than 256 colors turn on [`palletize`](#palletize). Sent as a PNG, the picture gets smaller; sent
-as raw pixels ([`png=False`](#png)), it keeps its size. `client.image.show_image_file` and `convert_image_file` do not
+For a picture, fewer than 256 colors reduce its colors like [`palletize`](#palletize) does, but it is still scaled
+smoothly. Sent as a PNG, the picture gets smaller; sent as raw pixels ([`png=False`](#png)), it keeps its size. `client.image.show_image_file` and `convert_image_file` do not
 take `"auto"` (it raises a `ValueError`); `store` and `convert_file` use 256 colors for a picture then.
 
 ### png

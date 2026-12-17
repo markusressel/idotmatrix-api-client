@@ -190,10 +190,11 @@ def convert_file(
 
     colors = 256 if colors == AUTO_COLORS else colors
     validate_colors(colors)
-    palletize = bool(palletize) or colors < 256
+    nearest = bool(palletize)
+    palletize = nearest or colors < 256
     pixels = ImageModule._load_image_and_adapt_to_canvas(
         file_path=file_path, canvas_size=(width, height), resize_mode=resize_mode, palletize=palletize,
-        background_color=background, colors=colors, overlay=overlay)
+        background_color=background, colors=colors, overlay=overlay, nearest=nearest)
     if png:
         pixels = ImageModule(connection_manager=None, screen_size=screen_size)._encode_png(
             pixels, palette=palletize, colors=colors)
