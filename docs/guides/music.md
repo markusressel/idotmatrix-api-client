@@ -73,7 +73,7 @@ about every 60 ms. The library does not do this. What exists:
 !!! warning "`send_rhythm` sends raw bytes"
     `client.music_sync.send_rhythm(mode, byteArray)` does not build a command: it ignores `mode` and sends `byteArray`
     to the display exactly as given. What the display does with bytes that are not a command it knows is not known. Use it
-    only with bytes you know.
+    only with bytes you know. Every call issues a Python `UserWarning` that says so.
 
 All methods are listed in the
 [API reference](../reference/api/modules.md#idotmatrix.modules.music_sync.MusicSyncModule).

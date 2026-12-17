@@ -40,8 +40,21 @@ class TestMusicSyncModule(TestBase):
 
     async def test_send_rhythm_forwards_raw_data(self):
         payload = bytearray([1, 2, 3])
-        await self.under_test.send_rhythm(mode=1, byteArray=payload)
+        with self.assertWarns(UserWarning):
+            await self.under_test.send_rhythm(mode=1, byteArray=payload)
         self.connection_manager.send_bytes.assert_awaited_once_with(data=payload, response=False)
+
+    async def test_send_rhythm_warns_that_it_sends_the_bytes_as_they_are(self):
+        # GIVEN bytes that are not a command
+        payload = bytearray([1, 2, 3])
+
+        # WHEN they are sent with send_rhythm
+        with self.assertWarns(UserWarning) as warning:
+            await self.under_test.send_rhythm(mode=1, byteArray=payload)
+
+        # THEN the caller is told that mode is ignored and the bytes go out as they are
+        self.assertIn("as they are", str(warning.warning))
+        self.assertIn("mode", str(warning.warning))
 
     async def test_stop_rythm(self):
         await self.under_test.stop_rythm()
