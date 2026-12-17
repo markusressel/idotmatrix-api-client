@@ -3,8 +3,10 @@ import logging
 from cryptography.fernet import Fernet
 
 from idotmatrix import protocol
+from idotmatrix.connection_manager import ConnectionManager
 from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.protocol import build_command
+from idotmatrix.util.device_material import SLOTS, SlotContents
 
 
 class SystemModule(IDotMatrixModule):
@@ -12,12 +14,24 @@ class SystemModule(IDotMatrixModule):
 
     logging = logging.getLogger(__name__)
 
+    def __init__(self, connection_manager: ConnectionManager, slot_contents: SlotContents | None = None) -> None:
+        """
+        Args:
+            connection_manager: The connection to the device.
+            slot_contents: What is known about the slots, shared with `MaterialsModule`, which learns from
+                `delete_device_data` that the slots are empty. The client passes the one of `client.materials`.
+        """
+        super().__init__(connection_manager=connection_manager)
+        self._slot_contents: SlotContents = {} if slot_contents is None else slot_contents
+
     async def delete_device_data(self):
         """
         Deletes the device data and resets it to defaults.
         """
         data = build_command(protocol.DELETE_MATERIALS, 12, 0, *range(1, 12))
+        self._slot_contents.clear()
         await self._send_bytes(data=data)
+        self._slot_contents.update(dict.fromkeys(SLOTS))
 
     @staticmethod
     def _encrypt_aes(data: bytes, key: bytes) -> bytes:

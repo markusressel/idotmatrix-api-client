@@ -18,7 +18,7 @@ from idotmatrix.util.image_utils import validate_colors
 from idotmatrix.util.overlay import TextOverlay
 from idotmatrix.util.quality import DEFAULT_MAX_COLOR_ERROR
 from idotmatrix.util.device_material import (
-    DEFAULT_DISPLAY_TIME_SECONDS, SLOTS, validate_display_time, validate_slot,
+    DEFAULT_DISPLAY_TIME_SECONDS, SLOTS, SlotContents, validate_display_time, validate_slot,
 )
 
 
@@ -30,15 +30,32 @@ class MaterialsModule(IDotMatrixModule):
     the official app, which deletes the slots and then sends its items one after another.
 
     The module remembers what it stored in which slot (as long as it lives), so storing again only transfers what is new.
+    The other modules of the client that write or delete slots (`GifModule` and `ImageModule` with a `slot`,
+    `GifModule.clear_storage`, `SystemModule.delete_device_data`) share this memory and update it. What the official
+    app or another program does to the slots is not known, see `verify` of `store`.
     """
     logging = logging.getLogger(__name__)
 
-    def __init__(self, connection_manager: ConnectionManager, gif: GifModule, image: ImageModule) -> None:
+    def __init__(
+        self,
+        connection_manager: ConnectionManager,
+        gif: GifModule,
+        image: ImageModule,
+        slot_contents: SlotContents | None = None,
+    ) -> None:
+        """
+        Args:
+            connection_manager: The connection to the device.
+            gif: Sends the animations.
+            image: Sends the pictures.
+            slot_contents: What is known about the slots, shared with the modules that write or delete slots. The
+                client passes the same one to all of them. If not given, the one of `gif` is used.
+        """
         super().__init__(connection_manager=connection_manager)
         self._gif = gif
         self._image = image
         # slot -> what is in it: None for empty, a fingerprint of the stored item, or missing if it is not known
-        self._contents: dict[int, tuple | None] = {}
+        self._contents: SlotContents = gif._slot_contents if slot_contents is None else slot_contents
 
     async def clear(self, slots: Iterable[int] | None = None) -> None:
         """

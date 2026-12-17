@@ -23,6 +23,7 @@ from idotmatrix.modules.system import SystemModule
 from idotmatrix.modules.text import TextModule
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.transport import Transport
+from idotmatrix.util.device_material import SlotContents
 
 
 class IDotMatrixClient:
@@ -78,6 +79,8 @@ class IDotMatrixClient:
         # created once and told about a new screen size, because `materials` and `alarm` use them too
         self._gif: Optional[GifModule] = None
         self._image: Optional[ImageModule] = None
+        # what is known about the slots of the device, shared by the modules that write or delete them
+        self._slot_contents: SlotContents = {}
         self.mac_address = mac_address
 
     @property
@@ -113,13 +116,21 @@ class IDotMatrixClient:
     def _gif_module(self) -> GifModule:
         """The GIF module, also while the screen size is not known (its `screen_size` is None then)."""
         if self._gif is None:
-            self._gif = GifModule(connection_manager=self._connection_manager, screen_size=self._screen_size)
+            self._gif = GifModule(
+                connection_manager=self._connection_manager,
+                screen_size=self._screen_size,
+                slot_contents=self._slot_contents,
+            )
         return self._gif
 
     def _image_module(self) -> ImageModule:
         """The image module, also while the screen size is not known (its `screen_size` is None then)."""
         if self._image is None:
-            self._image = ImageModule(connection_manager=self._connection_manager, screen_size=self._screen_size)
+            self._image = ImageModule(
+                connection_manager=self._connection_manager,
+                screen_size=self._screen_size,
+                slot_contents=self._slot_contents,
+            )
         return self._image
 
     @cached_property
@@ -207,6 +218,7 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
             gif=self.gif,
             image=self.image,
+            slot_contents=self._slot_contents,
         )
 
     @cached_property
@@ -229,6 +241,7 @@ class IDotMatrixClient:
     def system(self) -> SystemModule:
         return SystemModule(
             connection_manager=self._connection_manager,
+            slot_contents=self._slot_contents,
         )
 
     @property

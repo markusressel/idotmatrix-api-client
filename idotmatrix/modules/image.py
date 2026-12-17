@@ -15,7 +15,7 @@ from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import image_utils, color_utils
 from idotmatrix.util.device_material import (
-    DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, convert_display_time, validate_display_time, validate_slot,
+    DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, SlotContents, convert_display_time, validate_display_time, validate_slot,
 )
 from idotmatrix.util.conversion import ConvertedMedia
 from idotmatrix.util.image_utils import validate_colors
@@ -43,9 +43,18 @@ class ImageModule(IDotMatrixModule):
         self,
         connection_manager: ConnectionManager,
         screen_size: ScreenSize,
+        slot_contents: SlotContents | None = None,
     ):
+        """
+        Args:
+            connection_manager: The connection to the device.
+            screen_size: The size of the screen.
+            slot_contents: What is known about the slots, shared with `MaterialsModule`: an image stored in a slot
+                makes the slot unknown there. The client passes the one of `client.materials`.
+        """
         super().__init__(connection_manager=connection_manager)
         self.screen_size = screen_size
+        self._slot_contents: SlotContents = {} if slot_contents is None else slot_contents
 
     async def set_mode(
         self,
@@ -274,6 +283,8 @@ class ImageModule(IDotMatrixModule):
             index=INDEX_SHOW_NOW if slot is None else slot,
             display_time=None if slot is None else display_time,
         )
+        if slot is not None:
+            self._slot_contents.pop(slot, None)  # whatever was in the slot is replaced
         await self._send_packets(packets, response=True, wait_for_ack=True, progress=progress)
 
     async def show_image_pixeldata(
@@ -322,6 +333,8 @@ class ImageModule(IDotMatrixModule):
             index=INDEX_SHOW_NOW if slot is None else slot,
             display_time=None if slot is None else display_time,
         )
+        if slot is not None:
+            self._slot_contents.pop(slot, None)  # whatever was in the slot is replaced
         await self._send_packets(packets, response=True, wait_for_ack=True, progress=progress)
 
     def _create_static_image_data_packets(

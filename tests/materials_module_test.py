@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock
 
 from PIL import Image
 
+from idotmatrix.client import IDotMatrixClient
 from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.modules.materials import MaterialsModule
@@ -306,6 +307,81 @@ class TestMaterialsPlanning(TestBase):
 
         # THEN
         self.assertEqual([0], self._uploads())
+
+
+class TestSlotMemoryOfTheClient(TestBase):
+    """The other modules of the client that write or delete slots tell `client.materials` about it."""
+
+    def setUp(self):
+        super().setUp()
+        self.client = IDotMatrixClient(screen_size=ScreenSize.SIZE_64x64, install_signal_handlers=False)
+        self.connection_manager = AsyncMock()
+        self.client._connection_manager = self.connection_manager
+        self.folder = TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+
+    def _picture(self, name: str, color: int) -> Path:
+        path = Path(self.folder.name) / name
+        Image.new("RGB", (64, 64), (color, 0, 0)).save(path)
+        return path
+
+    def _uploads(self) -> list[int]:
+        """The slots that data was transferred to, in order."""
+        return [call.kwargs["packets"][0][0][15] for call in self.connection_manager.send_packets.await_args_list]
+
+    async def test_files_are_sent_again_after_all_slots_were_deleted(self):
+        files = [self._picture(f"{n}.png", n) for n in range(2)]
+        for delete in (self.client.gif.clear_storage, self.client.system.delete_device_data):
+            with self.subTest(delete=delete.__qualname__):
+                # GIVEN
+                await self.client.materials.store(files, slots=[0, 1])
+                self.connection_manager.send_packets.reset_mock()
+                self.connection_manager.send_bytes.reset_mock()
+
+                # WHEN all slots are deleted without client.materials, and the same files are stored again
+                await delete()
+                await self.client.materials.store(files, slots=[0, 1])
+
+                # THEN they are sent again, and the deleted slots are not deleted a second time
+                self.assertEqual([0, 1], self._uploads())
+                self.connection_manager.send_bytes.assert_awaited_once()
+
+    async def test_a_slot_that_was_written_directly_is_not_trusted(self):
+        file = self._picture("a.png", 1)
+        other = self._picture("b.png", 2)
+        gif = await self.client.gif.convert_gif_file(self._test_data_folder / "demo.gif")
+        writes = {
+            "show_image_file": lambda: self.client.image.show_image_file(other, slot=0),
+            "show_image_data": lambda: self.client.image.show_image_data(other.read_bytes(), slot=0),
+            "upload_gif_file": lambda: self.client.gif.upload_gif_file(self._test_data_folder / "demo.gif", slot=0),
+            "upload_gif_data": lambda: self.client.gif.upload_gif_data(gif.data, slot=0),
+        }
+        for name, write in writes.items():
+            with self.subTest(write=name):
+                # GIVEN
+                await self.client.materials.store([file], slots=[0])
+                await write()
+                self.connection_manager.send_packets.reset_mock()
+
+                # WHEN
+                await self.client.materials.store([file], slots=[0])
+
+                # THEN the file is sent again into the slot that was overwritten
+                self.assertEqual([0], self._uploads())
+
+    async def test_a_slot_that_was_written_directly_is_deleted_if_it_gets_no_file(self):
+        # GIVEN slot 1 is known to be empty, then something is stored in it directly
+        file = self._picture("a.png", 1)
+        await self.client.materials.store([file], slots=[0, 1])
+        await self.client.image.show_image_file(self._picture("b.png", 2), slot=1)
+        self.connection_manager.send_bytes.reset_mock()
+
+        # WHEN
+        await self.client.materials.store([file], slots=[0, 1])
+
+        # THEN
+        self.connection_manager.send_bytes.assert_awaited_once_with(
+            data=bytearray(bytes.fromhex("06000201" "01" "01")), response=True)
 
 
 class TestUploadWithSlot(TestBase):
