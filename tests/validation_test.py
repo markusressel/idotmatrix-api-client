@@ -2,6 +2,7 @@ from unittest.mock import AsyncMock, patch
 
 from idotmatrix.modules.chronograph import ChronographModule
 from idotmatrix.modules.clock import ClockModule
+from idotmatrix.modules.common import CommonModule
 from idotmatrix.modules.countdown import CountdownModule
 from idotmatrix.modules.eco import EcoModule
 from idotmatrix.modules.effect import EffectModule
@@ -70,6 +71,23 @@ class TestModuleValidation(TestBase):
         for rgb in ((256, 0, 0), (0, 256, 0), (0, 0, 256), (-1, 0, 0)):
             with self.subTest(rgb=rgb), self.assertRaises(ValueError):
                 await FullscreenColorModule(self.cm)._show_color_rgb(*rgb)
+
+    async def test_error_messages_use_the_public_names(self):
+        # GIVEN calls with an invalid argument, WHEN they are made, THEN the error names the method and argument the
+        # caller used, not names of the original library (setMode, rgb_values)
+        calls = (
+            (lambda: EffectModule(self.cm).show(style=7, colors=[(1, 2, 3), (4, 5, 6)]), r"show.*\bstyle\b"),
+            (lambda: EffectModule(self.cm).show(style=0, colors=[(1, 2, 3)]), r"show.*\bcolors\b"),
+            (lambda: CountdownModule(self.cm).start(minutes=1, seconds=60), r"start.*\bseconds\b"),
+            (lambda: CountdownModule(self.cm).start(minutes=60), r"start.*\bminutes\b"),
+            (lambda: CommonModule(self.cm).set_brightness(4), r"set_brightness.*\bbrightness_percent\b"),
+        )
+        for call, pattern in calls:
+            with self.subTest(pattern=pattern):
+                with self.assertRaises(ValueError) as raised:
+                    await call()
+                self.assertRegex(str(raised.exception), pattern)
+                self.assertNotRegex(str(raised.exception), r"setMode|setBrightness|rgb_values")
 
     async def test_graffiti_too_many_pixels(self):
         xys = [(0, 0)] * (MAX_PIXEL_LIST_LENGTH + 1)

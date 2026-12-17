@@ -50,11 +50,11 @@ class CountdownModule(IDotMatrixModule):
             seconds (int): seconds to count down from
         """
         if mode not in range(0, 4):
-            raise ValueError("Countdown.setMode expects parameter mode to be between 0 and 3")
+            raise ValueError(f"countdown mode must be between 0 and 3, got: {mode!r}")
         if seconds > 59 or seconds < 0:
-            raise ValueError("Countdown.setMode expects parameter seconds to be between 0 and 59")
+            raise ValueError(f"countdown.start expects seconds to be between 0 and 59, got: {seconds!r}")
         if minutes > 59 or minutes < 0:
-            raise ValueError("Countdown.setMode expects parameter minutes to be between 0 and 59")
+            raise ValueError(f"countdown.start expects minutes to be between 0 and 59, got: {minutes!r}")
 
         data = self._create_payload(
             mode=mode,

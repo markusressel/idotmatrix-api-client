@@ -66,7 +66,8 @@ class CommonModule(IDotMatrixModule):
             brightness_percent (int): Set the brightness in percent.
         """
         if brightness_percent not in range(5, 101):
-            raise ValueError("Common.setBrightness parameter brightness_percent is not in range between 5 and 100")
+            raise ValueError(
+                f"set_brightness expects brightness_percent to be between 5 and 100, got: {brightness_percent!r}")
         data = build_command(protocol.BRIGHTNESS, brightness_percent)
         await self._send_bytes(data=data, response=True)
 
@@ -114,15 +115,15 @@ class CommonModule(IDotMatrixModule):
         minute = time.minute
         second = time.second
         if not (0 <= month <= 12):
-            raise ValueError("Common.setTime parameter month is not in range between 1 and 12")
+            raise ValueError("set_time: the month is not in range between 1 and 12")
         if not (0 <= day <= 31):
-            raise ValueError("Common.setTime parameter day is not in range between 1 and 31")
+            raise ValueError("set_time: the day is not in range between 1 and 31")
         if not (0 <= hour <= 23):
-            raise ValueError("Common.setTime parameter hour is not in range between 0 and 23")
+            raise ValueError("set_time: the hour is not in range between 0 and 23")
         if not (0 <= minute <= 59):
-            raise ValueError("Common.setTime parameter minute is not in range between 0 and 59")
+            raise ValueError("set_time: the minute is not in range between 0 and 59")
         if not (0 <= second <= 59):
-            raise ValueError("Common.setTime parameter second is not in range between 0 and 59")
+            raise ValueError("set_time: the second is not in range between 0 and 59")
 
         return build_command(
             protocol.SET_TIME, year % 100, month, day, datetime(year, month, day).weekday() + 1, hour, minute, second)
