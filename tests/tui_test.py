@@ -387,6 +387,24 @@ class TestApp(AppHelpers, TestBase):
             self.assertEqual("failed", app.connection)
             client.image.show_image_file.assert_not_awaited()
 
+    async def test_the_brightness_is_kept_when_it_cannot_be_sent(self):
+        client = FakeClient(fail=True)
+        app = self._app(client)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("escape")  # closes the list of displays that a failed connection opens
+            await pilot.pause()
+            self.assertEqual("failed", app.connection)
+
+            # WHEN the brightness is lowered without a connection
+            await pilot.press("f5")
+            await pilot.pause()
+
+            # THEN nothing is sent, and the value of the last run stays
+            client.common.set_brightness.assert_not_awaited()
+            self.assertEqual(100, app.brightness)
+        self.assertEqual(100, Session.load(self.session_path).brightness)
+
     async def test_enter_shows_a_picture_on_the_display(self):
         app = self._app()
         async with app.run_test(size=(120, 40)) as pilot:

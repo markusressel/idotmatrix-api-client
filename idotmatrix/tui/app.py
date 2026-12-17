@@ -901,10 +901,10 @@ class IDotMatrixApp(App):
     def set_brightness(self, value: int) -> None:
         """Dims or brightens the display, once the value stopped changing for a moment."""
         value = min(max(value, MIN_BRIGHTNESS), MAX_BRIGHTNESS)
-        self.session.brightness = value
-        self.session.save(self._session_path)
-        self._refresh_device_bars()
-        self.quick("brightness", lambda: self.client.common.set_brightness(value))
+        if self.quick("brightness", lambda: self.client.common.set_brightness(value)):
+            self.session.brightness = value
+            self.session.save(self._session_path)
+        self._refresh_device_bars()  # a bar that was dragged without a connection goes back
 
     def action_dim(self, step: int) -> None:
         self.set_brightness(self.session.brightness + step)
@@ -927,17 +927,19 @@ class IDotMatrixApp(App):
     def brightness(self) -> int:
         return self.session.brightness
 
-    def quick(self, key: str, operation: Callable[[], object]) -> None:
+    def quick(self, key: str, operation: Callable[[], object]) -> bool:
         """
         Runs a small command on the display without the activity bar, f.e. for a slider that is dragged: only the
-        latest operation of a key is sent, and it waits while an upload runs.
+        latest operation of a key is sent, and it waits while an upload runs. Returns False when it is refused
+        because no display is connected.
         """
         if self.connection != "connected" or self.client is None:
             self.show_message("Not connected, press r to try again", "warning")
-            return
+            return False
         self._quick_pending[key] = operation
         if self._quick_worker is None or self._quick_worker.is_finished:
             self._quick_worker = self.run_worker(self._quick_loop(), group="quick")
+        return True
 
     async def _quick_loop(self) -> None:
         while self._quick_pending:

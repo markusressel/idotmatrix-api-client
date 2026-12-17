@@ -27,7 +27,8 @@ all". It also has the commands of textual, like "Theme" to change the colors. `q
 
 !!! note "The brightness bar shows what was set last"
     The display doesn't tell its brightness. The bar starts with the value you set in the last run, and the power
-    button starts at "on". Nothing is sent until you change them.
+    button starts at "on". Nothing is sent until you change them. Without a connection the bar doesn't move: the
+    brightness can only be changed while a display is connected.
 
 ## The display
 
