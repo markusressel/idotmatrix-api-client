@@ -236,8 +236,8 @@ cat.duration_per_frame_in_ms = 50
 frame = DigitalPictureFrame(client, images=[cat, "photo.jpg"])
 ```
 
-The digital picture frame takes a list of files and can watch folders as well. It runs on Linux only for now, see
-[Install](../getting-started/install.md#bluetooth).
+The digital picture frame takes a list of files and can watch folders as well, see
+[Digital picture frame](../guides/picture-frame.md).
 
 ### overlay
 

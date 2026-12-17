@@ -1,9 +1,12 @@
 import asyncio
+import importlib
+import sys
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import idotmatrix.apps
 from idotmatrix.apps.digital_picture_frame import DigitalPictureFrame, PictureFrameGif, PictureFrameImage
 from tests import TestBase
 
@@ -400,3 +403,50 @@ class TestSlideshow(DigitalPictureFrameTestBase):
 
         await listener.on_connected()
         self.assertTrue(self.frame.is_slideshow_running())
+
+
+class TestWithoutInotify(TestBase):
+    """macOS and Windows have no inotify: importing watchdog's inotify observer fails there."""
+
+    def _import_without_inotify(self):
+        name = "idotmatrix.apps.digital_picture_frame"
+        original = sys.modules[name]
+        self.addCleanup(setattr, idotmatrix.apps, "digital_picture_frame", original)
+        # None in sys.modules makes the import raise ImportError, as the missing inotify does on those systems
+        modules = patch.dict(sys.modules, {"watchdog.observers.inotify": None})
+        modules.start()
+        self.addCleanup(modules.stop)
+        sys.modules.pop(name)
+        return importlib.import_module(name)
+
+    def test_module_can_be_imported(self):
+        # GIVEN a system without inotify
+        # WHEN the picture frame is imported
+        module = self._import_without_inotify()
+
+        # THEN it is there
+        self.assertTrue(hasattr(module, "DigitalPictureFrame"))
+
+    async def test_polling_watcher_works(self):
+        # GIVEN a system without inotify and a picture frame on it
+        module = self._import_without_inotify()
+        frame = module.DigitalPictureFrame(device_client=_client())
+        with TemporaryDirectory() as folder:
+            # WHEN a folder is watched with the polling watcher
+            frame.watch_folder(folder, observer_type=module.FileObserverType.POLLING)
+
+            # THEN it watches the folder
+            self.assertEqual(1, len(frame._filesystem_observers))
+            for observer in frame._filesystem_observers:
+                observer.stop()
+                observer.join(timeout=2)
+
+    async def test_inotify_watcher_raises(self):
+        # GIVEN a system without inotify and a picture frame on it
+        module = self._import_without_inotify()
+        frame = module.DigitalPictureFrame(device_client=_client())
+        with TemporaryDirectory() as folder:
+            # WHEN a folder is watched with inotify
+            # THEN the missing inotify raises
+            with self.assertRaises(ImportError):
+                frame.watch_folder(folder, observer_type=module.FileObserverType.INOTIFY)

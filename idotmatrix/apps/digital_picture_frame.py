@@ -8,7 +8,7 @@ from pathlib import Path
 from random import shuffle
 from typing import List
 
-from watchdog.observers.inotify import InotifyObserver
+from watchdog.observers.api import BaseObserver
 from watchdog.observers.polling import PollingObserver
 
 from idotmatrix.client import IDotMatrixClient
@@ -16,7 +16,7 @@ from idotmatrix.connection_manager import ConnectionListener
 from idotmatrix.util.file_watch import ImageFileEventHandler
 from idotmatrix.util.image_utils import ResizeMode
 
-FilesystemObserver = InotifyObserver | PollingObserver
+FilesystemObserver = BaseObserver
 
 IMAGE_FILE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 ANIMATION_FILE_EXTENSIONS = {".gif"}
@@ -151,7 +151,10 @@ class DigitalPictureFrame:
         Args:
             folders (List[PathLike | str]): The folders to watch.
             recursive (bool): Whether to watch subdirectories recursively. Defaults to False.
-            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY.
+            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY,
+                which exists on Linux only; use FileObserverType.POLLING on other systems.
+        Raises:
+            ImportError: If observer_type is FileObserverType.INOTIFY on a system without inotify (macOS, Windows).
         """
         if not isinstance(folders, list):
             raise ValueError("Folders must be a list of PathLike or str.")
@@ -172,7 +175,10 @@ class DigitalPictureFrame:
         Args:
             folder (PathLike | str): The folder to watch.
             recursive (bool): Whether to watch subdirectories recursively. Defaults to False.
-            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY.
+            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY,
+                which exists on Linux only; use FileObserverType.POLLING on other systems.
+        Raises:
+            ImportError: If observer_type is FileObserverType.INOTIFY on a system without inotify (macOS, Windows).
         """
         if not isinstance(folder, (PathLike, str)):
             raise ValueError("Folder must be of type PathLike or str.")
@@ -488,6 +494,8 @@ class DigitalPictureFrame:
 
         for directory in source_directories:
             if observer_type == FileObserverType.INOTIFY:
+                # imported here: inotify only exists on Linux, the import fails on macOS and Windows
+                from watchdog.observers.inotify import InotifyObserver
                 observer = InotifyObserver()
             elif observer_type == FileObserverType.POLLING:
                 observer = PollingObserver()

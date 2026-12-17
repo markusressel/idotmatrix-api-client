@@ -4,11 +4,6 @@
 folders one after another, notices new and deleted files in watched folders, and gets through a lost connection on its
 own. This guide sets one up from start to end.
 
-!!! note "Linux only"
-    `idotmatrix.apps.digital_picture_frame` imports the inotify file watcher of
-    [watchdog](https://github.com/gorakhargosh/watchdog), which only exists on Linux. On macOS and Windows the import
-    fails, also when you only use the polling watcher.
-
 ## A slideshow of a folder
 
 ```python
@@ -135,9 +130,10 @@ one item, which is not sent again (see [What is shown](#what-is-shown)). A file 
 removed from the list; a file that cannot be shown for another reason (e.g. one that is still being copied) is skipped,
 logged, and tried again in the next round.
 
-The watcher is inotify by default, which reports changes at once. `observer_type=FileObserverType.POLLING` (from
-`idotmatrix.apps.digital_picture_frame`) checks the folder regularly instead, which also works on network shares, where
-inotify sees nothing.
+The watcher is inotify by default, which reports changes at once. Inotify only exists on Linux: on macOS and Windows,
+`watch_folder` with it raises an `ImportError`. `observer_type=FileObserverType.POLLING` (from
+`idotmatrix.apps.digital_picture_frame`) checks the folder regularly instead. It works on every system, and also on
+network shares, where inotify sees nothing.
 
 `stop_slideshow()` does not stop the watchers: when the program goes on after it, they keep changing the list.
 
