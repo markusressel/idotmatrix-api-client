@@ -26,7 +26,9 @@ class SystemModule(IDotMatrixModule):
 
     async def delete_device_data(self):
         """
-        Deletes the device data and resets it to defaults.
+        Deletes the pictures and animations in all 12 slots of the device. Nothing else is deleted or reset: this is
+        the same command as `MaterialsModule.clear()` without arguments and `GifModule.clear_storage()`.
+        `MaterialsModule` of the same client learns that all slots are empty.
         """
         data = build_command(protocol.DELETE_MATERIALS, 12, 0, *range(1, 12))
         self._slot_contents.clear()

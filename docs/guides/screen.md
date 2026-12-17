@@ -142,7 +142,7 @@ await client.system.delete_device_data()
 await client.gif.clear_storage()
 ```
 
-Despite its name and its description in the code, `client.system.delete_device_data()` does not reset any setting: it
+Despite its name, `client.system.delete_device_data()` does not reset any setting: it
 sends the command that deletes slots 0 to 11. `client.gif.clear_storage()` sends the same command, and so does
 `client.materials.clear()` without arguments.
 
