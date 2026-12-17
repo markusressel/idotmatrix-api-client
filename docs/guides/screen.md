@@ -160,7 +160,7 @@ All three tell `client.materials` that the slots are empty, so a following `stor
 await client.common.set_password(123456)
 ```
 
-`set_password` takes the password as a number of 6 digits, from 0 to 999999. The client does not check the range. What
+`set_password` takes the password as a number of 6 digits, from 0 to 999999. Other numbers raise a `ValueError`. What
 happens on the display afterwards was not tried:
 
 - According to the official app, it asks for the password when the display reports `password_protected`, and sends

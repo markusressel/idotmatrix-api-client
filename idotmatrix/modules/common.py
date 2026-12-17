@@ -144,7 +144,12 @@ class CommonModule(IDotMatrixModule):
 
         Args:
             password (int): Password.
+
+        Raises:
+            ValueError: If the password is not between 0 and 999999.
         """
+        if not 0 <= password <= 999999:
+            raise ValueError(f"set_password expects password to be between 0 and 999999, got: {password!r}")
         pwd_high = (password // 10000) % 256
         pwd_mid = (password // 100) % 100 % 256
         pwd_low = password % 100 % 256

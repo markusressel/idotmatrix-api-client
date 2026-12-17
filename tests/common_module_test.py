@@ -131,6 +131,21 @@ class TestCommonModule(TestBase):
         await self._module().set_password(1)
         self._assert_sent([8, 0, 4, 2, 1, 0, 0, 1], False)
 
+    async def test_set_password_accepts_six_digits(self):
+        await self._module().set_password(999999)
+        self._assert_sent([8, 0, 4, 2, 1, 99, 99, 99], False)
+
+    async def test_set_password_rejects_numbers_that_are_not_six_digits(self):
+        # GIVEN numbers outside 000000 to 999999, which used to be folded into other passwords (-1 became ff 63 63)
+        for password in (-1, 1000000, 25600000):
+            with self.subTest(password=password):
+                module = self._module()
+
+                # WHEN one is set THEN it is refused with the range, and nothing is sent
+                with self.assertRaisesRegex(ValueError, "between 0 and 999999"):
+                    await module.set_password(password)
+                self.connection_manager.send_bytes.assert_not_awaited()
+
     async def test_reset(self):
         module = self._module()
         await module.reset()
