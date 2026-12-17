@@ -1,0 +1,135 @@
+/*
+ * The colors of the site, taken from the terminal UI: its default theme is textual's "nord" (DEFAULT_THEME in
+ * idotmatrix/tui/settings.py), with background #2E3440, surface #3B4252, panel #434C5E, foreground #D8DEE9, primary
+ * #88C0D0 and secondary #81A1C1. The dark scheme is the terminal UI itself, the light one the same colors on Nord's
+ * light gray (#ECEFF4). The body text has 9:1 in the dark scheme and 10:1 in the light one, links at least 5:1
+ * (WCAG AA asks for 4.5:1) on the page and on code.
+ */
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 220;
+  /* background */
+  --md-default-bg-color: #2e3440;
+  --md-default-bg-color--light: #2e3440b3;
+  --md-default-bg-color--lighter: #2e34404d;
+  --md-default-bg-color--lightest: #2e34401f;
+  /* foreground */
+  --md-default-fg-color: #d8dee9;
+  /* a muted foreground, 5:1 on the background */
+  --md-default-fg-color--light: #9aa5b8;
+  --md-default-fg-color--lighter: #9aa5b880;
+  --md-default-fg-color--lightest: #9aa5b829;
+  --md-typeset-color: #d8dee9;
+  /* primary, the color of the selected row and the keys of the footer: 6.2:1, 5:1 on code */
+  --md-typeset-a-color: #88c0d0;
+  /* surface, the header of the terminal UI */
+  --md-primary-fg-color: #3b4252;
+  --md-primary-fg-color--light: #434c5e;
+  --md-primary-fg-color--dark: #2e3440;
+  --md-primary-bg-color: #eceff4;
+  --md-primary-bg-color--light: #9aa5b8;
+  /* secondary */
+  --md-accent-fg-color: #81a1c1;
+  --md-accent-fg-color--transparent: #88c0d01f;
+  --md-code-bg-color: #3b4252;
+  --md-code-fg-color: #d8dee9;
+  --md-footer-bg-color: #3b4252;
+  --md-footer-bg-color--dark: #2e3440;
+  --md-footer-fg-color: #eceff4;
+  --md-footer-fg-color--light: #9aa5b8;
+  --md-footer-fg-color--lighter: #9aa5b8;
+  /* panel, the borders of the panes */
+  --md-typeset-table-color: #4c566a;
+  --md-admonition-bg-color: #3b4252;
+}
+
+/* the theme makes the headings of the dark scheme pure white */
+[data-md-color-scheme="slate"] .md-typeset :is(h1, h2, h3, h4, h5, h6),
+[data-md-color-scheme="slate"] .md-header__title {
+  color: #eceff4;
+}
+
+[data-md-color-scheme="default"] {
+  /* Nord's light gray (snow storm) */
+  --md-default-bg-color: #eceff4;
+  --md-default-bg-color--light: #eceff4b3;
+  --md-default-bg-color--lighter: #eceff44d;
+  --md-default-bg-color--lightest: #eceff41f;
+  /* the background of the dark scheme as text */
+  --md-default-fg-color: #2e3440;
+  --md-default-fg-color--light: #4c566a;
+  --md-typeset-color: #2e3440;
+  /* primary (#88C0D0), darker for 5:1 on the light gray and on code */
+  --md-typeset-a-color: #36687a;
+  --md-primary-fg-color: #e5e9f0;
+  --md-primary-fg-color--light: #f2f4f8;
+  --md-primary-fg-color--dark: #d8dee9;
+  --md-primary-bg-color: #2e3440;
+  --md-primary-bg-color--light: #4c566a;
+  --md-accent-fg-color: #2f6577;
+  --md-accent-fg-color--transparent: #36687a1a;
+  --md-code-bg-color: #e5e9f0;
+  --md-code-fg-color: #2e3440;
+  --md-footer-bg-color: #e5e9f0;
+  --md-footer-bg-color--dark: #d8dee9;
+  --md-footer-fg-color: #2e3440;
+  --md-footer-fg-color--light: #4c566a;
+  --md-footer-fg-color--lighter: #4c566a;
+  --md-typeset-table-color: #c7cfdb;
+}
+
+/* the header ends in a plain line instead of a shadow, like the header of the terminal UI */
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--md-typeset-table-color);
+}
+
+/* the light header in the gray of the scheme, not the white of the theme */
+[data-md-color-scheme="default"] .md-header {
+  background-color: var(--md-primary-fg-color);
+}
+
+/* tables and code blocks with a rounded border, like the panes of the terminal UI */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+}
+
+/*
+ * The page shown in the navigation, in the color of the selected row. Only its color and corners: the theme draws the
+ * box with its own padding, and a margin moved it out of line on wide screens.
+ */
+.md-nav__link--active {
+  color: var(--md-typeset-a-color);
+  border-radius: 4px;
+}
+
+/* a link that terms.js made keeps its color, with a dotted line until it is hovered */
+.md-typeset a.idm-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset a.idm-term:hover {
+  text-decoration-style: solid;
+}
+
+/* the terms of a definition list stand out from their text, as the bold names of a list do */
+.md-typeset dt {
+  font-weight: 600;
+}
+
+/* keys, as the footer of the terminal UI shows them */
+.md-typeset kbd {
+  color: var(--md-typeset-a-color);
+}
+
+/* the API reference: a little space between the members, which mkdocstrings puts close together */
+.md-typeset .doc-object + .doc-object {
+  margin-top: 1.5em;
+}
