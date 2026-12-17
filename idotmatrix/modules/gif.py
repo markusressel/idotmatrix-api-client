@@ -86,8 +86,9 @@ class GifModule(IDotMatrixModule):
         Args:
             file_path (str): path to the image file
             resize_mode (ResizeMode): The mode to resize the image.
-            palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
-                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
+            palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
+                reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
+                Defaults to True.
             background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
                 GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
@@ -95,7 +96,7 @@ class GifModule(IDotMatrixModule):
             colors (int | str): The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
                 upload smaller and
                 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
-                rougher colors. Less than 256 reduces the colors even if `palletize` is off.
+                rougher colors.
             max_size_kb (int, optional): The most the converted GIF may have, which is what is transferred (a large
                 one takes 10 s or more). If it is bigger, quality is given up until it fits, in this order: frames
                 (every 2nd, 3rd, ... frame, the animation takes as long as before), then colors (down to 8). With
@@ -159,8 +160,9 @@ class GifModule(IDotMatrixModule):
         Args:
             file_path (str): path to the image file
             resize_mode (ResizeMode): The mode to resize the image.
-            palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
-                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
+            palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
+                reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
+                Defaults to True.
             background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
                 GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
@@ -171,7 +173,7 @@ class GifModule(IDotMatrixModule):
             colors (int | str): The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
                 upload smaller and
                 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
-                rougher colors. Less than 256 reduces the colors even if `palletize` is off.
+                rougher colors.
             max_size_kb (int, optional): The most the converted GIF may have, which is what is transferred (a large
                 one takes 10 s or more). If it is bigger, quality is given up until it fits, in this order: frames
                 (every 2nd, 3rd, ... frame, the animation takes as long as before), then colors (down to 8). With
@@ -299,7 +301,7 @@ class GifModule(IDotMatrixModule):
                 - ResizeMode.FILL: Resize to fill the canvas, may crop the image.
                 - ResizeMode.STRETCH: Stretch the image to fit the canvas, may distort the image.
                 - ResizeMode.CROP: Crop the image to fit the canvas without resizing.
-            palletize (bool): Whether to convert the image to a color palette. Defaults to True.
+            palletize (bool): Has no effect, every frame gets a palette of at most `colors` colors.
             background_color (Tuple[int, int, int]): Background color to fill transparent pixels.
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).
             colors (int): The number of colors of the palette (2 to 256).

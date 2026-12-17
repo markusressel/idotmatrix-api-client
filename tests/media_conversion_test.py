@@ -182,6 +182,22 @@ class TestConversionOfVariedMedia(TestBase):
         self.assertEqual([60, 150, 70], kept_durations)
         self.assertEqual(sum(durations), sum(kept_durations))
 
+    def test_palletize_does_not_change_an_animation(self):
+        # every frame of a GIF needs a palette of at most 256 colors, so there is nothing palletize=False could keep
+        for name in GIFS:
+            with self.subTest(gif=name):
+                module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+
+                # WHEN
+                results = [
+                    module._load_gif_and_adapt_to_canvas(
+                        file_path=self._gif(name), canvas_size=64, resize_mode=ResizeMode.FIT, palletize=palletize)
+                    for palletize in (True, False)
+                ]
+
+                # THEN
+                self.assertEqual(results[0], results[1])
+
     def test_a_gif_without_palette_reduction_is_valid_too(self):
         for name in GIFS:
             with self.subTest(gif=name):

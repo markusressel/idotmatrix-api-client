@@ -108,8 +108,9 @@ For a picture it changes three things:
 
 Fewer than 256 [`colors`](#colors) turn it on for a picture, whatever you pass.
 
-For an animation it currently changes nothing, whatever its default: every frame of a GIF needs a palette, so the
-frames are reduced to [`colors`](#colors) colors with `palletize=False` too. This is a bug.
+For an animation it changes nothing, whatever its default: every frame of a GIF has a palette of at most 256
+colors, so the frames are reduced to [`colors`](#colors) colors with `palletize=False` too. The animation methods
+take it so that calls that pass it keep working.
 
 ### colors
 
