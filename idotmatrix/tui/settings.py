@@ -13,7 +13,7 @@ from idotmatrix.util.overlay import POSITIONS, TextOverlay
 logging = logging.getLogger(__name__)
 
 COLOR_CHOICES = ("auto", "256", "128", "64", "32", "16")
-RESIZE_CHOICES = ("fit", "fill", "stretch", "crop")
+RESIZE_CHOICES = tuple(mode.value for mode in ResizeMode)
 LABEL_CHOICES = ("none", "name", "text")
 FORMAT_CHOICES = ("png", "raw")
 PALETTE_CHOICES = ("auto", "on", "off")

@@ -137,7 +137,7 @@ file, and the preview converts the file again.
 |---|---|---|---|---|
 | Colors | `auto`, `256`, `128`, `64`, `32`, `16` | `auto` | [`colors`](conversion.md#colors) | `colors`: the same, as text (`"64"`) |
 | Largest GIF in KB | a whole number from 1, or empty | empty (no limit) | [`max_size_kb`](conversion.md#max_size_kb) | `max_size_kb`: a number, or `null` |
-| Scale | `fit`, `fill`, `stretch`, `crop` | `fill` | [`resize_mode`](conversion.md#resize_mode) | `resize_mode`: the same |
+| Scale | `fit`, `fill`, `stretch` | `fill` | [`resize_mode`](conversion.md#resize_mode) | `resize_mode`: the same |
 | Pictures are sent as | `png`, `raw` | `png` | [`png`](conversion.md#png) | `image_format`: the same |
 | Reduce to a palette | `auto`, `on`, `off` | `auto` | [`palletize`](conversion.md#palletize) | `palette`: the same |
 | One palette for all frames | on, off | off | [`shared_palette`](conversion.md#shared_palette) | `shared_palette`: `true`, `false` |
@@ -154,10 +154,6 @@ Largest GIF in KB
 :   The most a converted animation may have. Frames are dropped first (only every second, third, fourth, sixth or
     eighth frame is kept), then colors (down to 8), until it fits. If it never fits, the smallest try is sent. Only
     for animations.
-
-!!! warning "Scale `crop` doesn't work"
-    `crop` is in the list of Scale, but no conversion knows it: with it, the preview, every upload and every storing
-    in slots fail with the message `'CROP'`. Choose one of the other three.
 
 Scale
 :   How a file that doesn't have the shape of the screen is fitted: `fit` shows all of it with bars (in the

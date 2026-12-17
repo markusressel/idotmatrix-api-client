@@ -20,7 +20,7 @@ except ImportError:
 from idotmatrix.tui import convert
 from idotmatrix.tui.files import files_in, list_folder, natural_key
 from idotmatrix.tui.scanner import Found
-from idotmatrix.tui.settings import KnownDevice, Options, Session
+from idotmatrix.tui.settings import RESIZE_CHOICES, KnownDevice, Options, Session
 
 
 def _make_pictures(folder: Path) -> None:
@@ -77,6 +77,24 @@ class TestSettings(TestBase):
         self.assertEqual("pic", options.overlay_for("/some/pic.gif").text)
         self.assertIsNone(Options().overlay_for("pic.gif"))
         self.assertEqual("hello", Options(label="text", label_text="hello").overlay_for("pic.gif").text)
+
+    def test_every_scale_of_the_options_dialog_converts(self):
+        for choice in RESIZE_CHOICES:
+            with self.subTest(choice):
+                # GIVEN a scale that the options dialog offers
+                options = Options(resize_mode=choice)
+
+                # WHEN it is turned into the argument of the conversion
+                # THEN the library knows it
+                self.assertEqual(choice, options.resize.value)
+
+    def test_a_scale_the_conversion_does_not_know_falls_back_to_fill(self):
+        # GIVEN a session file of an older version with the scale "crop"
+        # WHEN it is read
+        options = Options(resize_mode="crop")
+
+        # THEN the default is used
+        self.assertEqual("fill", options.resize_mode)
 
 
 class TestFiles(TestBase):
