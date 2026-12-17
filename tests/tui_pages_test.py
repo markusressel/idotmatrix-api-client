@@ -112,6 +112,14 @@ class TestFeatures(TestBase):
         self.assertIn("slots", delete.confirm)
         self.assertNotIn("reset", delete.confirm.lower())
 
+    def test_the_help_of_the_scoreboard_tells_the_limit_of_the_24x48(self):
+        # GIVEN the scoreboard, whose form stops at 99 on the 24x48
+        scoreboard = next(feature for feature in FEATURES if feature.id == "scoreboard")
+
+        # WHEN its help is read
+        # THEN it does not promise 999 on every display
+        self.assertIn("99 on the 24x48", scoreboard.help)
+
     def test_saved_values_are_used_if_they_still_fit(self):
         feature = Feature("f", "F", "", fields=(Field("n", "N", "int", 5, low=0, high=9),
                                                 Field("c", "C", "choice", 1, choices=(("a", 1), ("b", 2)))))
