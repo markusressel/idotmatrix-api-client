@@ -243,6 +243,16 @@ class TestConnectionManager(TestBase):
         with self.assertRaises(AssertionError):
             await under_test.connect_by_discovery()
 
+    async def test_connect_by_discovery_without_devices_raises_a_runtime_error(self):
+        # GIVEN no display in range
+        under_test = self.create()
+        under_test.discover_devices = AsyncMock(return_value=[])
+
+        # WHEN connecting by discovery
+        # THEN a normal exception is raised (that is still an AssertionError for older code)
+        with self.assertRaises(RuntimeError):
+            await under_test.connect_by_discovery()
+
     async def test_connect_by_address(self):
         under_test = self.create()
 

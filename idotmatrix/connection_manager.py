@@ -60,6 +60,13 @@ class CommandRejectedError(Exception):
     """The device rejected the arguments of a command."""
 
 
+class DeviceNotFoundError(RuntimeError, AssertionError):
+    """
+    No iDotMatrix device was found by the search. It is a `RuntimeError`; it is also an `AssertionError`, which was
+    raised before, so code that catches that keeps working.
+    """
+
+
 class ConnectionManager:
     logging = logging.getLogger(__name__)
 
@@ -209,7 +216,7 @@ class ConnectionManager:
         Returns:
             str: The address of the connected device
         Raises:
-            AssertionError: If no iDotMatrix devices are found during discovery.
+            DeviceNotFoundError: If no iDotMatrix devices are found during discovery.
         """
         devices = await self.discover_devices()
         if devices:
@@ -218,7 +225,7 @@ class ConnectionManager:
             self.set_address(device)
             await self.connect()
             return device
-        raise AssertionError(
+        raise DeviceNotFoundError(
             "No iDotMatrix devices found. Please ensure the device is powered on, in range, and not connected to another device.")
 
     async def connect(self) -> None:

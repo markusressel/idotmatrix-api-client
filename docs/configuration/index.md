@@ -67,7 +67,8 @@ client = IDotMatrixClient(mac_address="AA:BB:CC:DD:EE:FF")
 ```
 
 Without an address, `connect` searches for about 5 seconds for displays whose advertised name starts with `IDM-` and
-connects to the first one it finds (not the nearest one). It raises an `AssertionError` if there is none. A command
+connects to the first one it finds (not the nearest one). It raises a `DeviceNotFoundError` (a `RuntimeError`, from
+`idotmatrix.connection_manager`) if there is none. A command
 that finds no connection searches the same way. How to find the address is in
 [First steps](../getting-started/first-steps.md#connect).
 
