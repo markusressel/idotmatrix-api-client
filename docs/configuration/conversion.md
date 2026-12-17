@@ -45,9 +45,9 @@ that fit the file, the others are ignored. `store` converts an animation like `u
 `show_image_file`. `set_alarm` converts its picture like `upload_gif_file` with the defaults, also when it is a still
 picture.
 
-A method that sends checks `slot` and `display_time` first, and the conversion checks `colors`, `max_size_kb` and
-`background_color`. An invalid value raises a `ValueError` before anything is sent. `store` checks `slots`,
-`display_time` and all conversion options first, before it empties a slot: see
+A method that sends checks `slot` and `display_time` first, and the conversion checks `colors`, `max_size_kb`,
+`duration_per_frame_in_ms` and `background_color`. An invalid value raises a `ValueError` before anything is sent.
+`store` checks `slots`, `display_time` and all conversion options first, before it empties a slot: see
 [When a call fails](../guides/slots.md#when-a-call-fails).
 
 ### resize_mode

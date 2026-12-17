@@ -308,7 +308,7 @@ class GifModule(IDotMatrixModule):
             palletize (bool): Has no effect, every frame gets a palette of at most `colors` colors.
             background_color (Tuple[int, int, int]): The color of the parts of the canvas the frames do not cover
                 and of transparent pixels.
-            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, see `upload_gif_file`.
             colors (int): The number of colors of the palette (2 to 256).
             max_size_kb (int, optional): The size the GIF may have at most, see `upload_gif_file`.
             overlay (TextOverlay, optional): A text that is drawn on top of every frame.
