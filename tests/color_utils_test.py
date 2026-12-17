@@ -10,6 +10,14 @@ class TestColorUtils(TestBase):
     def test_none(self):
         self.assertIsNone(color_utils.parse_color_rgb(None))
 
+    def test_css_string(self):
+        self.assertEqual((255, 128, 0), color_utils.parse_color_rgb("rgb(255, 128, 0)"))
+
+    def test_css_string_out_of_range(self):
+        for value in ("rgb(300, 0, 0)", "rgb(0, 256, 0)", "rgba(0, 0, 999, 1)"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                color_utils.parse_color_rgb(value)
+
     def test_int(self):
         self.assertEqual((0x12, 0x34, 0x56), color_utils.parse_color_rgb(0x123456))
 

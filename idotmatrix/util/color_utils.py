@@ -40,6 +40,9 @@ def parse_color_rgb(color: Tuple[int, int, int] | int | str) -> Tuple[int, int, 
                 raise ValueError(
                     "Invalid color string. Use hex format (#RRGGBB), '0xRRGGBB', or a named color."
                 )
+            # PIL takes the numbers of rgb() strings as they are, f.e. rgb(300, 0, 0)
+            if not all(0 <= c < 256 for c in color):
+                raise ValueError(f"Color values must be between 0 and 255, got: {color!r}")
     elif isinstance(color, tuple):
         if len(color) != 3:
             raise ValueError("Color tuple must contain three integers (r, g, b)")
