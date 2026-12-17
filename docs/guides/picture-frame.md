@@ -48,7 +48,8 @@ What the parts do:
   [Folders](#folders).
 - `start_slideshow()` starts the slideshow in a task of its own and returns that task right away. The script does not
   call `connect`: the first command of the slideshow connects the client.
-- `stop_slideshow()` stops it, shows the clock (without the date) and closes the connection.
+- `stop_slideshow()` stops it and the watchers of the folders, shows the clock (without the date) and closes the
+  connection.
 
 The slideshow has no signal handling of its own: the program decides how it ends, and calls `stop_slideshow()`.
 `install_signal_handlers=False` leaves Ctrl+C and SIGTERM to the handlers of the script, see
@@ -135,7 +136,8 @@ The watcher is inotify by default, which reports changes at once. Inotify only e
 `idotmatrix.apps.digital_picture_frame`) checks the folder regularly instead. It works on every system, and also on
 network shares, where inotify sees nothing.
 
-`stop_slideshow()` does not stop the watchers: when the program goes on after it, they keep changing the list.
+The watchers run in threads of their own and hand each change to the event loop, so the list only changes between two
+steps of the slideshow. `stop_slideshow()` stops the watchers; to watch the folders again, call `watch_folder` again.
 
 ## Change the list by hand
 

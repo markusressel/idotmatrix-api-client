@@ -108,6 +108,9 @@ class DigitalPictureFrame:
 
         self._is_paused: bool = False
 
+        # the event loop that the frame runs in, the watchers of folders hand their changes to it
+        self._event_loop: asyncio.AbstractEventLoop | None = None
+
     def _setup_connection_listener(self):
         """
         Due to the device not beeing the most stable, and the connection also being lost sometimes,
@@ -288,6 +291,7 @@ class DigitalPictureFrame:
         if interval is not None:
             self.set_interval(interval)
 
+        self._remember_event_loop()
         self._slideshow_task = self._start_slideshow_task()
         await asyncio.sleep(0)
         return self._slideshow_task
@@ -310,12 +314,16 @@ class DigitalPictureFrame:
 
     async def stop_slideshow(self):
         """
-        Stops the slideshow.
+        Stops the slideshow and the watchers of folders, shows the clock and disconnects.
+
+        Folders that were watched are no longer watched afterwards; call `watch_folder` again to watch them.
         """
         if self._slideshow_task:
             self.logging.info("Stopping slideshow")
             self._slideshow_task.cancel()
             self._slideshow_task = None
+
+        await self._stop_file_observers()
 
         # we don't have a way to know what the device was showing before the slideshow started,
         # so we simply show the clock
@@ -483,6 +491,20 @@ class DigitalPictureFrame:
 
         self.logging.info(f"Added folder to watchlist: {folder}")
 
+    def _remember_event_loop(self):
+        try:
+            self._event_loop = asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+
+    async def _stop_file_observers(self):
+        observers, self._filesystem_observers = self._filesystem_observers, []
+        for observer in observers:
+            observer.stop()
+        for observer in observers:
+            # join blocks until the thread has ended, so it waits in a thread of its own
+            await asyncio.to_thread(observer.join, 5)
+
     def _setup_file_observers(
         self,
         observer_type: FileObserverType,
@@ -491,6 +513,24 @@ class DigitalPictureFrame:
         file_filter: re.Pattern | None = None,
     ) -> List[FilesystemObserver]:
         observers = []
+
+        self._remember_event_loop()
+
+        def in_event_loop(callback):
+            """
+            The watchers call back in a thread of their own, while the slideshow task uses the list in the event loop:
+            the change is handed to the event loop, so that it never happens in the middle of a step of the slideshow.
+            """
+
+            def call(*args):
+                loop = self._event_loop
+                if loop is None or loop.is_closed():
+                    # no event loop has run the frame yet: nothing else uses the list
+                    callback(*args)
+                else:
+                    loop.call_soon_threadsafe(callback, *args)
+
+            return call
 
         for directory in source_directories:
             if observer_type == FileObserverType.INOTIFY:
@@ -508,9 +548,9 @@ class DigitalPictureFrame:
 
             event_handler = ImageFileEventHandler(
                 file_filter=file_filter,
-                on_created=self._add_image_file,
-                on_deleted=lambda x: self.remove_image(x),
-                on_moved=on_file_moved
+                on_created=in_event_loop(self._add_image_file),
+                on_deleted=in_event_loop(self.remove_image),
+                on_moved=in_event_loop(on_file_moved),
             )
 
             observer.schedule(event_handler, str(directory), recursive=recursive)

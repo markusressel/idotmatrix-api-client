@@ -1,13 +1,16 @@
 import asyncio
 import importlib
 import sys
+import threading
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from watchdog.events import FileCreatedEvent, FileDeletedEvent, FileMovedEvent
+
 import idotmatrix.apps
-from idotmatrix.apps.digital_picture_frame import DigitalPictureFrame, PictureFrameGif, PictureFrameImage
+from idotmatrix.apps.digital_picture_frame import DigitalPictureFrame, FileObserverType, PictureFrameGif, PictureFrameImage
 from tests import TestBase
 
 
@@ -200,6 +203,54 @@ class TestFolderWatch(DigitalPictureFrameTestBase):
         nested = self._touch("later/nested.png")
 
         self.assertTrue(await _eventually(lambda: nested in self._paths()))
+
+    def _watch_and_get_handler(self):
+        """Watches the folder and returns the event handler that the watcher thread calls."""
+        from idotmatrix.util.file_watch import ImageFileEventHandler
+        handlers = []
+
+        def record(*args, **kwargs):
+            handler = ImageFileEventHandler(*args, **kwargs)
+            handlers.append(handler)
+            return handler
+
+        with patch("idotmatrix.apps.digital_picture_frame.ImageFileEventHandler", side_effect=record):
+            self.frame.watch_folder(self.root, observer_type=FileObserverType.POLLING)
+        return handlers[0]
+
+    @staticmethod
+    def _in_watcher_thread(handler, event):
+        thread = threading.Thread(target=handler.on_any_event, args=(event,))
+        thread.start()
+        thread.join()
+
+    async def test_changes_from_the_watcher_thread_go_through_the_event_loop(self):
+        # GIVEN a watched folder with one picture in the slideshow
+        existing = self._touch("old.png")
+        self.frame.add_folder(self.root)
+        handler = self._watch_and_get_handler()
+
+        # WHEN the watcher thread reports a new, a deleted and a renamed file
+        self._in_watcher_thread(handler, FileCreatedEvent(str(self.root / "new.png")))
+        self._in_watcher_thread(handler, FileDeletedEvent(str(existing)))
+        self._in_watcher_thread(handler, FileMovedEvent(str(self.root / "new.png"), str(self.root / "b.png")))
+
+        # THEN the thread did not touch the list, which the slideshow task uses
+        self.assertEqual({existing}, self._paths())
+        # AND the changes are made in the event loop
+        await asyncio.sleep(0)
+        self.assertEqual({self.root / "b.png"}, self._paths())
+
+    async def test_stop_slideshow_stops_the_watchers(self):
+        # GIVEN a watched folder
+        self.frame.watch_folder(self.root)
+        observers = list(self.frame._filesystem_observers)
+
+        # WHEN the slideshow is stopped
+        await self.frame.stop_slideshow()
+
+        # THEN the watchers are stopped
+        self.assertEqual([False], [observer.is_alive() for observer in observers])
 
 
 class TestSlideshow(DigitalPictureFrameTestBase):
