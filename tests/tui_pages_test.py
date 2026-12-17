@@ -102,6 +102,16 @@ class TestFeatures(TestBase):
             with self.subTest(feature=feature.id):
                 feature.check(feature.defaults())
 
+    def test_delete_data_asks_about_what_it_deletes(self):
+        # GIVEN the button "Delete data" of the Device form, which deletes the 12 slots and nothing else
+        device = next(feature for feature in FEATURES if feature.id == "device")
+        delete = next(action for action in device.actions if action.label == "Delete data")
+
+        # WHEN its question is read
+        # THEN it speaks of the slots and promises no reset
+        self.assertIn("slots", delete.confirm)
+        self.assertNotIn("reset", delete.confirm.lower())
+
     def test_saved_values_are_used_if_they_still_fit(self):
         feature = Feature("f", "F", "", fields=(Field("n", "N", "int", 5, low=0, high=9),
                                                 Field("c", "C", "choice", 1, choices=(("a", 1), ("b", 2)))))

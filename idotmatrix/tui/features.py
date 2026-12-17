@@ -228,8 +228,9 @@ FEATURES = (
             Action("Info", _info, icon="ⓘ", group="Time and information"),
             Action("Reset", _reset, "warning", "Reset the display and its internals? It can fix issues that appear "
                                                 "over time.", icon="⚠", group="Danger zone"),
-            Action("Delete data", _delete_data, "error", "Delete the data of the display and reset it to defaults? "
-                                                         "The stored pictures are gone.", icon="✖", group="Danger zone"),
+            Action("Delete data", _delete_data, "error", "Delete the pictures and animations in all 12 slots of the "
+                                                         "display? Nothing else is deleted.", icon="✖",
+                   group="Danger zone"),
         ),
     ),
 )

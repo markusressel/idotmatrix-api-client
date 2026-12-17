@@ -139,7 +139,7 @@ explain the features themselves: [Clock and timers](clock-and-timers.md), [Text]
 !!! warning "Device: Reset and Delete data"
     The Device form has two buttons that ask before they run. "Reset" sends the reset command: the display goes back
     to its defaults and plays its boot animation. "Delete data" deletes all 12 slots, the same command as `x` on the
-    files page; its question also speaks of resetting the display to its defaults, but it sends nothing else.
+    files page, and nothing else.
 
 ## Draw
 
