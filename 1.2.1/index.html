@@ -1,0 +1,924 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An async Python library and a terminal UI to control iDotMatrix pixel displays over Bluetooth">
+      
+      
+        <meta name="author" content="Markus Ressel">
+      
+      
+        <link rel="canonical" href="https://markusressel.github.io/idotmatrix-api-client/latest/">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="./images/logo.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>README - idotmatrix-api-client</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="./assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="./assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="./stylesheets/extra.css">
+    
+    <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="" title="idotmatrix-api-client" class="md-header__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="./images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            idotmatrix-api-client
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              README
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="" title="idotmatrix-api-client" class="md-nav__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="./images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    idotmatrix-api-client
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  README
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  README
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#idotmatrix-api-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        idotmatrix-api-client
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-started" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Getting Started
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting Started">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#terminal-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Terminal UI
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API Client
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API Client">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#digital-picture-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Digital Picture Frame
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#home-assistant-and-other-bluetooth-stacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Home Assistant and other Bluetooth stacks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fonts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fonts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#helpful-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Helpful Links
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other Hardware
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contributing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contributing
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#license" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        License
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#differences-from-the-original-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Differences From The Original Project
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acknowledgements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Acknowledgements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#idotmatrix-api-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        idotmatrix-api-client
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Features
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-started" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Getting Started
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting Started">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#terminal-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Terminal UI
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-client" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API Client
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API Client">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#digital-picture-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Digital Picture Frame
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#home-assistant-and-other-bluetooth-stacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Home Assistant and other Bluetooth stacks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fonts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fonts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#helpful-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Helpful Links
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other Hardware
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contributing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contributing
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#license" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        License
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#differences-from-the-original-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Differences From The Original Project
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acknowledgements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Acknowledgements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+  <h1>README</h1>
+
+<div class="admonition note">
+<p class="admonition-title">idotmatrix-api-client 1.2.1</p>
+<p>The documentation of this release is its README. The documentation site starts with 2.1.0, see <a href="../latest/">latest</a>.</p>
+</div>
+<p><br/></p>
+<p align="center">
+  <a href="https://github.com/markusressel/idotmatrix-api-client">
+    <img src="https://raw.githubusercontent.com/markusressel/idotmatrix-api-client/1.2.1/images/logo.png" alt="Logo" width="250" height="250">
+  </a>
+
+</p>
+<h3 align="center" id="idotmatrix-api-client">idotmatrix-api-client<a class="headerlink" href="#idotmatrix-api-client" title="Permanent link">&para;</a></h3>
+<p align="center" markdown="span">
+    Control 16x16, 32x32, 64x64 and 24x48 sized iDotMatrix Pixel Displays
+  </p>
+<p align="center" markdown="span">
+    &lt;img src="https://img.shields.io/github/contributors/markusressel/idotmatrix-api-client?color=dark-green" alt="Contributors"&gt;
+    &lt;img src="https://img.shields.io/github/license/markusressel/idotmatrix-api-client" alt="License"&gt;
+  </p>
+</p>
+<h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
+<p><img src="https://raw.githubusercontent.com/markusressel/idotmatrix-api-client/1.2.1/docs/images/device.png" alt="An iDotMatrix pixel display showing a pixel art picture" width="220" align="right"></p>
+<p>A library to control displays like the one on the right without the official
+<a href="https://play.google.com/store/apps/details?id=com.tech.idotmatrix&amp;pli=1">iDotMatrix</a> app, based on its reverse engineered
+Bluetooth protocol.</p>
+<p>Looking for Home Assistant? The <a href="https://github.com/markusressel/ha-idotmatrix">ha-idotmatrix</a> integration is built on
+this library.</p>
+<ul>
+<li>Show photos, animated GIFs and pixel art, with text on top, or store them in the slots of the device so that it
+  cycles through them on its own</li>
+<li>Clock, countdown, chronograph, scoreboard, graffiti board, effects and a full screen color</li>
+<li>Scrolling text with the bundled pixel fonts</li>
+<li>Music sync with the microphone of the device</li>
+<li>Brightness, eco mode, power and time</li>
+<li>Alarms, which make the device beep (untested, see <a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/DEVICE-PROTOCOL.md#alarm-and-buzzer">the protocol notes</a>)</li>
+<li>Digital picture frame for a folder of pictures</li>
+<li>Terminal UI to try all of it</li>
+<li>Works with the 16x16, 32x32 and 64x64 displays and the 24x48 (48 pixels wide, 24 high), with <code>bleak</code> or with the Bluetooth stack of Home Assistant</li>
+</ul>
+<p>Open ends (the cloud API, password protection, firmware update) are collected in the
+<a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/DEVICE-PROTOCOL.md#not-understood-yet">device protocol notes</a>.</p>
+<p><br clear="right"/></p>
+<h2 id="getting-started">Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h2>
+<p>You need Python 3.12 or newer and a display that works with the iDotMatrix app (Windows may work but is untested).</p>
+<h3 id="terminal-ui">Terminal UI<a class="headerlink" href="#terminal-ui" title="Permanent link">&para;</a></h3>
+<p>The quickest way to try your display: browse a folder, preview how pictures and animations look on the display, send
+them, and control its features, with a pixel editor.</p>
+<p><img alt="The terminal UI: the files of a folder, the preview as it looks on the display and the details" src="https://raw.githubusercontent.com/markusressel/idotmatrix-api-client/1.2.1/docs/images/tui.png" /></p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'idotmatrix-api-client[tui]'</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>idotmatrix-tui<span class="w"> </span>/path/to/pictures
+</span></code></pre></div>
+<p>See the <a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/TUI.md">TUI notes</a> for the keys and options. The terminal UI and its dependencies (textual) are optional:
+<code>pip install idotmatrix-api-client</code> installs only the API client, which never loads them.</p>
+<h3 id="api-client">API Client<a class="headerlink" href="#api-client" title="Permanent link">&para;</a></h3>
+<p>To control the display from your own code, install the library and use the <code>IDotMatrixClient</code>:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>idotmatrix-api-client
+</span></code></pre></div>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix</span><span class="w"> </span><span class="kn">import</span> <span class="n">IDotMatrixClient</span><span class="p">,</span> <span class="n">ScreenSize</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">client</span> <span class="o">=</span> <span class="n">IDotMatrixClient</span><span class="p">(</span><span class="n">screen_size</span><span class="o">=</span><span class="n">ScreenSize</span><span class="o">.</span><span class="n">SIZE_64x64</span><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>  <span class="c1"># connects to the first iDotMatrix display it finds</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">set_brightness</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">show_text</span><span class="p">(</span><span class="s2">"Hello World!"</span><span class="p">)</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">)</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</span></code></pre></div>
+<p>The <a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/examples">examples</a> show more: GIFs, labels, effects, and storing files in the slots of the device.</p>
+<h4 id="digital-picture-frame">Digital Picture Frame<a class="headerlink" href="#digital-picture-frame" title="Permanent link">&para;</a></h4>
+<p>The <code>DigitalPictureFrame</code> class builds on the client and shows images and GIFs as a slideshow. It can</p>
+<ul>
+<li>display a static list of images and/or GIFs</li>
+<li>watch one or more directories for images and GIFs</li>
+<li>automatically reconnect to the device in case of an error or connection loss</li>
+</ul>
+<p>See <a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/examples/example_digital_picture_frame.py">examples/example_digital_picture_frame.py</a> for how to use it.</p>
+<h4 id="home-assistant-and-other-bluetooth-stacks">Home Assistant and other Bluetooth stacks<a class="headerlink" href="#home-assistant-and-other-bluetooth-stacks" title="Permanent link">&para;</a></h4>
+<p>If something else owns the Bluetooth stack, like Home Assistant with its scanner and Bluetooth proxies, see the
+<a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/INTEGRATION.md">integration notes</a>.</p>
+<h2 id="fonts">Fonts<a class="headerlink" href="#fonts" title="Permanent link">&para;</a></h2>
+<p>Text is drawn in 1-bit cells without anti-aliasing, so pixel fonts work best. The package bundles a selection that was
+tested at fixed <code>font_size</code> values. See the <a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/FONTS.md">font notes</a> for the sizes, licenses and how to add more.</p>
+<h2 id="helpful-links">Helpful Links<a class="headerlink" href="#helpful-links" title="Permanent link">&para;</a></h2>
+<ul>
+<li>This project</li>
+<li><a href="https://pypi.org/project/idotmatrix-api-client/">idotmatrix-api-client on PyPI</a></li>
+<li><a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/DEVICE-PROTOCOL.md">Device protocol notes</a>: what is known about the Bluetooth protocol of the displays</li>
+<li>Related projects</li>
+<li><a href="https://github.com/markusressel/ha-idotmatrix">ha-idotmatrix</a>: Home Assistant integration built on this library</li>
+<li><a href="https://github.com/derkalle4/python3-idotmatrix-library">derkalle4/python3-idotmatrix-library</a>: the original
+    project this is a fork of</li>
+<li><a href="https://github.com/8none1/idotmatrix">8none1/idotmatrix</a>: further notes and tools for the displays</li>
+<li><a href="https://github.com/fbnlrz/homeyidotmatrix">fbnlrz/homeyidotmatrix</a>: Homey integration with protocol notes</li>
+<li>The official <a href="https://play.google.com/store/apps/details?id=com.tech.idotmatrix">iDotMatrix app</a> (Android)</li>
+<li>Create images or GIFs</li>
+<li><a href="https://www.pixilart.com/draw">pixilart</a>: create a new drawing and select a preset for the size of your display
+    (e.g. 64x64)</li>
+</ul>
+<h2 id="other-hardware">Other Hardware<a class="headerlink" href="#other-hardware" title="Permanent link">&para;</a></h2>
+<p>This software is specifically built for devices which are supported by the iDotMatrix app. There are other devices
+being sold which have a similar form factor and claim to be compatible, but which are not.  Below is a list of known
+non-iDotMatrix-compatible hardware and associated software.
+- For hardware supported by the "LOY SPACE" app: <a href="https://github.com/eskibars/popledder/">https://github.com/eskibars/popledder/</a></p>
+<h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>
+<p>GitHub is for social coding: if you want to write code, I encourage contributions through pull requests from forks
+of this repository. Create GitHub tickets for bugs and new features and comment on the ones that you are interested in.</p>
+<p>To work on the library, see the <a href="https://github.com/markusressel/idotmatrix-api-client/blob/1.2.1/docs/DEVELOPMENT.md">development notes</a>.</p>
+<h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
+<p>Distributed under the GNU GENERAL PUBLIC License.
+See <a href="https://github.com/markusressel/idotmatrix-api-client/blob/main/LICENSE">LICENSE</a> for more information.</p>
+<h2 id="differences-from-the-original-project">Differences From The Original Project<a class="headerlink" href="#differences-from-the-original-project" title="Permanent link">&para;</a></h2>
+<p>This is a fork of <a href="https://github.com/derkalle4/python3-idotmatrix-library">derkalle4/python3-idotmatrix-library</a>,
+which is no longer maintained. The fork continues its development and maintenance.</p>
+<p>The API is not compatible with the original: the structure was reworked for usability and maintainability, so code
+written for the original needs some adjustments to run with this library. Returning the raw bytearray data of commands
+was dropped to keep the library simple.</p>
+<h2 id="acknowledgements">Acknowledgements<a class="headerlink" href="#acknowledgements" title="Permanent link">&para;</a></h2>
+<p>Original project by <a href="https://github.com/derkalle4">derkalle4</a> and <a href="https://github.com/jmgraeffe">jmgraeffe</a>.</p>
+<ul>
+<li><a href="https://github.com/othneildrew/Best-README-Template">Othneil Drew</a> - <em>README Template</em></li>
+<li><a href="https://github.com/LordRippon">LordRippon</a> - <em>Reverse Engineering for the Displays</em></li>
+<li><a href="https://github.com/8none1">8none1</a> - <em>Reverse Engineering for the Displays</em></li>
+<li><a href="https://github.com/schorsch3000">schorsch3000</a> - <em>smaller fixes</em></li>
+<li><a href="https://github.com/tekka007">tekka007</a> - <em>code refactoring and reverse engineering</em></li>
+<li><a href="https://github.com/inselberg">inselberg</a> - <em>Reverse Engineering for the Displays</em></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Markus Ressel and contributors, GPL-3.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":".","features":["content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"./assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+      <script src="./assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>
