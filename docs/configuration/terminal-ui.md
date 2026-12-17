@@ -24,11 +24,10 @@ idotmatrix-tui ~/Pictures/pixel-art --address AA:BB:CC:DD:EE:FF
 `--address ADDRESS`
 :   The Bluetooth address of the display to connect to. Default: the display of the last run. Without `--address` and
     without a display of the last run, the list of displays opens and searches. If the connection fails, the list of
-    displays opens as well. The address given here is remembered as the display to connect to in the next runs, even
-    when the connection fails. Only once a connection works is the display added to the list of displays (`d`). A
-    mistyped address therefore stays the default and can't be forgotten with `f`: pick the right display in the list
-    of displays (`d`, or `--choose`), or start once with the right `--address`. With `--choose`, the list of displays
-    opens anyway and the given address is only remembered.
+    displays opens as well. Once a connection to the address works, the display is added to the list of displays (`d`)
+    and becomes the display to connect to in the next runs. An address that never connects, a typo for example, is
+    not remembered: the next run connects to the display of the last run again. With `--choose`, the list of displays
+    opens anyway and the given address is not used.
 
 `--choose`
 :   Opens the list of displays at the start instead of connecting to the last display, to pick another one.

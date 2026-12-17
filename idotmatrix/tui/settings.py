@@ -130,6 +130,18 @@ class Session:
     controls: dict[str, dict] = field(default_factory=dict)
     draw_color: str = "#ff0000"
 
+    def __post_init__(self):
+        # an address that is tried, but did not connect yet, is not saved: the one before it is
+        self._untried_fallback: str | None = None
+        self._trying = False
+
+    def try_address(self, address: str) -> None:
+        """Makes `address` the display to connect to; it is saved for the next runs once a connection to it worked."""
+        if not self._trying:
+            self._untried_fallback = self.address
+            self._trying = True
+        self.address = address
+
     def remember_selection(self, folder: str | Path, name: str, index: int) -> None:
         key = str(folder)
         self.selections.pop(key, None)
@@ -150,11 +162,14 @@ class Session:
         known.name = name or known.name
         known.last_connected = time.time() if now is None else now
         self.address = address
+        self._trying = False
 
     def forget(self, address: str) -> None:
         self.devices = [device for device in self.devices if device.address != address]
         if self.address == address:
             self.address = None
+        if self._untried_fallback == address:
+            self._untried_fallback = None
 
     def device(self, address: str | None) -> KnownDevice | None:
         return next((device for device in self.devices if device.address == address), None)
@@ -195,7 +210,8 @@ class Session:
         path = path or self.default_path()
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(asdict(self), indent=2))
+            saved = asdict(self) | ({"address": self._untried_fallback} if self._trying else {})
+            path.write_text(json.dumps(saved, indent=2))
         except OSError as e:
             logging.warning(f"could not save the session to {path}: {e}")
 

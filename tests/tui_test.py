@@ -713,6 +713,21 @@ class TestDevices(AppHelpers, TestBase):
 
             self.assertEqual("DevicesScreen", type(app.screen).__name__)
 
+    async def test_an_address_that_never_connected_does_not_become_the_default(self):
+        # GIVEN a display that worked in the last run
+        session = Session()
+        session.remember("AA:01", "IDM-1", now=1.0)
+        session.save(self.session_path)
+        # and a mistyped address on the command line
+        app = self._app(client=FakeClient(fail=True), address="AA:0X", scanner=FakeScanner())
+        async with app.run_test(size=(120, 40)) as pilot:
+            # WHEN the connection fails and the terminal UI quits
+            await self._scanned(pilot, app)
+            self.assertEqual("failed", app.connection)
+
+        # THEN the next run connects to the display of the last run again
+        self.assertEqual("AA:01", Session.load(self.session_path).address)
+
     async def test_choose_opens_the_list_instead_of_connecting(self):
         app = self._app(address="AA:01", scanner=FakeScanner(), choose_device=True)
         async with app.run_test(size=(120, 40)) as pilot:

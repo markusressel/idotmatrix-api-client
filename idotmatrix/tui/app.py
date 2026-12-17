@@ -150,7 +150,7 @@ class IDotMatrixApp(App):
         self._session_path = session_path
         self.session = Session.load(session_path)
         if address:
-            self.session.address = address
+            self.session.try_address(address)
         start = folder or (Path(self.session.folder) if self.session.folder else Path.cwd())
         self.folder = start if start.is_dir() else Path.cwd()
         self._client_factory = client_factory
@@ -747,7 +747,7 @@ class IDotMatrixApp(App):
             self._device_names.update(screen.names)
             if address is None or (address == connected):
                 return
-            self.session.address = address
+            self.session.try_address(address)
             self.action_reconnect()
 
         self.push_screen(screen, chosen)
