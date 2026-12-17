@@ -96,14 +96,16 @@ frame = DigitalPictureFrame(
 ```
 
 - `PictureFrameImage(path)` is shown as a picture, `PictureFrameGif(path)` as an animation.
-- A path (a `str` or a `Path`) is shown as an animation if it ends in `.gif` (in any case), and as a picture otherwise.
-  Any file that [Pillow can read](pictures.md#which-files-work) works; an animated PNG or WebP file shows its first
-  frame.
+- A path (a `str` or a `Path`) is shown as an animation if the file has more than one frame (an animated GIF, PNG or
+  WebP file), and as a picture otherwise, as [`is_animated`](pictures.md#which-files-work) decides. The frame looks at
+  the file each time it shows it. Any file that Pillow can read works. A file that cannot be read is taken as an
+  animation if it ends in `.gif`, and as a picture otherwise.
 - `PictureFrameGif` has an attribute `duration_per_frame_in_ms`, `None` by default (each frame keeps its duration). Set
   it to play an animation at another speed.
 
-Folders only take files that end in `.png`, `.jpg` or `.jpeg` (pictures) and `.gif` (animations), in any case. Other
-files, also WebP, are left out.
+Folders take the files that end in `.png`, `.apng`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.avif`, in any case, and
+add each as a path (a `Path`), so it is shown as a picture or an animation by its content, as above. Other files are left
+out.
 
 !!! note "The frame changes your list"
     The frame keeps the list you pass in as `images`, not a copy, and adds and removes entries in it when files are

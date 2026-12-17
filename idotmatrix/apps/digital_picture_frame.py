@@ -14,12 +14,14 @@ from watchdog.observers.polling import PollingObserver
 
 from idotmatrix.client import IDotMatrixClient
 from idotmatrix.connection_manager import ConnectionListener
+from idotmatrix.util import conversion
 from idotmatrix.util.file_watch import ImageFileEventHandler
 from idotmatrix.util.image_utils import ResizeMode
 
 FilesystemObserver = BaseObserver
 
-IMAGE_FILE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
+# the files a folder adds; whether one is shown as a picture or an animation is decided by its content (is_animated)
+IMAGE_FILE_EXTENSIONS = {".png", ".apng", ".jpg", ".jpeg", ".webp", ".avif"}
 ANIMATION_FILE_EXTENSIONS = {".gif"}
 SUPPORTED_FILE_EXTENSIONS = IMAGE_FILE_EXTENSIONS.union(ANIMATION_FILE_EXTENSIONS)
 
@@ -223,12 +225,13 @@ class DigitalPictureFrame:
 
     def _add_image_file(self, file: Path):
         """
-        Adds a file to the slideshow as image or GIF, depending on its extension. Other files are ignored.
+        Adds a file with a supported extension to the slideshow as a path. Other files are ignored.
+
+        Like any path, it is shown as an animation or a picture depending on its content when it is shown: a file
+        that is still being copied into a watched folder cannot be read yet.
         """
-        if file.suffix.lower() in IMAGE_FILE_EXTENSIONS:
-            self.add_image(PictureFrameImage(file))
-        elif file.suffix.lower() in ANIMATION_FILE_EXTENSIONS:
-            self.add_image(PictureFrameGif(file))
+        if file.suffix.lower() in SUPPORTED_FILE_EXTENSIONS:
+            self.add_image(file)
 
     def add_image(self, image: PictureFrameImage | PictureFrameGif | PathLike | str):
         """
@@ -436,7 +439,7 @@ class DigitalPictureFrame:
                 image_path = image.__fspath__()
             else:
                 image_path = image
-            if image_path.lower().endswith('.gif'):
+            if await self._is_animated(image_path):
                 await self._set_gif(image_path)
             else:
                 await self._set_image(image_path)
@@ -566,6 +569,17 @@ class DigitalPictureFrame:
             observers.append(observer)
 
         return observers
+
+    @staticmethod
+    async def _is_animated(file_path: str) -> bool:
+        """Whether a file has several frames (see `conversion.is_animated`); by its extension if it cannot be read."""
+        try:
+            # opening the file blocks (for a GIF it reads all frames)
+            return await asyncio.to_thread(conversion.is_animated, file_path)
+        except FileNotFoundError:
+            raise
+        except Exception:
+            return file_path.lower().endswith(".gif")
 
     @staticmethod
     def _modified(image: PictureFrameImage | PictureFrameGif | PathLike | str) -> int | None:

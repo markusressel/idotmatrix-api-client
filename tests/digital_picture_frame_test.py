@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from PIL import Image
 from watchdog.events import FileCreatedEvent, FileDeletedEvent, FileMovedEvent
 
 import idotmatrix.apps
@@ -69,7 +70,7 @@ class DigitalPictureFrameTestBase(TestBase):
         return path
 
     def _paths(self) -> set[Path]:
-        return {Path(image.file_path) for image in self.frame.images}
+        return {Path(getattr(image, "file_path", image)) for image in self.frame.images}
 
 
 class TestImageList(DigitalPictureFrameTestBase):
@@ -102,9 +103,19 @@ class TestImageList(DigitalPictureFrameTestBase):
         self.frame.add_folder(self.root)
 
         self.assertEqual({self.root / "a.png", self.root / "b.JPG", self.root / "c.gif"}, self._paths())
-        kinds = {Path(i.file_path).name: type(i) for i in self.frame.images}
-        self.assertIs(PictureFrameGif, kinds["c.gif"])
-        self.assertIs(PictureFrameImage, kinds["a.png"])
+        # added as paths: whether a file is an animation is decided by its content when it is shown
+        self.assertTrue(all(isinstance(image, Path) for image in self.frame.images))
+
+    def test_add_folder_takes_webp_and_avif(self):
+        # GIVEN a folder with a WebP and an AVIF file
+        self._touch("a.webp")
+        self._touch("b.AVIF")
+
+        # WHEN the folder is added
+        self.frame.add_folder(self.root)
+
+        # THEN both are in the slideshow
+        self.assertEqual({self.root / "a.webp", self.root / "b.AVIF"}, self._paths())
 
     def test_add_folder_is_not_recursive_by_default(self):
         self._touch("a.png")
@@ -294,6 +305,55 @@ class TestSlideshow(DigitalPictureFrameTestBase):
 
         self.client.gif.upload_gif_file.assert_awaited_once()
         self.assertEqual(Path("a.gif"), self.client.gif.upload_gif_file.await_args.kwargs["file_path"])
+
+    def _save_animation(self, name: str) -> Path:
+        path = self.root / name
+        frames = [Image.new("RGB", (8, 8), (index * 80, 0, 0)) for index in range(3)]
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=200, loop=0)
+        return path
+
+    def _save_picture(self, name: str) -> Path:
+        path = self.root / name
+        Image.new("RGB", (8, 8), (0, 0, 255)).save(path)
+        return path
+
+    async def test_animated_png_and_webp_of_a_folder_are_sent_as_animations(self):
+        # GIVEN a folder with an animated PNG and an animated WebP file
+        apng = self._save_animation("a.png")
+        webp = self._save_animation("b.webp")
+        self.frame.add_folder(self.root)
+
+        # WHEN both are shown
+        await self.frame.next()
+        await self.frame.next()
+
+        # THEN both are sent as animations
+        sent = {Path(call.kwargs["file_path"]) for call in self.client.gif.upload_gif_file.await_args_list}
+        self.assertEqual({apng, webp}, sent)
+        self.client.image.show_image_file.assert_not_awaited()
+
+    async def test_still_gif_of_a_folder_is_sent_as_a_picture(self):
+        # GIVEN a folder with a GIF of one frame
+        gif = self._save_picture("still.gif")
+        self.frame.add_folder(self.root)
+
+        # WHEN it is shown
+        await self.frame.next()
+
+        # THEN it is sent as a picture, like is_animated decides elsewhere in the library
+        self.assertEqual(gif, Path(self.client.image.show_image_file.await_args.kwargs["file_path"]))
+        self.client.gif.upload_gif_file.assert_not_awaited()
+
+    async def test_animated_png_given_as_a_path_is_sent_as_an_animation(self):
+        # GIVEN an animated PNG given as a str path
+        apng = self._save_animation("a.png")
+        self.frame.add_image(str(apng))
+
+        # WHEN it is shown
+        await self.frame.next()
+
+        # THEN it is sent as an animation
+        self.assertEqual(str(apng), self.client.gif.upload_gif_file.await_args.kwargs["file_path"])
 
     async def test_next_cycles_through_the_images(self):
         self.frame.add_image(PictureFrameImage(Path("a.png")))
