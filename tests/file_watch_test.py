@@ -38,6 +38,28 @@ class TestImageFileEventHandler(TestBase):
         self._handler(on_moved=on_moved).on_any_event(FileMovedEvent("/x/a.png", "/x/b.png"))
         on_moved.assert_called_once_with(Path("/x/a.png"), Path("/x/b.png"))
 
+    def test_file_moved_to_a_non_matching_name_calls_callback(self):
+        # GIVEN a handler for pictures
+        on_moved = MagicMock()
+        handler = self._handler(on_moved=on_moved)
+
+        # WHEN a picture is renamed to a name that does not match
+        handler.on_any_event(FileMovedEvent("/x/a.png", "/x/a.png.bak"))
+
+        # THEN the callback learns that the picture is gone
+        on_moved.assert_called_once_with(Path("/x/a.png"), Path("/x/a.png.bak"))
+
+    def test_moving_a_non_matching_file_to_a_non_matching_name_is_ignored(self):
+        # GIVEN a handler for pictures
+        on_moved = MagicMock()
+        handler = self._handler(on_moved=on_moved)
+
+        # WHEN a file that is no picture is renamed to a name that is no picture either
+        handler.on_any_event(FileMovedEvent("/x/a.txt", "/x/b.txt"))
+
+        # THEN the callback is not called
+        on_moved.assert_not_called()
+
     def test_non_matching_file_is_ignored(self):
         on_created = MagicMock()
         self._handler(on_created=on_created).on_any_event(FileCreatedEvent("/x/a.txt"))

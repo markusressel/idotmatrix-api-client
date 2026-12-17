@@ -549,7 +549,9 @@ class DigitalPictureFrame:
                 raise ValueError(f"Unexpected file observer type {observer_type}")
 
             def on_file_moved(old, new):
-                self.remove_image(old)
+                if old in self.images:
+                    self.remove_image(old)
+                # a name the frame does not take (f.e. "a.jpg.bak") is not added
                 self._add_image_file(new)
 
             event_handler = ImageFileEventHandler(

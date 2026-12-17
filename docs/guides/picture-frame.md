@@ -120,8 +120,9 @@ frame.watch_folders(["/home/me/pictures/frame"])             # both, for each fo
 - `add_folder(folder, recursive=False)` adds the files that are in the folder now. A folder that does not exist raises
   a `ValueError`.
 - `watch_folder(folder, recursive=False, observer_type=...)` watches the folder: a new file is added at the end of the
-  list, a deleted one is removed, a renamed one is removed and added again under its new name. It does not add the
-  files that are there already.
+  list, a deleted one is removed, a renamed one is removed and added again under its new name. A file renamed to a name
+  the frame does not take (e.g. `a.jpg.bak`) is removed, one renamed from such a name (e.g. `a.jpg.part`) is added. It
+  does not add the files that are there already.
 - `watch_folders(folders, recursive=False, observer_type=...)` does both for each folder. `folders` has to be a `list`,
   anything else raises a `ValueError`.
 - `recursive=True` includes the subfolders.

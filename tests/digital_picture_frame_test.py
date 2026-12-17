@@ -180,6 +180,29 @@ class TestFolderWatch(DigitalPictureFrameTestBase):
 
         self.assertTrue(await _eventually(lambda: self._paths() == {target}))
 
+    async def test_file_renamed_to_an_unsupported_name_is_removed(self):
+        # GIVEN a watched folder with a picture in the slideshow
+        existing = self._touch("a.png")
+        self.frame.watch_folders([self.root])
+        self.assertEqual({existing}, self._paths())
+
+        # WHEN the picture is renamed to a name the frame does not take
+        existing.rename(self.root / "a.png.bak")
+
+        # THEN it is removed from the slideshow
+        self.assertTrue(await _eventually(lambda: not self._paths()))
+
+    async def test_file_renamed_from_an_unsupported_name_is_added(self):
+        # GIVEN a watched folder with a file the frame does not take
+        partial = self._touch("a.png.part")
+        self.frame.watch_folders([self.root])
+
+        # WHEN the file is renamed to a picture
+        partial.rename(self.root / "a.png")
+
+        # THEN it is added to the slideshow
+        self.assertTrue(await _eventually(lambda: self._paths() == {self.root / "a.png"}))
+
     async def test_files_in_subfolders_are_ignored_when_not_recursive(self):
         self.frame.watch_folders([self.root], recursive=False)
 

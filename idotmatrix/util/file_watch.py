@@ -51,6 +51,9 @@ class ImageFileEventHandler(FileSystemEventHandler):
     def _event_matches_filter(self, event: FileSystemEvent) -> bool:
         if event.is_directory:
             return False
-        # dest_path is only set for moved events
-        path = event.dest_path if event.event_type == EVENT_TYPE_MOVED else event.src_path
-        return self._file_filter is None or bool(self._file_filter.match(str(path)))
+        if self._file_filter is None:
+            return True
+        # a moved event matters when either name matches: a file renamed away is gone, one renamed to it is new
+        # (dest_path is only set for moved events)
+        paths = [event.src_path, event.dest_path] if event.event_type == EVENT_TYPE_MOVED else [event.src_path]
+        return any(self._file_filter.match(str(path)) for path in paths)
