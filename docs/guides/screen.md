@@ -89,8 +89,8 @@ The arguments and their defaults:
 - `eco_brightness`: the brightness during that time, 10 by default. The client accepts 0 to 255.
 
 Other values raise a `ValueError`. The eco mode was not tried on a display for this documentation: whether
-`eco_brightness` is a percentage like `set_brightness` (the range of the client allows more than 100), and whether 0
-switches the eco mode off, as the description of `set_mode` in the code says, is not known.
+`eco_brightness` is a percentage like `set_brightness` (the range of the client allows more than 100), and what 0
+does, is not known.
 
 ## Device info
 
