@@ -218,10 +218,11 @@ A GIF stores the duration of a frame in steps of 10 ms. With `None`, each frame 
 file, also in an animated PNG or WebP file. A frame without a duration, or with one of 10 ms or less, is shown for
 100 ms, like browsers do.
 
-A value you give is currently not checked, which is a bug: 0 and negative values are accepted. It is rounded down to
-the steps of 10 ms: 25 becomes 20 ms, 16 becomes 10 ms, and less than 10 becomes 0 ms. Give 20 or more: what the
-display does with frames of 0 or 10 ms has not been tried, and a frame of 10 ms counts as "10 ms or less" when the
-converted GIF is converted again (e.g. when you save it as a file and send that file later), and then gets 100 ms.
+A value you give has to be a whole number from 20 to 655350, else it raises a `ValueError`. It is rounded down to
+the steps of 10 ms: 25 becomes 20 ms. 20 ms is the shortest duration because a frame of 10 ms or less counts as
+"without a duration" when the converted GIF is converted again (e.g. when you save it as a file and send that file
+later), and browsers show it for 100 ms. For the same reason, a frame of an animated PNG or WebP file that is shorter
+than 20 ms (e.g. 16 ms, 60 frames per second) gets 20 ms.
 
 The digital picture frame takes it for each animation:
 

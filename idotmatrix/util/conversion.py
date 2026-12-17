@@ -163,7 +163,7 @@ def convert_file(
         colors: The number of colors (2 to 256). "auto" chooses for an animation; a picture keeps 256 then.
         overlay: A text that is drawn on top.
         png: Pictures only: send a PNG instead of raw RGB pixels, see `ImageModule.show_image_file`.
-        duration_per_frame_in_ms: Animations only: one duration for every frame.
+        duration_per_frame_in_ms: Animations only: one duration for every frame, from 20 to 655350 ms.
         max_size_kb: Animations only: the most the GIF may have, see `GifModule.upload_gif_file`.
         shared_palette: Animations only: one palette for all frames.
         max_color_error: Animations only: the limit for colors="auto".
@@ -171,7 +171,7 @@ def convert_file(
         ValueError: If an argument is not valid.
     """
     # imported here, the modules use this one for their estimates
-    from idotmatrix.modules.gif import AUTO_COLORS, GifModule
+    from idotmatrix.modules.gif import AUTO_COLORS, GifModule, validate_duration_per_frame
     from idotmatrix.modules.image import ImageModule
 
     width, height = screen_size.value
@@ -180,6 +180,7 @@ def convert_file(
         if colors != AUTO_COLORS:
             validate_colors(colors)
         validate_max_size_kb(max_size_kb)
+        validate_duration_per_frame(duration_per_frame_in_ms)
         data = GifModule(connection_manager=None, screen_size=screen_size)._load_gif_and_adapt_to_canvas(
             file_path=file_path, canvas_size=(width, height), resize_mode=resize_mode,
             palletize=True if palletize is None else palletize, background_color=background,

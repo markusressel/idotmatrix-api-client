@@ -25,7 +25,10 @@ from idotmatrix.util.quality import DEFAULT_MAX_COLOR_ERROR, color_error, color_
 
 # like browsers do, a frame without a delay or with one of 10 ms or less is shown for 100 ms
 DEFAULT_DURATION_PER_FRAME_MS = 100
-MIN_DURATION_PER_FRAME_MS = 16
+# a GIF stores the delay in steps of 10 ms; 20 ms is the shortest one that is not read as "no delay" (see above)
+MIN_DURATION_PER_FRAME_MS = 20
+# the delay of a GIF frame has two bytes
+MAX_DURATION_PER_FRAME_MS = 655350
 
 AUTO_COLORS = "auto"
 AUTO_COLOR_STEPS = (256, 128, 64, 32, 16)
@@ -33,6 +36,17 @@ AUTO_COLOR_STEPS = (256, 128, 64, 32, 16)
 # --- Constants based on the Java code ---
 CHUNK_SIZE_4096 = 4096
 HEADER_SIZE_GIF = 16  # As per sendImageData logic in GifAgreement.java
+
+
+def validate_duration_per_frame(duration_per_frame_in_ms: int | None) -> None:
+    """Raises a ValueError for a duration per frame that a GIF cannot hold (None keeps the durations of the file)."""
+    if duration_per_frame_in_ms is None:
+        return
+    if (isinstance(duration_per_frame_in_ms, bool) or not isinstance(duration_per_frame_in_ms, int)
+            or not MIN_DURATION_PER_FRAME_MS <= duration_per_frame_in_ms <= MAX_DURATION_PER_FRAME_MS):
+        raise ValueError(
+            f"duration_per_frame_in_ms must be a whole number from {MIN_DURATION_PER_FRAME_MS} to "
+            f"{MAX_DURATION_PER_FRAME_MS}, got: {duration_per_frame_in_ms!r}")
 
 
 class GifModule(IDotMatrixModule):
@@ -75,8 +89,9 @@ class GifModule(IDotMatrixModule):
             palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
                 high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
             background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
-            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every
-                frame keeps the duration it has in the GIF file (100 ms if it has none).
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
+                GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
+                duration it has in the file (100 ms if it has none or one of 10 ms or less).
             colors (int | str): The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
                 upload smaller and
                 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
@@ -100,6 +115,7 @@ class GifModule(IDotMatrixModule):
         if colors != AUTO_COLORS:
             validate_colors(colors)
         validate_max_size_kb(max_size_kb)
+        validate_duration_per_frame(duration_per_frame_in_ms)
         background_color = color_utils.parse_color_rgb(background_color)
 
         # reading and converting the file takes a while, the event loop must not be blocked
@@ -146,7 +162,9 @@ class GifModule(IDotMatrixModule):
             palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
                 high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
             background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
-            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
+                GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
+                duration it has in the file (100 ms if it has none or one of 10 ms or less).
             slot (int, optional): If given (0 to 11), the GIF is stored in that slot of the device instead of being shown
                 right away. The device cycles through the stored items by itself, see `MaterialsModule`.
             display_time (int): Seconds the stored item stays on screen in that cycle. Only used with a slot.
@@ -170,6 +188,8 @@ class GifModule(IDotMatrixModule):
             progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total) while the GIF
                 is transferred, each time the device has acknowledged a chunk of 4096 bytes. It is called after the
                 conversion, which can take a few seconds for a long animation.
+        Raises:
+            ValueError: If an argument is not valid.
         """
         if slot is not None:
             validate_slot(slot)

@@ -8,6 +8,7 @@ from PIL import Image
 from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.screensize import ScreenSize
+from idotmatrix.util.conversion import convert_file
 from idotmatrix.util.image_utils import ResizeMode, palette_table_size, validate_colors
 from tests import TestBase
 from tests.gif_module_test import _table_size
@@ -132,8 +133,44 @@ class TestConversionOfVariedMedia(TestBase):
             self.assertEqual(250, result.info["duration"])
 
     def test_frame_durations(self):
-        self.assertEqual([100, 100, 16, 130], GifModule._frame_durations([None, 0, 12, 130], None))
+        self.assertEqual([100, 100, 20, 130], GifModule._frame_durations([None, 0, 12, 130], None))
         self.assertEqual([70, 70], GifModule._frame_durations([None, 130], 70))
+
+    def test_short_frames_get_the_shortest_duration_a_gif_plays(self):
+        # GIVEN an animated PNG of 60 frames per second (16 ms per frame)
+        path = Path(self._tmp.name) / "fast.png"
+        frames = [Image.new("RGB", (64, 64), (i * 80, 0, 0)) for i in range(3)]
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=16, loop=0)
+        module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+
+        # WHEN
+        data = module._load_gif_and_adapt_to_canvas(file_path=path, canvas_size=64, resize_mode=ResizeMode.FIT)
+
+        # THEN the GIF has 20 ms: 10 ms would be read as "no duration" (100 ms) when it is converted again
+        result = Image.open(io.BytesIO(data))
+        self.assertEqual(20, result.info["duration"])
+        self.assertEqual([20, 20, 20], GifModule._frame_durations([result.info["duration"]] * 3, None))
+
+    async def test_invalid_durations_are_refused(self):
+        connection_manager = AsyncMock()
+        gif = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_64x64)
+        path = self._gif(next(iter(GIFS)))
+        for value in (0, -5, 5, 10, 19, 655360, 25.5, "100", True):
+            with self.subTest(value=value):
+                # WHEN / THEN
+                with self.assertRaises(ValueError):
+                    await gif.upload_gif_file(path, duration_per_frame_in_ms=value)
+                with self.assertRaises(ValueError):
+                    convert_file(path, ScreenSize.SIZE_64x64, duration_per_frame_in_ms=value)
+        connection_manager.send_packets.assert_not_awaited()
+
+    async def test_valid_durations_are_kept(self):
+        gif = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+        for value in (20, 655350):
+            with self.subTest(value=value):
+                converted = await gif.convert_gif_file(self._gif(next(iter(GIFS))), duration_per_frame_in_ms=value)
+
+                self.assertEqual(value, Image.open(io.BytesIO(converted.data)).info["duration"])
 
     def test_thinning_out_keeps_the_duration_of_the_loop(self):
         frames = list(range(7))
