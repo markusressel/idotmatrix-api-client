@@ -91,6 +91,11 @@ class Options:
             return TextOverlay(self.label_text, position=self.label_position)
         return None
 
+    @property
+    def key(self) -> tuple:
+        """All options, to tell results of the conversion with other options apart (`summary` leaves some out)."""
+        return tuple(asdict(self).values())
+
     def summary(self) -> str:
         parts = [f"colors {self.colors}", f"{self.resize_mode}"]
         if self.max_size_kb:

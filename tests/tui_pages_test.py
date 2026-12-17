@@ -852,3 +852,23 @@ class TestUploadColumn(AppHelpers, TestBase):
             app.reload()
             await pilot.pause()
             self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")
+
+    async def test_the_upload_time_is_dropped_when_any_option_of_the_conversion_changes(self):
+        from dataclasses import replace
+        changes = {"palette": "on", "shared_palette": True, "max_color_error": 20.0, "background": "#ffffff",
+                   "label_position": "top-left", "colors": "16"}
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            # GIVEN a file whose upload time is known with the current options
+            path = app.selected_path()
+            await self._until(pilot, lambda: app._known_upload_seconds(path) is not None)
+            options = app.session.options
+
+            for name, value in changes.items():
+                with self.subTest(option=name):
+                    # WHEN one option of the conversion is changed
+                    app.session.options = replace(options, **{name: value})
+
+                    # THEN the time of the old options is not shown for the new ones
+                    self.assertIsNone(app._known_upload_seconds(path))

@@ -161,7 +161,7 @@ class IDotMatrixApp(App):
         self.text_filter = ""
         self._busy: Worker | None = None
         self._preview_timer = None
-        self._upload_bytes: dict[tuple[str, float, str], int] = {}  # what a file is to send, by its options
+        self._upload_bytes: dict[tuple[str, float, tuple], int] = {}  # what a file is to send, by its options
         self._activity: tuple[str, int | None, int | None] = ("", None, None)
         self._previewed: Path | None = None
         self._preview: Preview | None = None
@@ -400,9 +400,9 @@ class IDotMatrixApp(App):
     def _mark(self, path: Path) -> str:
         return "✓" if path in self.marked else ""
 
-    def _upload_key(self, path: Path) -> tuple[str, float, str] | None:
+    def _upload_key(self, path: Path) -> tuple[str, float, tuple] | None:
         try:
-            return str(path), path.stat().st_mtime, self.session.options.summary()
+            return str(path), path.stat().st_mtime, self.session.options.key
         except OSError:
             return None
 

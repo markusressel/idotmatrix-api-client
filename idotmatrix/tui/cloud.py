@@ -83,7 +83,7 @@ class CloudScreen(PageScreen):
         self._fetching_key: tuple[str, int, int, int] | None = None
         self._preview_timer = None
         self._previewed: int | None = None
-        self._converted: dict[tuple[int, str], int] = {}  # the bytes to send of an animation, by the options
+        self._converted: dict[tuple[int, tuple], int] = {}  # the bytes to send of an animation, by the options
 
     def content(self) -> ComposeResult:
         with Horizontal(id="cloud"):
@@ -202,7 +202,7 @@ class CloudScreen(PageScreen):
         if self._as_is(path, data):
             seconds = convert.upload_seconds(len(data))
         else:
-            converted = self._converted.get((item.file_id, self.app.session.options.summary()))
+            converted = self._converted.get((item.file_id, self.app.session.options.key))
             seconds = None if converted is None else convert.upload_seconds(converted)
         return MediaRow(key=str(item.file_id), name=item.file_name, size=len(data), upload_seconds=seconds)
 
@@ -298,7 +298,7 @@ class CloudScreen(PageScreen):
     def _show_preview(self, item: CloudItem, preview) -> None:
         if item.file_id != self._previewed:
             return
-        self._converted[(item.file_id, self.app.session.options.summary())] = preview.size_bytes
+        self._converted[(item.file_id, self.app.session.options.key)] = preview.size_bytes
         self._refresh_row(item)
         try:
             self.query_one("#cloud-preview").show_frames(preview.frames, preview.durations)
