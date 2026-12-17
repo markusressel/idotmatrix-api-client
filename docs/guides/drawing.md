@@ -49,9 +49,9 @@ the last line leaves the DIY mode again.
   pixels: more raise a `ValueError`. Split a longer list, and send one command per color.
 - `color` takes any of the [color formats](colors-and-effects.md#color-formats).
 
-The client does not check the coordinates against the screen size. A coordinate above 255 or below 0 raises a
-`ValueError` while the command is built, and what the display does with a coordinate outside of its screen is not
-known. The pixels were not tried on the 24x48.
+A coordinate outside the screen raises a `ValueError` that names the size of the screen, and nothing is sent. While
+the client does not know the screen size yet, it only refuses coordinates above 255 or below 0. The pixels were not
+tried on the 24x48.
 
 There is no command that clears the drawing: paint the pixels black, as the pixel editor of the terminal UI does.
 

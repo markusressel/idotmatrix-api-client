@@ -76,8 +76,13 @@ class CommonModule(IDotMatrixModule):
         Sets the speed of ? - not referenced anywhere in the iDotMatrix Android App.
 
         Args:
-            speed (int): Set the speed.
+            speed (int): Set the speed, 0 to 255.
+
+        Raises:
+            ValueError: If `speed` is not between 0 and 255.
         """
+        if not 0 <= speed <= 255:
+            raise ValueError(f"set_speed expects speed to be between 0 and 255, got: {speed!r}")
         data = build_command(protocol.SET_SPEED, speed)
         await self._send_bytes(data=data)
 
@@ -133,8 +138,13 @@ class CommonModule(IDotMatrixModule):
         Currently no idea what this is doing.
 
         Args:
-            mode (int): Set the joint mode.
+            mode (int): Set the joint mode, 0 to 255.
+
+        Raises:
+            ValueError: If `mode` is not between 0 and 255.
         """
+        if not 0 <= mode <= 255:
+            raise ValueError(f"set_joint expects mode to be between 0 and 255, got: {mode!r}")
         data = build_command(protocol.SET_JOINT, mode)
         await self._send_bytes(data=data)
 

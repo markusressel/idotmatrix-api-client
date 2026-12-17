@@ -1,8 +1,11 @@
 import logging
+from typing import Optional
 
 from idotmatrix import protocol
+from idotmatrix.connection_manager import ConnectionManager
 from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.protocol import build_command
+from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import color_utils
 
 MAX_PIXEL_LIST_LENGTH = 255  # trial and error
@@ -12,6 +15,16 @@ class GraffitiModule(IDotMatrixModule):
     """This class contains the Graffiti controls for the iDotMatrix device."""
 
     logging = logging.getLogger(__name__)
+
+    def __init__(self, connection_manager: ConnectionManager, screen_size: Optional[ScreenSize] = None):
+        """
+        Args:
+            connection_manager: The connection to the device.
+            screen_size (Optional[ScreenSize]): The size of the screen. Coordinates outside of it are refused. Without
+                it, coordinates are only checked to fit in a byte (0 to 255).
+        """
+        super().__init__(connection_manager)
+        self.screen_size = screen_size
 
     async def set_pixel(
         self,
@@ -26,6 +39,7 @@ class GraffitiModule(IDotMatrixModule):
             xy (tuple): Coordinates on the screen as a tuple of two integers (x, y).
         """
         color = color_utils.parse_color_rgb(color)
+        self._check_coordinates([xy])
         data = self._create_payload(
             r=color[0], g=color[1], b=color[2],
             xys=[xy]
@@ -46,6 +60,7 @@ class GraffitiModule(IDotMatrixModule):
             xys (list of tuples): List of coordinates on the screen as tuples of two integers (x, y).
         """
         color = color_utils.parse_color_rgb(color)
+        self._check_coordinates(xys)
         data = self._create_payload(
             r=color[0], g=color[1], b=color[2],
             xys=xys
@@ -53,6 +68,20 @@ class GraffitiModule(IDotMatrixModule):
 
         # using response=True here works better than trying to time the sleep
         await self._send_bytes(data=data, response=True)
+
+    def _check_coordinates(self, xys: list[tuple[int, int]]) -> None:
+        """Raises a ValueError for a coordinate outside the screen, or outside a byte if the screen size is unknown."""
+        if self.screen_size is not None:
+            width, height = self.screen_size.width, self.screen_size.height
+            for x, y in xys:
+                if not (0 <= x < width and 0 <= y < height):
+                    raise ValueError(
+                        f"the pixel ({x}, {y}) is outside the {width}x{height} screen: x must be between 0 and "
+                        f"{width - 1}, y between 0 and {height - 1}")
+        else:
+            for x, y in xys:
+                if not (0 <= x <= 255 and 0 <= y <= 255):
+                    raise ValueError(f"the coordinates of a pixel must be between 0 and 255, got: ({x}, {y})")
 
     @staticmethod
     def _create_payload(

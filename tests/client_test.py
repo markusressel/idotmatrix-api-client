@@ -133,11 +133,12 @@ class TestIDotMatrixClient(TestBase):
         self.assertIs(client.gif, client.alarm._gif)
         self.assertEqual(ScreenSize.SIZE_16x16, client.text.screen_size)
         self.assertEqual(ScreenSize.SIZE_16x16, client.scoreboard.screen_size)
+        self.assertEqual(ScreenSize.SIZE_16x16, client.graffiti.screen_size)
 
     def test_a_changed_screen_size_reaches_every_sized_module(self):
         # GIVEN a client whose sized modules were already used
         client = IDotMatrixClient(screen_size=ScreenSize.SIZE_16x16)
-        gif, image, materials, alarm = client.gif, client.image, client.materials, client.alarm
+        gif, image, materials, alarm, graffiti = client.gif, client.image, client.materials, client.alarm, client.graffiti
 
         # WHEN the screen size is changed
         client.screen_size = ScreenSize.SIZE_64x64
@@ -148,6 +149,7 @@ class TestIDotMatrixClient(TestBase):
         self.assertEqual(ScreenSize.SIZE_64x64, materials._gif.screen_size)
         self.assertEqual(ScreenSize.SIZE_64x64, materials._image.screen_size)
         self.assertEqual(ScreenSize.SIZE_64x64, alarm._gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, graffiti.screen_size)
         self.assertIs(gif, client.gif)
         self.assertIs(image, client.image)
 

@@ -92,6 +92,18 @@ class TestCommonModule(TestBase):
         await self._module().set_speed(7)
         self._assert_sent([5, 0, 3, 1, 7], False)
 
+    async def test_set_speed_and_set_joint_reject_values_outside_a_byte(self):
+        # GIVEN values that do not fit in the byte of the command
+        for method in ("set_speed", "set_joint"):
+            for value in (-1, 256):
+                with self.subTest(method=method, value=value):
+                    module = self._module()
+
+                    # WHEN one is sent THEN it is refused with a message that names the method and the range
+                    with self.assertRaisesRegex(ValueError, f"{method} .* between 0 and 255"):
+                        await getattr(module, method)(value)
+                    self.connection_manager.send_bytes.assert_not_awaited()
+
     async def test_set_time(self):
         # 2025-01-06 is a Monday -> weekday 1
         await self._module().set_time(datetime(2025, 1, 6, 13, 14, 15))

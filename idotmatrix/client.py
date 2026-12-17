@@ -79,6 +79,7 @@ class IDotMatrixClient:
         # created once and told about a new screen size, because `materials` and `alarm` use them too
         self._gif: Optional[GifModule] = None
         self._image: Optional[ImageModule] = None
+        self._graffiti: Optional[GraffitiModule] = None
         # what is known about the slots of the device, shared by the modules that write or delete them
         self._slot_contents: SlotContents = {}
         self.mac_address = mac_address
@@ -109,7 +110,7 @@ class IDotMatrixClient:
     def _set_screen_size(self, screen_size: Optional[ScreenSize]) -> None:
         """Uses the size from now on, also in the modules that were created with the old one."""
         self._screen_size = screen_size
-        for module in (self._gif, self._image):
+        for module in (self._gif, self._image, self._graffiti):
             if module is not None:
                 module.screen_size = screen_size
 
@@ -196,11 +197,15 @@ class IDotMatrixClient:
         _ = self.screen_size  # raises if the size is not known
         return self._gif_module()
 
-    @cached_property
+    @property
     def graffiti(self) -> GraffitiModule:
-        return GraffitiModule(
-            connection_manager=self._connection_manager,
-        )
+        """Works without a known screen size, coordinates are checked against it once it is known."""
+        if self._graffiti is None:
+            self._graffiti = GraffitiModule(
+                connection_manager=self._connection_manager,
+                screen_size=self._screen_size,
+            )
+        return self._graffiti
 
     @property
     def image(self) -> ImageModule:
