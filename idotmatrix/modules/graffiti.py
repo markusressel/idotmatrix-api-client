@@ -35,8 +35,13 @@ class GraffitiModule(IDotMatrixModule):
         Set a pixel on the device to the given color
 
         Args:
-            color (tuple or str): Color in RGB format as a tuple of three integers (r, g, b) or a string in hex format (#RRGGBB or 0xRRGGBB).
-            xy (tuple): Coordinates on the screen as a tuple of two integers (x, y).
+            color (Tuple[int, int, int] | int | str): The color, in any form `parse_color_rgb` takes: a tuple
+                (r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.
+            xy (tuple): Coordinates on the screen as a tuple of two integers (x, y), (0, 0) is the top left corner.
+
+        Raises:
+            ValueError: If the color is not valid, or the pixel is outside the screen (outside 0 to 255 while the
+                screen size is not known).
         """
         color = color_utils.parse_color_rgb(color)
         self._check_coordinates([xy])
@@ -53,11 +58,17 @@ class GraffitiModule(IDotMatrixModule):
             xys: list[tuple[int, int]]
     ):
         """
-        Set multiple pixels on the device to the given color
+        Set multiple pixels on the device to the given color, with one command.
 
         Args:
-            color (tuple or str): Color in RGB format as a tuple of three integers (r, g, b) or a string in hex format (#RRGGBB or 0xRRGGBB).
-            xys (list of tuples): List of coordinates on the screen as tuples of two integers (x, y).
+            color (Tuple[int, int, int] | int | str): The color, in any form `parse_color_rgb` takes: a tuple
+                (r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.
+            xys (list of tuples): List of coordinates on the screen as tuples of two integers (x, y), at most 255
+                (`MAX_PIXEL_LIST_LENGTH`). Split a longer list into several calls.
+
+        Raises:
+            ValueError: If the color is not valid, there are more than 255 coordinates, or a pixel is outside the
+                screen (outside 0 to 255 while the screen size is not known).
         """
         color = color_utils.parse_color_rgb(color)
         self._check_coordinates(xys)
