@@ -12,7 +12,7 @@ def parse_color_rgb(color: Tuple[int, int, int] | int | str) -> Tuple[int, int, 
                                  or a named color.
     """
     if color is None:
-        return None
+        raise ValueError("Color must not be None")
     if isinstance(color, bool):
         raise ValueError("Color must be an integer, a string, or a tuple of three integers (r, g, b)")
     if isinstance(color, int):

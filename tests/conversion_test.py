@@ -82,6 +82,9 @@ class TestConvertFile(TestBase):
             convert_file(self._test_data_folder / "demo.gif", ScreenSize.SIZE_32x32, max_size_kb=0)
         with self.assertRaises(ValueError):
             convert_file(self._test_data_folder / "demo_64.png", ScreenSize.SIZE_32x32, colors=300)
+        for file in ("demo.gif", "demo_64.png"):
+            with self.subTest(file=file), self.assertRaises(ValueError):
+                convert_file(self._test_data_folder / file, ScreenSize.SIZE_32x32, background_color=None)
 
 
 class TestCanSendAsIs(TestBase):

@@ -7,8 +7,10 @@ from tests import TestBase
 
 class TestColorUtils(TestBase):
 
-    def test_none(self):
-        self.assertIsNone(color_utils.parse_color_rgb(None))
+    def test_none_is_refused(self):
+        # WHEN / THEN a ValueError, not a TypeError later in the method that got the color
+        with self.assertRaises(ValueError):
+            color_utils.parse_color_rgb(None)
 
     def test_css_string(self):
         self.assertEqual((255, 128, 0), color_utils.parse_color_rgb("rgb(255, 128, 0)"))
