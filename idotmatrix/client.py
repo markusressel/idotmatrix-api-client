@@ -242,7 +242,18 @@ class IDotMatrixClient:
 
     async def connect(self):
         """
-        Connect to the IDotMatrix device.
+        Connects to the device.
+
+        With a `ble_device` it connects to that device, with a `mac_address` to that address. Without either, it
+        searches for devices for about 5 seconds the first time and connects to the one with the strongest signal;
+        its address is kept in `mac_address`, so later calls do not search again. If the screen size was not given,
+        it then asks the device for it, which also sets the time of the device (see `detect_screen_size`). If the
+        client is connected already, nothing is sent again, except for the question about the screen size if that is
+        still not known.
+
+        Raises:
+            DeviceNotFoundError: If the search finds no device (a `RuntimeError`, also an `AssertionError`).
+            RuntimeError: If the device does not tell the size of its screen, or has one that is not supported.
         """
         if not self.mac_address and not self._uses_ble_device:
             # a command may have connected by searching already
