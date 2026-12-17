@@ -619,7 +619,12 @@ class ConnectionManager:
         return await self._transport.max_write_without_response_size()
 
     async def read(self) -> bytes:
-        if not self._transport.is_connected:
+        """
+        Reads the read characteristic of the device (`Transport.read`), and connects first if needed.
+        Returns:
+            bytes: The data.
+        """
+        if not self.is_connected():
             await self.connect()
         data = await self._transport.read()
         self.logging.info("data received")

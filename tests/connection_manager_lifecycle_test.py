@@ -322,6 +322,18 @@ class TestConnectionManager(TestBase):
 
         self.assertEqual(b"ok", await under_test.read())
 
+    async def test_read_without_a_transport_connects_first(self):
+        # GIVEN a manager without an address, so without a transport yet
+        under_test = self.create()
+        under_test.discover_devices = AsyncMock(return_value=[ADDRESS])
+
+        # WHEN reading
+        data = await under_test.read()
+
+        # THEN it connects first, like the other methods do
+        self.assertEqual(b"ok", data)
+        self.assertTrue(under_test.is_connected())
+
     async def test_on_disconnected_notifies_listeners(self):
         under_test = self.create(address=ADDRESS)
         on_disconnected = AsyncMock()
