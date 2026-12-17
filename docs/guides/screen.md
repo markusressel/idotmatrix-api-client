@@ -165,8 +165,8 @@ happens on the display afterwards was not tried:
 
 - According to the official app, it asks for the password when the display reports `password_protected`, and sends
   the password to unlock it. The library does not do that.
-- According to the description of `set_password` in the code, resetting the display removes the password. That was not tried either, and
-  [`reset()`](#reset-the-display) may not be the reset it means.
+- An older description of `set_password` in the code said that resetting the display removes the password. Nobody
+  tried that, and it did not say which reset it meant: [`reset()`](#reset-the-display) may not be it.
 
 ## Commands that are not understood
 

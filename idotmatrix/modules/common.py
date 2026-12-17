@@ -140,10 +140,12 @@ class CommonModule(IDotMatrixModule):
 
     async def set_password(self, password: int):
         """
-        Setting password: 6 digits in range 000000..999999. Reset device to clear.
+        Protects the device with a password of 6 digits, 000000 to 999999. The library has no command to unlock a
+        protected device, and how to remove the password again is not known: an older version of this description said
+        that a reset clears it, which nobody tried. Do not call it unless you are prepared to lose access to the device.
 
         Args:
-            password (int): Password.
+            password (int): The password as a number, 0 to 999999 (123456 for 123456, 42 for 000042).
 
         Raises:
             ValueError: If the password is not between 0 and 999999.
