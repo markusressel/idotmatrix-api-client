@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import time
 
 from idotmatrix.client import IDotMatrixClient
 from idotmatrix.screensize import ScreenSize
@@ -37,7 +36,7 @@ async def main():
     for i in range(0, 7):
         for j in range(2, 8):
             await client.effect.show(i, colours[:j])
-            time.sleep(5)
+            await asyncio.sleep(5)
 
 
 if __name__ == "__main__":
