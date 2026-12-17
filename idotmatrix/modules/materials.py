@@ -122,7 +122,8 @@ class MaterialsModule(IDotMatrixModule):
                 `clear_unused`). Use it if something else (the app) may have changed the slots.
             progress: Called with (file number, number of files, chunks sent, chunks in total) while the files are
                 transferred, the file number counting from 1. A file that is in its slot already is reported once as
-                (n, count, 1, 1). Not called while a file is converted, which can take a few seconds for a GIF.
+                (n, count, 1, 1). Not called while a file is converted, which can take a few seconds for a GIF. An
+                error in it is logged, `store` goes on.
 
         Returns:
             The slot of each file, in the order of the files. The device cycles in the order of the slots.
@@ -165,7 +166,11 @@ class MaterialsModule(IDotMatrixModule):
             slot = assignment[index]
             if stored.get(slot) == keys[index]:
                 if progress is not None:
-                    progress(index + 1, len(files), 1, 1)
+                    try:
+                        progress(index + 1, len(files), 1, 1)
+                    except Exception:
+                        # like the progress of an upload, see ConnectionManager._report_progress
+                        self.logging.exception("the progress callback failed")
                 continue
             self._contents.pop(slot, None)  # not known anymore, in case the upload fails
             progress_args = {}

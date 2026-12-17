@@ -271,6 +271,24 @@ class TestMaterialsPlanning(TestBase):
         self.connection_manager.send_bytes.assert_awaited_once_with(
             data=bytearray(bytes.fromhex("07000201" "02" "0203")), response=True)
 
+    async def test_an_error_in_progress_for_a_stored_file_is_logged(self):
+        # GIVEN files that are in their slots already, and a progress function that fails
+        files = [self._picture(f"{n}.png", n) for n in range(2)]
+        await self.under_test.store(files)
+        reported = []
+
+        def progress(*args):
+            reported.append(args)
+            raise RuntimeError("broken")
+
+        # WHEN
+        with self.assertLogs("idotmatrix.modules.materials", level="ERROR"):
+            slots = await self.under_test.store(files, progress=progress)
+
+        # THEN store goes on and reports every file
+        self.assertEqual([0, 1], slots)
+        self.assertEqual([(1, 2, 1, 1), (2, 2, 1, 1)], reported)
+
     async def test_keep_order_puts_the_files_into_the_slots_in_order(self):
         # GIVEN
         files = [self._picture(f"{n}.png", n) for n in range(2)]

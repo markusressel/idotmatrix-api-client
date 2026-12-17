@@ -335,4 +335,4 @@ def progress(file: int, files: int, done: int, total: int) -> None:
 ```
 
 The function runs in the event loop, so it must be quick and must not block. An error in it is logged and the upload
-goes on (except in the call of `store` for a file that is in its slot already: that error stops `store`).
+goes on.
