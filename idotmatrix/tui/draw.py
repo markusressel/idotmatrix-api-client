@@ -288,7 +288,10 @@ class DrawScreen(PageScreen):
 
     def on_screen_resume(self) -> None:
         if self.canvas.size != self.app.canvas_size:  # another display than the canvas was made for
+            drawing = self.canvas.to_image()
             self.canvas = PixelCanvas(self.app.canvas_size)
+            self.canvas.load(drawing)  # scaled, like a saved drawing of another size
+            self.canvas.take_dirty()
             self._widget.canvas = self.canvas
             self._widget.cursor = (self.canvas.width // 2, self.canvas.height // 2)
             self._widget.reset()

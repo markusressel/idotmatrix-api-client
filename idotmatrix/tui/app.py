@@ -246,6 +246,9 @@ class IDotMatrixApp(App):
             self._preview_timer.stop()
         self.session.folder = str(self.folder)
         self.session.save(self._session_path)
+        draw = self._installed_pages.get("draw")
+        if draw is not None:  # quitting on the Draw page does not leave it
+            draw.save_canvas()
         if self.client is not None:
             try:
                 await self.client.disconnect()

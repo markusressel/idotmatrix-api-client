@@ -174,20 +174,13 @@ the cell; the keys are exact.
 
 See [Drawing pixels](drawing.md) for the DIY mode in the library.
 
-!!! warning "`q` on the Draw page loses the drawing, so does a display of another size"
-    The drawing is saved only when you switch to another page. `q` on the Draw page quits without saving it: the
-    next run shows the drawing from the last time you left the page.
-
-    The canvas gets its size when the page opens the first time in a run: the size of the connected display, or
-    64x64 while none is connected yet. When the size the terminal UI knows changes after that (a display of another
-    size connects, also the first connection after you opened the page without one), the page starts a blank canvas
-    the next time you come back to it, and leaving the page then saves the blank canvas over the drawing. So open the
-    Draw page after the display is connected. Save a drawing you want to keep with `w` first; `w` overwrites a file
-    of the same name without asking.
-
 **Files.** The terminal UI keeps the drawing between runs (in `canvas.png`, see
-[Files](../reference/terminal-ui.md#files)) when you leave the page. A saved drawing of another size is scaled to the
-display when the page opens the first time in a run. `o` asks for the path of a picture (like `g` on the files page, a
+[Files](../reference/terminal-ui.md#files)): it saves it when you leave the page and when you quit. The canvas has the
+size of the connected display, or 64x64 while none is connected yet. A saved drawing of another size is scaled to the
+display when the page opens the first time in a run, and when a display of another size connects later, the drawing is
+scaled to it the next time you come to the page. Scaling to a smaller display loses pixels, and they don't come back
+when the drawing is scaled up again; save a drawing you want to keep with `w`, which overwrites a file of the same
+name without asking. `o` asks for the path of a picture (like `g` on the files page, a
 relative path starts at the folder of the files page) and opens it: it is scaled to the canvas without smoothing, so
 pixel art stays sharp. `w` asks for a file name and saves the drawing there. The field starts with the full path of
 `drawing.png` in the folder of the files page; a name without an extension gets `.png`. A relative path you type

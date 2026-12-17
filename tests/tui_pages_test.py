@@ -255,6 +255,51 @@ class TestPages(AppHelpers, TestBase):
             self.assertIn((32, 32), sent[(255, 0, 0)])  # the cursor starts in the middle
             self.assertEqual(64 * 64 - 1, len(sent[(0, 0, 0)]))
 
+    async def test_quitting_on_the_draw_page_keeps_the_drawing(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # GIVEN a pixel painted on the Draw page
+            await pilot.press("1", "space")
+            await pilot.pause()
+
+            # WHEN the terminal UI quits from the Draw page
+            await pilot.press("q")
+            await pilot.pause()
+
+        # THEN the drawing is saved for the next run
+        with Image.open(self.session_path.parent / "canvas.png") as saved:
+            self.assertEqual(RED, saved.convert("RGB").getpixel((32, 32)))
+
+    async def test_a_display_of_another_size_scales_the_drawing_instead_of_dropping_it(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+            # GIVEN a drawing on a 64x64 canvas that fills it with red
+            await pilot.press("1", "f")
+            await pilot.pause()
+            await pilot.press("f1")
+            await pilot.pause()
+
+            # WHEN the terminal UI learns another size of the display and the Draw page is opened again
+            app.canvas_size = (48, 24)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # THEN the drawing is scaled to the new size, not replaced by a blank canvas
+            self.assertEqual((48, 24), app.screen.canvas.size)
+            self.assertEqual(RED, app.screen.canvas.get(0, 0))
+            await pilot.press("f1")
+            await pilot.pause()
+
+        with Image.open(self.session_path.parent / "canvas.png") as saved:
+            self.assertEqual(RED, saved.convert("RGB").getpixel((0, 0)))
+
     async def test_the_canvas_has_the_shape_of_a_24x48_display(self):
         # GIVEN a display that is 48 pixels wide and 24 high
         self.client.screen_size = ScreenSize.SIZE_24x48
