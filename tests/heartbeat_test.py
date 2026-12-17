@@ -49,6 +49,17 @@ class TestHeartbeat(FakeDeviceTestBase):
         self.transport.disconnect.assert_not_awaited()
         self.assertTrue(self.under_test.is_connected())
 
+    async def test_a_successful_read_counts_as_activity(self):
+        # GIVEN a heartbeat of 0.2 s on a display that answers the read but sends no notifications
+        self.under_test.set_heartbeat(0.2)
+        await self.under_test.connect()
+
+        # WHEN it stays idle for 1 s
+        await asyncio.sleep(1)
+
+        # THEN it is read about once per interval, not back to back
+        self.assertLessEqual(len(self._pings()), 6)
+
     async def test_notifications_count_as_activity(self):
         self.under_test.set_heartbeat(0.2)
         await self.under_test.connect()

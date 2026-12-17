@@ -131,10 +131,8 @@ or by searching. `connect` is still the better start, because it also asks the d
 The connection is kept open until you call `disconnect` or the display goes away. By default the client does not
 reconnect on its own and does not check whether a silent display is still there: turn that on with
 [`set_auto_reconnect`](configuration/index.md#set_auto_reconnect) and
-[`set_heartbeat`](configuration/index.md#set_heartbeat) for a program that runs for days. The heartbeat currently has
-a bug: once the display was silent for a while, it asks the display again and again without a pause, see
-[`set_heartbeat`](configuration/index.md#set_heartbeat). The [digital picture frame](guides/picture-frame.md) turns
-both on. Everything about the connection is on
+[`set_heartbeat`](configuration/index.md#set_heartbeat) for a program that runs for days. The
+[digital picture frame](guides/picture-frame.md) turns both on. Everything about the connection is on
 [Configuration](configuration/index.md).
 
 ## Screen size

@@ -234,9 +234,7 @@ Anything the display sends counts as a sign of life, like the acknowledgement of
 display that answers commands regularly is not checked. A value of 0 or less raises a `ValueError`. You can call it
 before or after `connect`; the check runs only while the client is connected.
 
-The answer to the read itself currently does not count as a sign of life: once the display was silent for the given
-time, the client reads its name again and again, one read after the other without a pause, until the display sends
-something else or the connection is closed. This is a bug.
+The answer to the read counts as a sign of life too: a display that stays silent is read once per interval.
 
 ### add_connection_listener
 

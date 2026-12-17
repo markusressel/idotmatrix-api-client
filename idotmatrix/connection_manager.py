@@ -709,6 +709,8 @@ class ConnectionManager:
                 self.logging.warning(f"the device does not answer, closing the connection to {self.address}")
                 await self._close_dead_link()
                 return
+            # the answer proves that the device is alive, so it is not asked again before the next interval
+            self._last_activity = time.monotonic()
 
     async def _device_answers(self) -> bool:
         try:

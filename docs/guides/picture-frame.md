@@ -163,14 +163,6 @@ The frame is made to run for days. When it is created, it turns on
 of range is noticed within about a minute, and the client tries to connect again: first after 5 s, then the wait doubles with
 each failed try (10 s, 20 s, 40 s) up to 60 s, and stays at 60 s.
 
-!!! warning "The heartbeat has a bug"
-    Once the display was silent for 60 s, the heartbeat reads its name again and again without a pause, until the
-    display sends something (see [`set_heartbeat`](../configuration/index.md#set_heartbeat)). The display answers each
-    upload, so this happens when nothing is uploaded for 60 s: with an `interval_seconds` of about 60 or more (as in
-    the example above), with a single item, with no items, or while the slideshow is paused. The frame turns the heartbeat
-    on by itself; to avoid the loop, call `client.set_heartbeat(None)` after creating the frame, and lose the early
-    detection of a dead connection.
-
 - While the connection is lost, the slideshow pauses. When it is back, the slideshow goes on with the next item, and
   sends it even if it is the one that was shown before.
 - An error in an item (e.g. an upload the display did not acknowledge) is logged, and the slideshow goes on with the
