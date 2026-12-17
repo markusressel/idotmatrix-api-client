@@ -150,9 +150,6 @@ class TextModule(IDotMatrixModule):
             text_color (Tuple[int, int, int], optional): Text RGB Color. Defaults to (255, 0, 0).
             text_bg_mode (int, optional): Text Background Mode. Defaults to 0. 0 = black, 1 = use given RGB color
             text_bg_color (Tuple[int, int, int], optional): Background RGB Color. Defaults to (0, 0, 0).
-
-        Returns:
-            bytearray: A bytearray containing the complete packet to be sent to the iDotMatrix device.
         """
         text_metadata = bytearray(
             [

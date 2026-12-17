@@ -1,6 +1,11 @@
 uv_test_core := "uv run --no-project --python 3.13 --with-editable .. --with pytest --with pytest-asyncio --with pytest-cov --with pytest-xdist --with pytest-mock --with mock --with asyncmock"
 uv_test := uv_test_core + " --with textual --with textual-image"
 
+# Zensical builds the documentation site (zensical.toml), pinned like the one of .github/workflows/docs.yml, with
+# mkdocstrings for the API reference
+ZENSICAL := "uvx --with mkdocstrings==1.0.8 --with mkdocstrings-python==2.0.11 zensical@0.1.7"
+DOCS_PORT := "8002"
+
 [default]
 default:
     @just --list
@@ -38,3 +43,12 @@ lint:
 build:
     #!/usr/bin/env bash
     poetry build
+
+# Build the documentation site into site/ (a broken link or anchor fails)
+docs:
+    {{ZENSICAL}} build --clean --strict
+    python3 scripts/check-terms.py site
+
+# Serve the documentation on http://localhost:8002, rebuilt on changes
+docs-serve:
+    {{ZENSICAL}} serve --dev-addr localhost:{{DOCS_PORT}}

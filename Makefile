@@ -1,10 +1,15 @@
-# This Makefile is a proxy for the Justfile.
-# It allows you to run `make <target>` which will be forwarded to `just <target>`.
+# This Makefile is a proxy for the Justfile: `make <target>` runs `just <target>`.
 
 .PHONY: default
 default:
 	@just --list
 
-.PHONY: %
-%:
+# make doesn't try to rebuild this file through the rule below
+Makefile: ;
+
+# FORCE: also for targets named like a file or folder of the repository (docs)
+.PHONY: FORCE
+FORCE:
+
+%: FORCE
 	@just $@

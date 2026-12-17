@@ -1,0 +1,140 @@
+# The documentation site, built with Zensical (https://zensical.org):
+#   just docs-serve     # preview on http://localhost:8002, rebuilt on changes
+#   just docs           # build into site/; a broken link or anchor fails
+# .github/workflows/docs.yml publishes it to GitHub Pages, a version per release (see [project.extra.version] and
+# "Documentation" in AGENTS.md). The API reference (docs/reference/api/) is made from the docstrings by mkdocstrings.
+
+[project]
+site_name = "idotmatrix-api-client"
+site_description = "An async Python library and a terminal UI to control iDotMatrix pixel displays over Bluetooth"
+site_author = "Markus Ressel"
+site_url = "https://markusressel.github.io/idotmatrix-api-client/"
+repo_url = "https://github.com/markusressel/idotmatrix-api-client"
+repo_name = "markusressel/idotmatrix-api-client"
+edit_uri = "edit/main/docs/"
+copyright = "Copyright &copy; Markus Ressel and contributors, GPL-3.0-or-later"
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["stylesheets/extra.css"]
+extra_javascript = ["javascripts/terms.js"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    { "Install" = "getting-started/install.md" },
+    { "First steps with the library" = "getting-started/first-steps.md" },
+    { "First steps with the terminal UI" = "getting-started/terminal-ui.md" },
+  ] },
+  { "How it works" = "how-it-works.md" },
+  { "Configuration" = [
+    "configuration/index.md",
+    { "Conversion" = "configuration/conversion.md" },
+    { "Terminal UI" = "configuration/terminal-ui.md" },
+  ] },
+  { "Guides" = [
+    { "Pictures and animations" = "guides/pictures.md" },
+    { "Slots" = "guides/slots.md" },
+    { "Text" = "guides/text.md" },
+    { "Clock and timers" = "guides/clock-and-timers.md" },
+    { "Screen settings" = "guides/screen.md" },
+    { "Colors and effects" = "guides/colors-and-effects.md" },
+    { "Drawing pixels" = "guides/drawing.md" },
+    { "Music sync" = "guides/music.md" },
+    { "Alarms" = "guides/alarms.md" },
+    { "Digital picture frame" = "guides/picture-frame.md" },
+    { "Home Assistant and other Bluetooth stacks" = "guides/bluetooth-stacks.md" },
+    { "The terminal UI" = "guides/terminal-ui.md" },
+    { "The cloud gallery" = "guides/cloud-gallery.md" },
+  ] },
+  { "Reference" = [
+    { "API" = [
+      "reference/api/index.md",
+      { "Client" = "reference/api/client.md" },
+      { "Modules" = "reference/api/modules.md" },
+      { "Conversion and utilities" = "reference/api/util.md" },
+      { "Connection and transport" = "reference/api/connection.md" },
+      { "Digital picture frame" = "reference/api/picture-frame.md" },
+    ] },
+    { "Terminal UI" = "reference/terminal-ui.md" },
+    { "Fonts" = "reference/fonts.md" },
+  ] },
+  { "Development" = [
+    "development/index.md",
+    { "Device protocol" = "DEVICE-PROTOCOL.md" },
+  ] },
+  { "Releases" = "https://github.com/markusressel/idotmatrix-api-client/releases" },
+]
+
+[project.theme]
+language = "en"
+# the logo of the project, also in the README: images/logo.png traced into vectors, some of its LEDs twinkle
+logo = "images/logo.svg"
+favicon = "images/logo.svg"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+# primary and accent "custom": the colors are those of stylesheets/extra.css (the theme's own ones, e.g. indigo,
+# would win in the dark scheme)
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+# The API reference: `::: idotmatrix.client.IDotMatrixClient` on a page renders the docstrings of the code, which
+# griffe reads without importing it (so the build needs none of the dependencies of the library).
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+show_source = false
+show_root_heading = true
+show_root_full_path = false
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+members_order = "source"
+filters = ["!^_"]
+separate_signature = true
+show_signature_annotations = true
+signature_crossrefs = true
+merge_init_into_class = true
+
+# A version selector in the header: the versions are deployed with mike (Zensical's fork, until Zensical versions
+# documentation itself) to the branch gh-pages: `dev` for main, X.Y.Z for each release, the newest one also as
+# `latest`.
+[project.extra.version]
+provider = "mike"
+alias = true
+
+[project.plugins.mike]
+# an alias (latest) redirects to its version; GitHub Pages doesn't need to follow symlinks
+alias_type = "redirect"
+canonical_version = "latest"
