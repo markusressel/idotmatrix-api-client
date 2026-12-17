@@ -314,3 +314,30 @@ class TestBundledFonts(TestBase):
                     family = key
             with self.subTest(font=font):
                 self.assertIn(family[:6], licenses)
+
+    def test_the_license_files_name_the_license_the_font_files_give(self):
+        import re
+        # GIVEN the fonts whose files name a Creative Commons license in their metadata (the name table, as ASCII and
+        # as UTF-16), and the license file that is bundled with each
+        license_files = {
+            "16-ErbosDraco1StOpenNbpRegular-l5wX.ttf": "ErbosDraco-License.txt",
+            "16_32-MayfairNbpBold-gAA4.ttf": "MayfairNbpBold-License.txt",
+            "16-MinecraftStandard.otf": "MinecraftStandard-License.txt",
+            "16-MinecraftStandardBoldOblique.otf": "MinecraftStandard-License.txt",
+            "16_32-HomeVideo-BLG6G.ttf": "HomeVideo-License.txt",
+            "16_32-HomeVideoBold-R90Dv.ttf": "HomeVideo-License.txt",
+        }
+        pattern = r"creativecommons\.org/(?:licenses|publicdomain)/[a-z-]+/[0-9.]+"
+        for font, license_file in license_files.items():
+            with self.subTest(font=font):
+                with open(os.path.join(FONT_DIR, font), "rb") as f:
+                    data = f.read()
+                named = set(re.findall(pattern, data.decode("latin-1")))
+                named |= set(re.findall(pattern, data.decode("utf-16-be", errors="ignore")))
+                self.assertTrue(named, "the font file names no license")
+                with open(os.path.join(FONT_DIR, license_file), encoding="utf-8-sig") as f:
+                    text = f.read()
+
+                # WHEN the license file is read THEN it names the same license and version
+                for url in named:
+                    self.assertIn(url, text)

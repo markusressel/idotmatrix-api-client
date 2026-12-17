@@ -61,12 +61,12 @@ pixels in the full cell.
 | `16-dogica.ttf`, `16-dogicabold.ttf` | Dogica | 16 | full (16) | compact | OFL 1.1 |
 | `16-dogicapixel.ttf`, `16-dogicapixelbold.ttf` | Dogica Pixel | 16 | full (18, 20 for bold) | full | OFL 1.1 |
 | `16-PixelOperator8.ttf`, `16-PixelOperator8-Bold.ttf` | Pixel Operator 8 | 16 | full (18) | full | CC0 1.0 |
-| `16-MinecraftStandard.otf` | Minecraft Standard | 16 | full (16) | compact | Public domain |
-| `16-MinecraftStandardBoldOblique.otf` | Minecraft Standard Bold Oblique | 16 | full (20) | full | Public domain |
-| `16-ErbosDraco1StOpenNbpRegular-l5wX.ttf` | Erbos Draco 1st Open NBP | 16 | full (14) | compact | CC BY-SA ([source](https://www.fontspace.com/erbos-draco-monospaced-nbp-font-f14579)) |
+| `16-MinecraftStandard.otf` | Minecraft Standard | 16 | full (16) | compact | Public domain (CC0 1.0) |
+| `16-MinecraftStandardBoldOblique.otf` | Minecraft Standard Bold Oblique | 16 | full (20) | full | Public domain (CC0 1.0) |
+| `16-ErbosDraco1StOpenNbpRegular-l5wX.ttf` | Erbos Draco 1st Open NBP | 16 | full (14) | compact | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) ([source](https://www.fontspace.com/erbos-draco-monospaced-nbp-font-f14579)) |
 | `16-PixelifySans-Regular.ttf` | Pixelify Sans | 16 | full (12) | compact | OFL 1.1 |
-| `16_32-HomeVideo-BLG6G.ttf`, `16_32-HomeVideoBold-R90Dv.ttf` | Home Video | 16 or 32 | full (10 at 16, 19 at 32) | compact | Public domain |
-| `16_32-MayfairNbpBold-gAA4.ttf` | Mayfair NBP Bold | 16 or 32 | full (10 at 16, 20 at 32) | compact | CC BY-SA ([source](https://www.fontspace.com/mayfair-nbp-font-f15853)) |
+| `16_32-HomeVideo-BLG6G.ttf`, `16_32-HomeVideoBold-R90Dv.ttf` | Home Video | 16 or 32 | full (10 at 16, 19 at 32) | compact | Public domain (CC0 1.0) |
+| `16_32-MayfairNbpBold-gAA4.ttf` | Mayfair NBP Bold | 16 or 32 | full (10 at 16, 20 at 32) | compact | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) ([source](https://www.fontspace.com/mayfair-nbp-font-f15853)) |
 | `32-Jersey10-Regular.ttf` | Jersey 10 | 32 | full (19) | compact | OFL 1.1 |
 
 Only a few characters are wider than the full cell in Pixel Operator 8 at 16 and Jersey 10 at 32 (`m`, `w`, `M`, `W`),
@@ -90,14 +90,19 @@ Every font keeps its license file next to it in the folder `fonts`:
 | `dogica_license.txt` | Dogica, Dogica Pixel |
 | `PixelOperator-License.txt` | Pixel Operator 8 |
 | `MinecraftStandard-License.txt` | Minecraft Standard |
-| `ErbosDraco-License.txt`, `CC-BY-SA-4.0-License.txt` | Erbos Draco 1st Open NBP |
+| `ErbosDraco-License.txt` | Erbos Draco 1st Open NBP |
 | `PixelifySans-License.txt` | Pixelify Sans |
 | `HomeVideo-License.txt` | Home Video |
-| `MayfairNbpBold-License.txt`, `CC-BY-SA-4.0-License.txt` | Mayfair NBP Bold |
+| `MayfairNbpBold-License.txt` | Mayfair NBP Bold |
 | `Jersey10-Regular-License.txt` | Jersey 10 |
+
+The license of a font is the one its file names in its metadata, the license file repeats it. The source pages of
+Erbos Draco and Mayfair NBP Bold say "CC BY-SA" without a version, their font files name version 3.0. Minecraft Standard
+and Home Video are in the public domain, their font files name CC0 1.0.
 
 The licenses of the fonts do not change the license of the code of this library. The two CC BY-SA fonts are
 redistributed unchanged; a font derived from them must be shared under the same license, with credit to their author.
+`CC-BY-SA-4.0-License.txt` in the folder is left from a time when version 4.0 was assumed for them.
 
 ## Add a font
 
