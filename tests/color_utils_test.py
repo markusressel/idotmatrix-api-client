@@ -39,6 +39,16 @@ class TestColorUtils(TestBase):
     def test_0x_string(self):
         self.assertEqual((255, 128, 0), color_utils.parse_color_rgb("0xff8000"))
 
+    def test_0x_string_is_case_insensitive(self):
+        for value in ("0XFF8000", "0xFF8000", "0Xff8000"):
+            with self.subTest(value=value):
+                self.assertEqual((255, 128, 0), color_utils.parse_color_rgb(value))
+
+    def test_0x_string_has_no_short_form(self):
+        # 0xf80 is the number 0x000f80, not #ff8800: it is refused instead of guessed
+        with self.assertRaises(ValueError):
+            color_utils.parse_color_rgb("0xf80")
+
     def test_hex_shorthand(self):
         self.assertEqual((255, 255, 255), color_utils.parse_color_rgb("#fff"))
 

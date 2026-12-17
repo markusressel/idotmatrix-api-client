@@ -90,8 +90,8 @@ In detail:
 - A tuple of three integers, red, green and blue, each from 0 to 255. A list (`[255, 128, 0]`) or floats are not
   accepted.
 - An integer from 0 to 16777215 (`0xFFFFFF`), as in `0xRRGGBB`. `True` and `False` are not accepted.
-- A string `#RRGGBB`, `#RGB` (each digit doubled, so `#f80` is `#ff8800`) or `0xRRGGBB`, in upper or lower case. The
-  `0x` itself has to be lower case, and `0x` takes no short form.
+- A string `#RRGGBB`, `#RGB` (each digit doubled, so `#f80` is `#ff8800`) or `0xRRGGBB` (also `0X`), in upper or
+  lower case. `0x` takes no short form: `"0xf80"` raises a `ValueError`, because as a number it would be `0x000f80`.
 - Any other string is read by Pillow (`PIL.ImageColor.getrgb`): one of the 148 color names of CSS (`"red"`,
   `"darkblue"`, upper or lower case), or a function like `"rgb(255, 128, 0)"`, `"rgb(100%, 50%, 0%)"`,
   `"hsl(120, 100%, 50%)"` or `"hsv(120, 100%, 100%)"`. `"rgba(255, 128, 0, 255)"` is accepted, the alpha is dropped.

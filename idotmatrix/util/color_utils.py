@@ -24,10 +24,12 @@ def parse_color_rgb(color: Tuple[int, int, int] | int | str) -> Tuple[int, int, 
         b = color & 0xFF
         color = (r, g, b)
     elif isinstance(color, str):
-        if color.startswith("#") or color.startswith("0x"):
+        # 0x like in Python, where 0X works too
+        prefix_0x = color[:2].lower() == "0x"
+        if color.startswith("#") or prefix_0x:
             digits = color[1:] if color.startswith("#") else color[2:]
             if len(digits) == 3 and color.startswith("#"):
-                # expand shorthand notation (#rgb -> #rrggbb)
+                # expand shorthand notation (#rgb -> #rrggbb), 0x has none: 0xf80 is the number 0x000f80
                 digits = "".join(d * 2 for d in digits)
             if len(digits) != 6:
                 raise ValueError("Invalid hex color. Use #RRGGBB, #RGB or 0xRRGGBB.")
