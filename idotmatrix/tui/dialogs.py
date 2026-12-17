@@ -170,7 +170,8 @@ class SlideshowDialog(Dialog):
         self.title_text = f"Store {count} file{'s' if count != 1 else ''} in slots"
 
     def fields(self) -> ComposeResult:
-        yield Label("Slots the device may use (the others are not touched)", classes="field")
+        yield Label("Slots the display may use: ticked slots that get no file are emptied, the others are not "
+                    "touched", classes="field")
         yield SlotList(*[Selection(f"slot {slot}", slot, slot in self._slots) for slot in SLOTS], id="slots")
         yield Label("Seconds each item stays on screen", classes="field")
         yield Input(str(self._display_time), id="time", type="integer", compact=True)

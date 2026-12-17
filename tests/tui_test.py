@@ -556,6 +556,19 @@ class TestApp(AppHelpers, TestBase):
                     # THEN the dialog explains it in words, not with the error of Python
                     self.assertEqual(message, str(app.screen.query_one("#error").render()))
 
+    async def test_the_slot_dialog_says_that_ticked_slots_without_a_file_are_emptied(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            # WHEN the dialog of s opens
+            await pilot.press("s")
+            await pilot.pause()
+
+            # THEN it warns that it empties the ticked slots that get no file
+            labels = " ".join(str(label.render()) for label in app.screen.query("Label"))
+            self.assertIn("ticked slots that get no file are emptied", labels)
+
     async def test_more_files_than_slots_is_refused_in_the_dialog(self):
         app = self._app()
         app.session.slots = [4]
