@@ -40,8 +40,9 @@ A command is a byte string `[length, 0, command, subcommand, ...arguments]`. The
 
 Known quirks:
 
-- `reset()` writes `04 00 03 80` and `05 00 04 80 50`. The display goes back to its defaults and replays the boot
-  animation. (**verified**) Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
+- `reset()` writes `04 00 03 80` (checked against the code and `test_reset`). The display goes back to its defaults and
+  replays the boot animation. (**verified**) Until commit 604326f it also wrote `05 00 04 80 50`, which is the
+  brightness command with 80 %. Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
   [Alarm and buzzer](#alarm-and-buzzer). There is no command that just beeps. (**claim**, issue #51)
 - Brightness below 5 % is not accepted. (**claim**)
 - The device does not resize anything it is sent. Data for a larger screen is cropped to the top-left corner, so
