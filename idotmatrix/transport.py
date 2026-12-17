@@ -64,9 +64,15 @@ class BleakTransport:
             address_or_device: The Bluetooth address (MAC) of the device, or a `BLEDevice` that a scanner found. The
                 latter is what Home Assistant provides, it knows how to reach the device (f.e. over a Bluetooth proxy).
             on_disconnected: Called when the connection was lost.
-            connector: Connects in a different way than `BleakClient.connect()`. It gets the address or device and a
-                callback for the disconnect, and returns a connected `BleakClient`, f.e. `establish_connection` of
-                `bleak-retry-connector`, which Home Assistant integrations use to connect over Bluetooth proxies.
+            connector: Connects in a different way than `BleakClient.connect()`. It is called as
+                `await connector(address_or_device, disconnected_callback)`, where `disconnected_callback` takes the
+                `BleakClient`, and returns a connected `BleakClient`. To use `establish_connection` of
+                `bleak-retry-connector`, which Home Assistant integrations use to connect over Bluetooth proxies, wrap
+                it, because it takes other arguments (the client class, the `BLEDevice`, a name, the callback):
+
+                    async def connector(device, disconnected_callback):
+                        return await establish_connection(
+                            BleakClientWithServiceCache, device, device.address, disconnected_callback)
         """
         self.address = address_or_device if isinstance(address_or_device, str) else address_or_device.address
         self._address_or_device = address_or_device
