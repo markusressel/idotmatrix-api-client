@@ -368,8 +368,8 @@ class DigitalPictureFrame:
                     continue
                 await self.next()
             except Exception as ex:
+                # wait the interval anyway, or a lasting error (f.e. while disconnected) is retried in a busy loop
                 self.logging.error(f"Error switching to next image in slideshow: {ex}")
-                continue
             await sleep(self.interval_seconds)
 
     async def next(self):

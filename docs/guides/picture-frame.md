@@ -165,8 +165,8 @@ each failed try (10 s, 20 s, 40 s) up to 60 s, and stays at 60 s.
   next item after the interval.
 - An error while the slideshow starts (asking for the screen size, the black screen) is logged, and the slideshow
   starts over after 10 s: black screen, then the next item.
-- An error in `next()` outside the upload of an item is logged, and `next()` is called again at once, without the
-  interval.
+- An error in `next()` outside the upload of an item (e.g. the black screen while the connection is lost) is logged,
+  and the slideshow tries the next item after the interval.
 
 `pause_slideshow()` and `resume_slideshow()` pause and resume it by hand. `is_slideshow_running()` tells whether it runs
 and is not paused.

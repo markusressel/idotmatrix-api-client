@@ -343,6 +343,23 @@ class TestSlideshow(DigitalPictureFrameTestBase):
         self.client.image.set_mode.assert_not_called()
         self.client.reset.assert_not_awaited()
 
+    async def test_error_in_next_waits_the_interval_before_the_next_try(self):
+        # GIVEN a frame whose next() fails twice outside the upload (f.e. the black screen while disconnected)
+        self.frame.set_interval(30)
+        self.frame.next = AsyncMock(side_effect=[RuntimeError("boom"), RuntimeError("boom"), asyncio.CancelledError()])
+        waits = []
+
+        async def record_sleep(seconds):
+            waits.append(seconds)
+
+        # WHEN the slideshow loop runs until the third call stops it
+        with patch("idotmatrix.apps.digital_picture_frame.sleep", new=record_sleep):
+            with self.assertRaises(asyncio.CancelledError):
+                await self.frame._slideshow_task_inner_loop()
+
+        # THEN it waited the interval after each error, instead of trying again at once
+        self.assertEqual([30, 30], waits)
+
     async def test_start_pause_resume_and_stop(self):
         self.frame.add_image(PictureFrameImage(Path("a.png")))
 
