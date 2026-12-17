@@ -304,7 +304,6 @@ class GifModule(IDotMatrixModule):
                 - ResizeMode.FIT: Resize to fit within the canvas while maintaining aspect ratio.
                 - ResizeMode.FILL: Resize to fill the canvas, may crop the image.
                 - ResizeMode.STRETCH: Stretch the image to fit the canvas, may distort the image.
-                - ResizeMode.CROP: Crop the image to fit the canvas without resizing.
             palletize (bool): Has no effect, every frame gets a palette of at most `colors` colors.
             background_color (Tuple[int, int, int]): The color of the parts of the canvas the frames do not cover
                 and of transparent pixels.

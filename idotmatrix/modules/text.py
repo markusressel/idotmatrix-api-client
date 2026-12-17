@@ -154,9 +154,9 @@ class TextModule(IDotMatrixModule):
             text_mode (int, optional): Text mode. 0 = replace text, 1 = marquee, 2 = reversed marquee, 3 = vertical rising marquee, 4 = vertical lowering marquee, 5 = blinking, 6 = fading, 7 = tetris, 8 = filling
             speed (int, optional): Speed of Text. Defaults to 95.
             text_color_mode (int, optional): Text Color Mode. Defaults to 0. 0 = white, 1 = use given RGB color, 2,3,4,5 = rainbow modes
-            text_color (Tuple[int, int, int], optional): Text RGB Color. Defaults to (255, 0, 0).
+            text_color (Tuple[int, int, int], optional): Text RGB Color. Defaults to (255, 255, 255).
             text_bg_mode (int, optional): Text Background Mode. Defaults to 0. 0 = black, 1 = use given RGB color
-            text_bg_color (Tuple[int, int, int], optional): Background RGB Color. Defaults to (0, 0, 0).
+            text_bg_color (Tuple[int, int, int], optional): Background RGB Color. Defaults to (0, 255, 0).
         """
         text_metadata = bytearray(
             [
