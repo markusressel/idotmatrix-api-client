@@ -67,8 +67,7 @@ async def main():
     await asyncio.sleep(5)
 
     # Image
-    await client.image.set_mode()
-    await client.image.upload_image_file(
+    await client.image.show_image_file(
         file_path="./images/demo_512.png",
         palletize=True,
     )
