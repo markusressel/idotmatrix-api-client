@@ -85,9 +85,12 @@ class DigitalPictureFrame:
         Args:
             device_client (IDotMatrixClient): The client to communicate with the digital picture frame device.
             images (List[PictureFrameImage | PictureFrameGif | PathLike | str]): A list of images or GIFs to display.
+                The frame keeps a copy of it, in `images`.
             resize_mode (ResizeMode): The mode to use for resizing images (ResizeMode.FIT, ResizeMode.FILL, ResizeMode.STRETCH).
             interval_seconds (int): The time in seconds between image changes in the slideshow. Defaults to 30 seconds.
             shuffle_images (bool): Whether to shuffle the images in the slideshow. Defaults to False.
+        Raises:
+            ValueError: If interval_seconds is 0 or less.
         """
         self.device_client: IDotMatrixClient = device_client
         self.device_client.set_auto_reconnect(True)
@@ -96,10 +99,10 @@ class DigitalPictureFrame:
 
         self.resize_mode: ResizeMode = resize_mode
 
-        if not images:
-            images = []
-        self.images: List[PictureFrameImage | PictureFrameGif | PathLike | str] = images
-        self.interval_seconds: int = interval_seconds
+        # a copy: the frame adds and removes entries, the list of the caller stays as it is
+        self.images: List[PictureFrameImage | PictureFrameGif | PathLike | str] = list(images) if images else []
+        self.interval_seconds: int = DEFAULT_INTERVAL_SECONDS
+        self.set_interval(interval_seconds)
         self._shuffle_images = shuffle_images
 
         self._filesystem_observers: List[FilesystemObserver] = []
@@ -141,6 +144,11 @@ class DigitalPictureFrame:
     def set_interval(self, interval: int):
         """
         Sets the interval between two images/GIFs for the slideshow.
+
+        Args:
+            interval (int): The time in seconds between two items.
+        Raises:
+            ValueError: If interval is 0 or less.
         """
         if interval <= 0:
             raise ValueError("Interval must be greater than 0 seconds.")

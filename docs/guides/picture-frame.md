@@ -66,7 +66,7 @@ black screen. Then it shows one item after another:
   [`upload_gif_file`](pictures.md#show-an-animation), with the `resize_mode` of the frame. An animation added as a
   `PictureFrameGif` also gets its `duration_per_frame_in_ms` (see [Which files](#which-files)); all other options of
   the conversion keep their defaults. After an animation the frame waits 3 s more, to give the display time.
-- After each item it waits `interval_seconds` (30 by default) before the next one. The wait starts when the upload is
+- After each item it waits `interval_seconds` (30 by default; 0 or less raises a `ValueError`) before the next one. The wait starts when the upload is
   done, so an item stays on screen for the upload time of the next one plus the interval.
 - After the last item it starts again with the first. With `shuffle_images=True`, the list is shuffled at the start of
   each round.
@@ -107,9 +107,8 @@ Folders take the files that end in `.png`, `.apng`, `.jpg`, `.jpeg`, `.gif`, `.w
 add each as a path (a `Path`), so it is shown as a picture or an animation by its content, as above. Other files are left
 out.
 
-!!! note "The frame changes your list"
-    The frame keeps the list you pass in as `images`, not a copy, and adds and removes entries in it when files are
-    added or removed. Pass a copy (`images=list(files)`) if you use the list elsewhere.
+The frame keeps a copy of the list you pass in as `images`, in its attribute `images`: it adds and removes entries
+there, and your list stays as it is.
 
 ## Folders
 

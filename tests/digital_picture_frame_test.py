@@ -137,6 +137,26 @@ class TestImageList(DigitalPictureFrameTestBase):
         with self.assertRaises(ValueError):
             self.frame.add_folder(self.root / "missing")
 
+    def test_the_list_of_the_caller_is_not_changed(self):
+        # GIVEN a list of files the caller keeps
+        files = ["a.png"]
+        frame = DigitalPictureFrame(device_client=_client(), images=files)
+
+        # WHEN the frame adds and removes entries
+        frame.add_image("b.png")
+        frame.remove_image("a.png")
+
+        # THEN the list of the caller stays as it was
+        self.assertEqual(["a.png"], files)
+        self.assertEqual(["b.png"], frame.images)
+
+    def test_constructor_rejects_a_non_positive_interval(self):
+        # GIVEN / WHEN a frame is created with an interval of 0 or less
+        # THEN it raises, like set_interval
+        for interval in (0, -5):
+            with self.subTest(interval=interval), self.assertRaises(ValueError):
+                DigitalPictureFrame(device_client=_client(), interval_seconds=interval)
+
     def test_set_interval(self):
         self.frame.set_interval(7)
         self.assertEqual(7, self.frame.interval_seconds)
