@@ -53,7 +53,9 @@ class IDotMatrixClient:
                                               f.e. for the scanner of Home Assistant. See `ConnectionManager.set_device`.
             transport_factory (Optional[Callable]): Creates the `Transport` that talks to the device, to connect in a
                                                     different way than `bleak` does by default. See `ConnectionManager`.
-            install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM. Turn it off if the
+            install_signal_handlers (bool): Whether to close the connection on SIGINT (Ctrl+C) and SIGTERM. The signal
+                                            then works as without it: on Ctrl+C `asyncio.run` raises
+                                            `KeyboardInterrupt`, SIGTERM ends the program. Turn it off if the
                                             application handles these signals itself (f.e. Home Assistant).
         Raises:
             ValueError: If `max_ble_packet_size` is given and not a positive number.

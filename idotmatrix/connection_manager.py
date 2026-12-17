@@ -1,7 +1,9 @@
 import asyncio
 import inspect
 import logging
+import signal
 import time
+import weakref
 from asyncio import Task
 from collections.abc import Callable
 from typing import List, Optional, Awaitable, Any
@@ -88,8 +90,10 @@ class ConnectionManager:
             `Transport` for an address (or a `BLEDevice`, see `set_device`). It gets a callback that has to be called when
             the connection was lost. By default, a `BleakTransport` is used. Use it to connect in a different way, f.e. with
             the client that Home Assistant provides, or to test code against a fake device.
-            install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM, which replaces the
-            handlers of these signals of the event loop. Turn it off if the application handles them itself.
+            install_signal_handlers (bool): Whether to close the connection on SIGINT (Ctrl+C) and SIGTERM. The signal
+            then works as without it: on SIGINT `asyncio.run` cancels the main task and raises `KeyboardInterrupt`,
+            SIGTERM ends the program. The handlers are added to the running event loop, when the manager is created
+            or on the first `connect`. Turn it off if the application handles these signals itself.
         Raises:
             ValueError: If `max_ble_packet_size` is given and not a positive number.
         """
@@ -125,8 +129,8 @@ class ConnectionManager:
 
         self._connection_listeners: List[ConnectionListener] = []
 
-        if install_signal_handlers:
-            self._setup_signal_handlers()
+        self._install_signal_handlers = install_signal_handlers
+        self._setup_signal_handlers()
 
     @staticmethod
     async def discover_devices() -> List[str]:
@@ -240,6 +244,7 @@ class ConnectionManager:
         Raises:
             ValueError: If the device address is not set.
         """
+        self._setup_signal_handlers()
         if not self.address:
             # discovery calls connect() again, so it must run before the (non-reentrant) lock is taken
             self.logging.warning("device address is not set, trying to connect by discovery...")
@@ -803,32 +808,88 @@ class ConnectionManager:
         self._auto_reconnect = auto_reconnect
         self._is_auto_reconnect_active = True
 
-    def _setup_signal_handlers(self):
+    def _setup_signal_handlers(self) -> None:
         """
-        Sets up signal handlers for graceful shutdown.
-        This is useful to ensure that the connection is properly closed when the application is terminated.
+        Makes the running event loop close the connection on SIGINT and SIGTERM, see `_SignalCloser`. Called when the
+        manager is created and on every connect, because a manager created before `asyncio.run` has no loop yet.
         """
-        import signal
-        async def async_signal_handler():
-            """
-            Handles the signal to stop the slideshow gracefully.
-            """
-            await self.disconnect()
-
-        def signal_handler(signum):
-            signame = signal.Signals(signum).name
-            logging.info(f'Signal handler called with signal {signame} ({signum})')
-            asyncio.ensure_future(async_signal_handler())
-
+        if not self._install_signal_handlers:
+            return
         try:
-            loop = asyncio.get_event_loop()
-            loop.add_signal_handler(signal.SIGINT, lambda: signal_handler(signal.SIGINT))
-            loop.add_signal_handler(signal.SIGTERM, lambda: signal_handler(signal.SIGTERM))
-        except (NotImplementedError, RuntimeError) as e:
-            # NotImplementedError: add_signal_handler() isn't supported on
-            # Windows, by any event loop (Proactor or Selector).
-            # RuntimeError: no running event loop yet (e.g. ConnectionManager
-            # constructed at plain module import time, before an event loop
-            # has started).
-            logging.debug(f"signal handlers are not supported in this context, skipping: {e}")
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        closer = _signal_closers.get(loop)
+        if closer is None:
+            closer = _SignalCloser(loop)
+            _signal_closers[loop] = closer
+            closer.install()
+        closer.managers.add(self)
 
+
+# how long the connections may take to close on SIGINT or SIGTERM before the signal is handed on anyway
+SIGNAL_DISCONNECT_TIMEOUT_SECONDS = 5
+
+
+class _SignalCloser:
+    """
+    Closes the connections of all managers of one event loop on SIGINT and SIGTERM, then hands the signal to the
+    handler that was there before, so the program stops as it would without this: on SIGINT (Ctrl+C) `asyncio.run`
+    cancels the main task and raises `KeyboardInterrupt`, SIGTERM ends the program. A second signal while the
+    connections are closing is handed on at once.
+    """
+    logging = logging.getLogger(__name__)
+
+    def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
+        self._loop = loop
+        self.managers: "weakref.WeakSet[ConnectionManager]" = weakref.WeakSet()
+        self._previous: dict[int, Any] = {}
+        self._closing: Optional[Task] = None
+
+    def install(self) -> None:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            previous = signal.getsignal(signum)
+            try:
+                self._loop.add_signal_handler(signum, self._on_signal, signum)
+            except (NotImplementedError, RuntimeError, ValueError) as e:
+                # NotImplementedError: event loops on Windows have no signal handlers.
+                # RuntimeError, ValueError: not in the main thread.
+                self.logging.debug(f"signal handlers are not supported in this context, skipping: {e}")
+                return
+            self._previous[signum] = previous
+
+    def _on_signal(self, signum: int) -> None:
+        self.logging.info(f"received {signal.Signals(signum).name}, closing the connections")
+        if self._closing is not None:
+            self._hand_over(signum)
+            return
+        self._closing = self._loop.create_task(self._close_and_hand_over(signum))
+
+    async def _close_and_hand_over(self, signum: int) -> None:
+        try:
+            async with asyncio.timeout(SIGNAL_DISCONNECT_TIMEOUT_SECONDS):
+                results = await asyncio.gather(
+                    *(manager.disconnect() for manager in list(self.managers)), return_exceptions=True)
+            for result in results:
+                if isinstance(result, Exception):
+                    self.logging.warning(f"could not close a connection: {result}")
+        except TimeoutError:
+            self.logging.warning(
+                f"the connections did not close within {SIGNAL_DISCONNECT_TIMEOUT_SECONDS} seconds, stopping anyway")
+        finally:
+            self._hand_over(signum)
+
+    def _hand_over(self, signum: int) -> None:
+        """Puts the previous handlers back and raises the signal again, for them."""
+        if _signal_closers.get(self._loop) is self:
+            del _signal_closers[self._loop]
+        for handled, previous in self._previous.items():
+            self._loop.remove_signal_handler(handled)
+            if previous is not None:
+                signal.signal(handled, previous)
+        self._previous = {}
+        signal.raise_signal(signum)
+
+
+# the `_SignalCloser` of each event loop
+_signal_closers: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, _SignalCloser]" = weakref.WeakKeyDictionary()

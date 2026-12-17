@@ -68,10 +68,9 @@ client = IDotMatrixClient(mac_address="AA:BB:CC:DD:EE:FF")
 ```
 
 Without an address, `connect` searches for about 5 seconds for displays whose advertised name starts with `IDM-` and
-connects to the one with the strongest signal, usually the nearest. It raises a `DeviceNotFoundError` (a `RuntimeError`, from
-`idotmatrix.connection_manager`) if there is none. A command
-that finds no connection searches the same way. How to find the address is in
-[First steps](../getting-started/first-steps.md#connect).
+connects to the one with the strongest signal, usually the nearest. It raises a `DeviceNotFoundError` (a
+`RuntimeError`, from `idotmatrix.connection_manager`) if there is none. A command that finds no connection searches
+the same way. How to find the address is in [First steps](../getting-started/first-steps.md#connect).
 
 The client searches only once: it keeps the address of the display it found in `client.mac_address`, and later
 calls of `connect`, commands and reconnects use it.
@@ -165,28 +164,28 @@ Default: `True`.
 client = IDotMatrixClient(install_signal_handlers=False)
 ```
 
-!!! warning "With the default, Ctrl+C may not stop your program"
-    Where the handlers are added (see below), they replace the handlers of asyncio and of your application for these
-    signals, and they do not stop the program: ++ctrl+c++ only closes the connection, or does nothing at all. This is
-    a bug. In your own programs, pass `False` and close the connection in a `finally` block, as in
-    [First steps](../getting-started/first-steps.md#ctrlc). Pass `False` also in applications that handle the
-    signals themselves, like Home Assistant.
+With the default, ++ctrl+c++ (`SIGINT`) and `SIGTERM` first close the connection, then they work as they would
+without the client:
 
-What the handlers do depends on where the client is created:
+- ++ctrl+c++ cancels `main`, and `asyncio.run` raises `KeyboardInterrupt`, so `finally` blocks run.
+- `SIGTERM` ends the program.
 
-- Inside a running event loop (in `async def main()`): the handlers are added to that loop. ++ctrl+c++ and `SIGTERM`
-  call `disconnect`, and the program goes on; the next command connects again.
-- Before an event loop runs, with Python 3.12 or 3.13: the handlers are added to an event loop that asyncio creates
-  for it (with a `DeprecationWarning`), not to the one `asyncio.run` starts later. ++ctrl+c++ and `SIGTERM` then do
-  nothing at all.
-- Before an event loop runs with Python 3.14, and always on Windows: no handlers are added, the signals work as
-  usual.
+If closing takes longer than 5 seconds, or a second signal comes in meanwhile, the signal is passed on without
+waiting. With several clients, all of them close their connection.
 
-Each client adds its handlers again, so with several clients only the last one closes its connection.
+The handlers are added to the event loop that runs when the client is created, or on its first `connect` if it was
+created before `asyncio.run`. On Windows asyncio has no signal handlers, so none are added and the signals work as
+usual. Pass `False` in applications that handle the signals themselves, like Home Assistant or a program that stops
+a [slideshow](../guides/picture-frame.md) on them: a handler of the application that is added to the loop later
+replaces the one of the client.
 
-With `False`, ++ctrl+c++ cancels `main` as usual in asyncio. An upload that is running then finishes the chunk of 4096
-bytes it is sending (see [Conversion and upload](../how-it-works.md#conversion-and-upload)), so that the display is
-not left waiting for the rest of it, and the `finally` block closes the connection.
+The connection is closed at once, also in the middle of an upload, without finishing the chunk of 4096 bytes that is
+being sent (see [Conversion and upload](../how-it-works.md#conversion-and-upload)).
+
+With `False`, ++ctrl+c++ cancels `main` as usual in asyncio, without closing the connection first: close it in a
+`finally` block, as in [First steps](../getting-started/first-steps.md#ctrlc). An upload that is running then
+finishes the chunk of 4096 bytes it is sending, so that the display is not left waiting for the rest of it, and the
+`finally` block closes the connection.
 
 ## Methods
 

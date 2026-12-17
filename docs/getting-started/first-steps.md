@@ -15,7 +15,7 @@ from idotmatrix import IDotMatrixClient
 
 
 async def main():
-    client = IDotMatrixClient(install_signal_handlers=False)
+    client = IDotMatrixClient()
     try:
         await client.connect()
         print(f"connected, the screen is {client.screen_size}")
@@ -42,9 +42,9 @@ client = IDotMatrixClient()
 await client.connect()
 ```
 
-Without an address, `connect` searches for displays for about 5 seconds and connects to the nearest one it finds
-(the strongest signal): a display whose name starts with `IDM-`. That is the easiest start when you have one display. If none is found,
-`connect` raises a `DeviceNotFoundError` (a `RuntimeError`).
+Without an address, `connect` searches for displays for about 5 seconds and connects to the nearest one it finds (the
+strongest signal): a display whose name starts with `IDM-`. That is the easiest start when you have one display. If
+none is found, `connect` raises a `DeviceNotFoundError` (a `RuntimeError`).
 
 With more than one display, or to skip the search, give the address of the display:
 
@@ -139,9 +139,9 @@ on the screen stays there. The script calls it in `finally`, so it also runs whe
 
 ## Ctrl+C
 
-The script passes `install_signal_handlers=False`, so that ++ctrl+c++ stops it as usual in asyncio and the `finally`
-block closes the connection. With the default, ++ctrl+c++ may only close the connection and not stop the program, see
-[`install_signal_handlers`](../configuration/index.md#install_signal_handlers).
+++ctrl+c++ stops the script: the client closes the connection, then asyncio stops `main` as usual, with a
+`KeyboardInterrupt`. The `finally` block still runs, and has nothing left to close. How to leave the signals to your
+own program is at [`install_signal_handlers`](../configuration/index.md#install_signal_handlers).
 
 ## Next steps
 

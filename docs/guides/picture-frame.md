@@ -56,7 +56,7 @@ What the parts do:
 - `stop_slideshow()` stops it, shows the clock (without the date) and closes the connection.
 
 The slideshow has no signal handling of its own: the program decides how it ends, and calls `stop_slideshow()`.
-`install_signal_handlers=False` keeps the client from taking over Ctrl+C, see
+`install_signal_handlers=False` leaves Ctrl+C and SIGTERM to the handlers of the script, see
 [`install_signal_handlers`](../configuration/index.md#install_signal_handlers). The script
 [`examples/example_digital_picture_frame.py`](https://github.com/markusressel/idotmatrix-api-client/blob/main/examples/example_digital_picture_frame.py)
 does the same with handlers of its own.
