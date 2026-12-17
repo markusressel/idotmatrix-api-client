@@ -12,6 +12,7 @@ from textual.widgets import DataTable, OptionList, Static
 from textual.widgets.option_list import Option
 
 from idotmatrix.tui import convert
+from idotmatrix.tui.dialogs import ConfirmDialog
 from idotmatrix.tui.mediatable import MediaRow, MediaTable, format_upload
 from idotmatrix.tui.pages import PageScreen
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
@@ -392,6 +393,17 @@ class CloudScreen(PageScreen):
                 app.notify(str(e), severity="error", timeout=10)
                 return
             target = app.folder / item.file_name
+            if target.exists():
+                def confirmed(replace) -> None:
+                    if replace:
+                        self.run_worker(copy(path, target), name="cloud-save", group="cloud-save")
+
+                app.push_screen(ConfirmDialog("Replace", f"{target.name} is already in {target.parent}. Replace it?"),
+                                confirmed)
+                return
+            await copy(path, target)
+
+        async def copy(path, target) -> None:
             try:
                 await asyncio.to_thread(shutil.copyfile, path, target)
             except OSError as e:
@@ -399,6 +411,8 @@ class CloudScreen(PageScreen):
                 return
             self._schedule_preview()
             self._refresh_row(item)
+            if target.parent == app.folder:
+                app.reload()  # the files page lists it
             app.notify(f"Saved {target}")
 
         self.run_worker(save(), name="cloud-save", group="cloud-save")

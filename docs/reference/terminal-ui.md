@@ -143,7 +143,7 @@ The Scoreboard:
 | `↑`, `↓` | Choose a category or an animation (hidden) |
 | `←`, `→` | Go to the categories or to the animations (hidden) |
 | `enter` | In the categories: go to the animations. In the animations: show it on the display (hidden) |
-| `s` | Save the animation into the folder of the files page |
+| `s` | Save the animation into the folder of the files page; asks before it replaces a file |
 | `n`, `p` | Next or previous page of the list |
 | `pgdn`, `pgup` | Next or previous page, in the list of animations (hidden) |
 | `r` | Load the list again (hidden) |

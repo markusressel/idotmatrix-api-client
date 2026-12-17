@@ -40,8 +40,8 @@ before it is sent.
   cloud-1234.gif as it is` in the first case.
 - `s` saves the animation as `cloud-<id>.gif` into the folder of the files page (the name ends in the format the
   server gives; all animations of the gallery seen so far are GIFs, and the files page lists only `.png`, `.jpg`,
-  `.jpeg` and `.gif`). The files page has no key to read the folder again: it lists the file once you go to another
-  folder and back (`←`, then `enter` on the folder), or type and clear a filter.
+  `.jpeg` and `.gif`), and the files page lists it at once. When a file of that name is already there, a question
+  asks before it is replaced.
 - `r` loads the list again, for example after the server could not be reached.
 - `esc` cancels a running upload.
 

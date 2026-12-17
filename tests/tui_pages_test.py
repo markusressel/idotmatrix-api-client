@@ -735,6 +735,53 @@ class TestCloudPage(AppHelpers, TestBase):
 
             self.assertIn("no network in tests", str(preview.render()))
 
+    async def test_save_asks_before_it_replaces_a_file_and_lists_the_saved_file(self):
+        from unittest.mock import patch
+        from idotmatrix.tui.dialogs import ConfirmDialog
+        app = self._app()
+
+        def fake_download(item, folder):
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / item.file_name).write_bytes(b"from the cloud")
+            return folder / item.file_name
+
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            table = app.main_screen.query_one("#files")
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+                await pilot.press("right")
+                await pilot.pause()
+
+                # WHEN an animation is saved that is not in the files folder yet
+                await pilot.press("s")
+                await self._until(pilot, lambda: (self.folder / "cloud-100.gif").exists())
+                await self._settle(pilot)
+
+                # THEN the files page lists it
+                self.assertIn(str(self.folder / "cloud-100.gif"), [key.value for key in table.rows])
+
+                # GIVEN a file of the same name that was changed since
+                (self.folder / "cloud-100.gif").write_bytes(b"my own")
+
+                # WHEN it is saved again
+                await pilot.press("s")
+                await self._until(pilot, lambda: isinstance(app.screen, ConfirmDialog))
+
+                # THEN the file is only replaced after the question was answered with OK
+                self.assertEqual(b"my own", (self.folder / "cloud-100.gif").read_bytes())
+                await pilot.press("escape")
+                await self._settle(pilot)
+                self.assertEqual(b"my own", (self.folder / "cloud-100.gif").read_bytes())
+
+                await pilot.press("s")
+                await self._until(pilot, lambda: isinstance(app.screen, ConfirmDialog))
+                await pilot.click("#ok")
+                await self._until(pilot, lambda: (self.folder / "cloud-100.gif").read_bytes() == b"from the cloud")
+
     async def test_a_downloaded_animation_is_previewed_and_marked(self):
         from unittest.mock import patch
         app = self._app()
