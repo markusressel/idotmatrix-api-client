@@ -77,7 +77,11 @@ class ConnectionManager:
             the client that Home Assistant provides, or to test code against a fake device.
             install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM, which replaces the
             handlers of these signals of the event loop. Turn it off if the application handles them itself.
+        Raises:
+            ValueError: If `max_ble_packet_size` is given and not a positive number.
         """
+        if max_ble_packet_size is not None and max_ble_packet_size < 1:
+            raise ValueError(f"max_ble_packet_size must be at least 1 byte, got {max_ble_packet_size}.")
         self._max_ble_packet_size_override = max_ble_packet_size
         self.address: Optional[str] = None
         self._transport_factory = transport_factory or BleakTransport

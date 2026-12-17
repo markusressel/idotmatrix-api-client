@@ -55,6 +55,8 @@ class IDotMatrixClient:
                                                     different way than `bleak` does by default. See `ConnectionManager`.
             install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM. Turn it off if the
                                             application handles these signals itself (f.e. Home Assistant).
+        Raises:
+            ValueError: If `max_ble_packet_size` is given and not a positive number.
         """
         self._connection_manager = ConnectionManager(
             address=mac_address,

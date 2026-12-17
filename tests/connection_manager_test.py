@@ -66,6 +66,14 @@ class TestConnectionManager(TestBase):
         under_test = _create_under_test(max_write_without_response_size=509, max_ble_packet_size=100)
         assert await under_test.get_max_bytes_per_chunk(response=False) == 100
 
+    async def test_packet_size_override_must_be_positive(self):
+        for invalid in (-5, 0):
+            with self.subTest(max_ble_packet_size=invalid):
+                # WHEN the override is not a positive number
+                # THEN the manager is not created, instead of sending nothing later
+                with self.assertRaises(ValueError):
+                    _create_under_test(max_write_without_response_size=509, max_ble_packet_size=invalid)
+
     async def test_packet_size_is_detected_once_per_connection(self):
         under_test = _create_under_test(max_write_without_response_size=101)
 
