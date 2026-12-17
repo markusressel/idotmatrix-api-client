@@ -18,7 +18,7 @@ logging.getLogger("bleak").setLevel(logging.WARNING)
 async def main():
     client = IDotMatrixClient(
         # (optional) the screen size of your device, if it is left out the client asks the device when connecting
-        screen_size=ScreenSize.SIZE_64x64,  # or ScreenSize.SIZE_32x32 or ScreenSize.SIZE_16x16
+        screen_size=ScreenSize.SIZE_64x64,  # or ScreenSize.SIZE_32x32, ScreenSize.SIZE_16x16 or ScreenSize.SIZE_24x48
     )
 
     # default colours used in the app.
