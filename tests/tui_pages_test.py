@@ -735,6 +735,26 @@ class TestCloudPage(AppHelpers, TestBase):
 
             self.assertIn("no network in tests", str(preview.render()))
 
+    async def test_a_display_without_lists_of_its_own_gets_one_category(self):
+        from unittest.mock import patch
+        # GIVEN a display the server has no lists for
+        self.client.screen_size = ScreenSize.SIZE_24x48
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            # WHEN the cloud page is opened
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+
+            # THEN it shows the generic list once, not as five categories that are all the same
+            categories = app.screen.query_one("#categories")
+            self.assertEqual(["All"], [str(categories.get_option_at_index(i).prompt)
+                                       for i in range(categories.option_count)])
+            self.assertEqual(["cloud", "48x24", "All"], list(app.screen._cache_folder().parts[-3:]))
+
     async def test_save_asks_before_it_replaces_a_file_and_lists_the_saved_file(self):
         from unittest.mock import patch
         from idotmatrix.tui.dialogs import ConfirmDialog

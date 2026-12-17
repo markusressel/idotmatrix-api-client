@@ -19,7 +19,7 @@ downloads the animations.
 
 Press `f8`. The page has the categories on the left, the animations of the chosen category in the middle and a
 preview on the right. The list is the one for the screen size of the connected display (64x64 until one is
-connected). A 24x48 gets one generic list, the same in all five categories, and the page says
+connected). A 24x48 gets one generic list, so the page shows a single category, `All`, instead of the five, and says
 `No list for 48x24, this is the generic one.`; an animation of that list that doesn't fit the screen is converted
 before it is sent.
 

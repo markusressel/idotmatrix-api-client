@@ -194,7 +194,7 @@ All files are in `$XDG_CONFIG_HOME/idotmatrix-tui/` when that variable is set an
 | `session.json` | What the terminal UI remembers between runs, see [Session file](../configuration/terminal-ui.md#session-file) |
 | `session.json.broken` | A copy of a session file the terminal UI couldn't read, made before the defaults are saved over it |
 | `canvas.png` | The drawing of the pixel editor, written when you leave the Draw page and when the terminal UI quits, read when the page opens the first time |
-| `cloud/<width>x<height>/<category>/cloud-<id>.<format>` | Animations downloaded from the cloud gallery, by screen size (width x height: `48x24` for the 24x48) and category (`Daily`, `Holidays`, `Emoji`, `Creative`, `Business`). A `.part` file next to one is a download that is being written |
+| `cloud/<width>x<height>/<category>/cloud-<id>.<format>` | Animations downloaded from the cloud gallery, by screen size (width x height: `48x24` for the 24x48) and category (`Daily`, `Holidays`, `Emoji`, `Creative`, `Business`; `All` for the 24x48, which has one generic list). A `.part` file next to one is a download that is being written |
 | `tui.log`, `tui.log.1` | The log. At 1 MB it moves to `tui.log.1` (the one before is deleted) and a new one starts. Its path is printed (`log: ...`) before the screen of the terminal UI opens; you see it again after quitting |
 
 The terminal UI also writes where you tell it to: `w` on the Draw page saves a PNG (default `drawing.png` in the
