@@ -6,10 +6,15 @@ from PIL import ImageColor
 def parse_color_rgb(color: Tuple[int, int, int] | int | str) -> Tuple[int, int, int]:
     """
     Parses a color input and returns it as an RGB tuple.
+
     Args:
-        color (tuple, int, str): Color in RGB format as a tuple of three integers (r, g, b),
-                                 an integer (0 to 16777215), or a string in hex format (#RRGGBB or 0xRRGGBB)
-                                 or a named color.
+        color (tuple, int, str): A tuple of three integers (r, g, b) from 0 to 255, an integer from 0 to 16777215
+            (0xRRGGBB), or a string: hex (#RRGGBB, #RGB or 0xRRGGBB), a CSS color name ("orange") or a CSS function
+            that Pillow reads, like "rgb(255, 128, 0)" or "hsl(120, 100%, 50%)" (the alpha of rgba() is dropped).
+    Returns:
+        The color as (r, g, b).
+    Raises:
+        ValueError: If the color is None or not one of these, or a number of it is out of range.
     """
     if color is None:
         raise ValueError("Color must not be None")
@@ -61,9 +66,10 @@ def parse_color_rgb(color: Tuple[int, int, int] | int | str) -> Tuple[int, int, 
 def parse_color_rgb_list(colors: list[Tuple[int, int, int] | int | str]) -> list[Tuple[int, int, int]]:
     """
     Parses a list of color inputs and returns them as a list of RGB tuples.
+
     Args:
-        colors (list): List of colors in RGB format as tuples of three integers (r, g, b),
-                       integers (0 to 16777215), or strings in hex format (#RRGGBB or 0xRRGGBB)
-                       or named colors.
+        colors (list): The colors, each in a form that `parse_color_rgb` takes.
+    Raises:
+        ValueError: If one of them is not a valid color.
     """
     return [parse_color_rgb(color) for color in colors]
