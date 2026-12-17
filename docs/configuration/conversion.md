@@ -133,8 +133,8 @@ takes the smallest GIF whose colors stay within [`max_color_error`](#max_color_e
 none does, it takes the one closest to that. [`shared_palette`](#shared_palette) is ignored then, `"auto"` chooses it.
 
 For a picture, fewer than 256 colors reduce its colors like [`palletize`](#palletize) does, but it is still scaled
-smoothly. Sent as a PNG, the picture gets smaller; sent as raw pixels ([`png=False`](#png)), it keeps its size. `client.image.show_image_file` and `convert_image_file` do not
-take `"auto"` (it raises a `ValueError`); `store` and `convert_file` use 256 colors for a picture then.
+smoothly. Sent as a PNG, the picture gets smaller; sent as raw pixels ([`png=False`](#png)), it keeps its size. With
+`"auto"`, a picture keeps 256 colors, in every method that takes `colors`.
 
 ### png
 

@@ -315,6 +315,20 @@ class TestColors(TestBase):
         self.assertEqual(expected, converted.data)
         self.assertEqual(expected, from_convert_file.data)
 
+    async def test_auto_colors_keep_all_colors_of_a_picture(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        image = ImageModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_64x64)
+
+        # WHEN
+        auto = await image.convert_image_file(self.picture, colors="auto")
+        await image.show_image_file(self.picture, colors="auto")
+
+        # THEN like convert_file and store: a picture keeps 256 colors
+        self.assertEqual((await image.convert_image_file(self.picture)).data, auto.data)
+        self.assertEqual(convert_file(self.picture, ScreenSize.SIZE_64x64, colors="auto").data, auto.data)
+        connection_manager.send_packets.assert_awaited()
+
     def test_fewer_colors_reduce_the_colors_of_an_image(self):
         for colors in (2, 8, 64):
             with self.subTest(colors=colors):

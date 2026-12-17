@@ -12,6 +12,7 @@ from PIL import Image as PILImage, ImageOps
 
 from idotmatrix.connection_manager import ConnectionManager
 from idotmatrix.modules import IDotMatrixModule
+from idotmatrix.modules.gif import AUTO_COLORS
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import image_utils, color_utils
 from idotmatrix.util.device_material import (
@@ -166,7 +167,7 @@ class ImageModule(IDotMatrixModule):
         png: bool = True,
         slot: int | None = None,
         display_time: int = DEFAULT_DISPLAY_TIME_SECONDS,
-        colors: int = 256,
+        colors: int | str = 256,
         overlay: TextOverlay | None = None,
         progress: Callable[[int, int], None] | None = None,
     ) -> None:
@@ -191,7 +192,8 @@ class ImageModule(IDotMatrixModule):
             slot (int, optional): If given (0 to 11), the image is stored in that slot of the device instead of being
                 shown right away. The device cycles through the stored items by itself, see `MaterialsModule`.
             display_time (int): Seconds the stored item stays on screen in that cycle. Only used with a slot.
-            colors (int): The number of colors of the palette (2 to 256) that `palletize` reduces the image to. The
+            colors (int | str): The number of colors of the palette (2 to 256) that `palletize` reduces the image
+                to, or "auto", which keeps 256 for a picture (it chooses for an animation, see `GifModule`). The
                 raw upload has the same size either way, with `png` fewer colors make it smaller. Less than 256 reduces
                 the colors even if `palletize` is off; the image is then still scaled smoothly, only `palletize` scales
                 it pixel by pixel.
@@ -214,7 +216,7 @@ class ImageModule(IDotMatrixModule):
         palletize: bool = False,
         background_color: Tuple[int, int, int] | int | str = (0, 0, 0),
         png: bool = True,
-        colors: int = 256,
+        colors: int | str = 256,
         overlay: TextOverlay | None = None,
     ) -> ConvertedMedia:
         """
@@ -225,6 +227,9 @@ class ImageModule(IDotMatrixModule):
         Raises:
             ValueError: If an argument is not valid.
         """
+        if colors == AUTO_COLORS:
+            # what "auto" chooses for an animation, a picture keeps all colors (like convert_file and store)
+            colors = 256
         validate_colors(colors)
         # fewer colors reduce the colors, but only palletize scales pixel by pixel
         nearest = bool(palletize)
