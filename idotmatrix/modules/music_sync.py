@@ -19,12 +19,17 @@ class MusicSyncModule(IDotMatrixModule):
         to sound and knocks. There is no command to leave the mode, show something else (f.e. the clock) instead.
 
         Args:
-            type (int): The scene, starting at 1.
+            type (int): The scene, 1 to 255 (the app uses 1 to 5).
             sensitivity (int): How sensitive the microphone is, 0 to 100. Defaults to 50, like the app.
+
+        Raises:
+            ValueError: If `type` is not between 1 and 255 or `sensitivity` not between 0 and 100.
         """
+        if not 1 <= type <= 255:
+            raise ValueError(f"set_mic_type expects type to be between 1 and 255, got: {type!r}")
         if not 0 <= sensitivity <= 100:
             raise ValueError("sensitivity must be between 0 and 100")
-        data = build_command(protocol.MICROPHONE_MODE, type % 256, sensitivity)
+        data = build_command(protocol.MICROPHONE_MODE, type, sensitivity)
         await self._send_bytes(data=data)
 
     async def send_image_rythm(self, value1: int):
@@ -36,8 +41,14 @@ class MusicSyncModule(IDotMatrixModule):
 
         Args:
             value1 (int): The loudness, 1 to 7 in the App. Larger values were tested up to 10 and show other frames.
+                0 to 255 are accepted.
+
+        Raises:
+            ValueError: If `value1` is not between 0 and 255.
         """
-        data = build_command(protocol.IMAGE_RHYTHM, value1 % 256, 1)
+        if not 0 <= value1 <= 255:
+            raise ValueError(f"send_image_rythm expects value1 to be between 0 and 255, got: {value1!r}")
+        data = build_command(protocol.IMAGE_RHYTHM, value1, 1)
         await self._send_bytes(data=data)
 
     async def send_rhythm(
