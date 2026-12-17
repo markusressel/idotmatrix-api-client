@@ -119,17 +119,7 @@ class CommonModule(IDotMatrixModule):
         hour = time.hour
         minute = time.minute
         second = time.second
-        if not (0 <= month <= 12):
-            raise ValueError("set_time: the month is not in range between 1 and 12")
-        if not (0 <= day <= 31):
-            raise ValueError("set_time: the day is not in range between 1 and 31")
-        if not (0 <= hour <= 23):
-            raise ValueError("set_time: the hour is not in range between 0 and 23")
-        if not (0 <= minute <= 59):
-            raise ValueError("set_time: the minute is not in range between 0 and 59")
-        if not (0 <= second <= 59):
-            raise ValueError("set_time: the second is not in range between 0 and 59")
-
+        # a datetime only holds valid values, so the fields need no range checks
         return build_command(
             protocol.SET_TIME, year % 100, month, day, datetime(year, month, day).weekday() + 1, hour, minute, second)
 

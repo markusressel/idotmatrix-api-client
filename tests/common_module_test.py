@@ -109,6 +109,19 @@ class TestCommonModule(TestBase):
         await self._module().set_time(datetime(2025, 1, 6, 13, 14, 15))
         self._assert_sent([11, 0, 1, 128, 25, 1, 6, 1, 13, 14, 15], True)
 
+    async def test_set_time_at_the_edges_of_every_field(self):
+        # GIVEN the first and the last second of a year (a datetime cannot hold values outside the ranges)
+        for time, expected in (
+            (datetime(2000, 1, 1, 0, 0, 0), [11, 0, 1, 128, 0, 1, 1, 6, 0, 0, 0]),
+            (datetime(2099, 12, 31, 23, 59, 59), [11, 0, 1, 128, 99, 12, 31, 4, 23, 59, 59]),
+        ):
+            with self.subTest(time=time):
+                # WHEN it is set
+                await self._module().set_time(time)
+
+                # THEN it is sent as it is
+                self._assert_sent(expected, True)
+
     async def test_set_time_sunday_is_7(self):
         await self._module().set_time(datetime(2025, 1, 5, 0, 0, 0))
         self._assert_sent([11, 0, 1, 128, 25, 1, 5, 7, 0, 0, 0], True)
