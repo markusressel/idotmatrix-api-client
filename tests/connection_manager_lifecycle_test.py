@@ -243,6 +243,26 @@ class TestConnectionManager(TestBase):
         with self.assertRaises(AssertionError):
             await under_test.connect_by_discovery()
 
+    async def test_connect_by_discovery_closes_the_connection_to_another_display(self):
+        # GIVEN a manager connected to one display
+        transports = []
+
+        def factory(address, on_disconnected):
+            transport = FakeTransport(address=address, on_disconnected=on_disconnected)
+            transports.append(transport)
+            return transport
+
+        under_test = ConnectionManager(address=ADDRESS, transport_factory=factory)
+        await under_test.connect()
+        under_test.discover_devices = AsyncMock(return_value=["AA:BB:CC:DD:EE:FF"])
+
+        # WHEN a search finds another display
+        await under_test.connect_by_discovery()
+
+        # THEN the first connection is closed, not left open
+        self.assertEqual(["AA:BB:CC:DD:EE:FF"], [t.address for t in transports if t.is_connected])
+        transports[0].disconnect.assert_awaited_once()
+
     async def test_connect_by_discovery_without_devices_raises_a_runtime_error(self):
         # GIVEN no display in range
         under_test = self.create()

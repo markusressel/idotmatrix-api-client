@@ -72,12 +72,8 @@ connects to the first one it finds (not the nearest one). It raises a `DeviceNot
 that finds no connection searches the same way. How to find the address is in
 [First steps](../getting-started/first-steps.md#connect).
 
-!!! note
-    Without an address, every call of `connect` currently searches again, also when the client is connected already.
-    If the search finds the same display, nothing else happens. If it finds another display first, the client
-    connects to that one, and the first connection stays open, unused. This is a bug. The client keeps the address
-    that the search found for its commands and reconnects, but `client.mac_address` stays `None`. Give the address
-    in a program that calls `connect` more than once.
+The client searches only once: it keeps the address of the display it found in `client.mac_address`, and later
+calls of `connect`, commands and reconnects use it.
 
 ### ble_device
 
@@ -213,7 +209,7 @@ auto reconnect was turned on with `set_auto_reconnect(True)`, the next `connect`
 work again; otherwise it stays off.
 
 The client reconnects to the same display. Without an address, the first connection searches, and the reconnect uses
-the address that search found (see the note of [`mac_address`](#mac_address)).
+the address that search found (see [`mac_address`](#mac_address)).
 
 ### set_heartbeat
 

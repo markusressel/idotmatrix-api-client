@@ -1,7 +1,7 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from idotmatrix.client import IDotMatrixClient
-from idotmatrix.connection_manager import ConnectionListener
+from idotmatrix.connection_manager import ConnectionListener, ConnectionManager
 from idotmatrix.modules.alarm import AlarmModule
 from idotmatrix.modules.chronograph import ChronographModule
 from idotmatrix.modules.clock import ClockModule
@@ -19,6 +19,7 @@ from idotmatrix.modules.system import SystemModule
 from idotmatrix.modules.text import TextModule
 from idotmatrix.screensize import ScreenSize
 from tests import TestBase
+from tests.fake_transport import FakeTransport
 
 ADDRESS = "00:11:22:33:44:55"
 
@@ -39,6 +40,7 @@ class TestIDotMatrixClient(TestBase):
         self.manager_cls = patcher.start()
         self.addCleanup(patcher.stop)
         self.manager = self.manager_cls.return_value
+        self.manager.address = None
         for name in ("connect_by_address", "connect_by_discovery", "disconnect"):
             setattr(self.manager, name, AsyncMock())
         self.manager.send_bytes = AsyncMock()
@@ -249,3 +251,50 @@ class TestIDotMatrixClient(TestBase):
         client.set_auto_reconnect(True)
         self.manager.add_connection_listener.assert_called_once_with(listener)
         self.manager.set_auto_reconnect.assert_called_once_with(auto_reconnect=True)
+
+
+class TestIDotMatrixClientOnAFakeDisplay(TestBase):
+    """The client with a real `ConnectionManager` on simulated displays."""
+
+    def setUp(self):
+        self.transports = {}
+
+        def factory(address, on_disconnected):
+            transport = FakeTransport(address=address, on_disconnected=on_disconnected)
+            self.transports.setdefault(address, []).append(transport)
+            return transport
+
+        self.factory = factory
+        patcher = patch.object(ConnectionManager, "discover_devices", AsyncMock(return_value=[ADDRESS]))
+        self.discover_devices = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def create(self, **kwargs):
+        return IDotMatrixClient(
+            screen_size=ScreenSize.SIZE_32x32, transport_factory=self.factory, install_signal_handlers=False, **kwargs)
+
+    async def test_connect_without_address_searches_only_once(self):
+        # GIVEN a client without an address
+        client = self.create()
+
+        # WHEN it connects twice
+        await client.connect()
+        await client.connect()
+
+        # THEN it searched once and knows the address of the display it found
+        self.discover_devices.assert_awaited_once()
+        self.assertEqual(ADDRESS, client.mac_address)
+        self.assertEqual(1, len(self.transports[ADDRESS]))
+        self.transports[ADDRESS][0].connect.assert_awaited_once()
+
+    async def test_connect_after_a_command_searched_does_not_search_again(self):
+        # GIVEN a client without an address whose first command connected by searching
+        client = self.create()
+        await client._connection_manager.connect()  # what a command does when it finds no connection
+
+        # WHEN it connects
+        await client.connect()
+
+        # THEN it uses the display that was found
+        self.discover_devices.assert_awaited_once()
+        self.assertEqual(ADDRESS, client.mac_address)

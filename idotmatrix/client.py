@@ -211,13 +211,17 @@ class IDotMatrixClient:
         """
         Connect to the IDotMatrix device.
         """
+        if not self.mac_address and not self._uses_ble_device:
+            # a command may have connected by searching already
+            self.mac_address = self._connection_manager.address
         if self._uses_ble_device:
             # connecting by address would replace the BLEDevice
             await self._connection_manager.connect()
         elif self.mac_address:
             await self._connection_manager.connect_by_address(self.mac_address)
         else:
-            await self._connection_manager.connect_by_discovery()
+            # the address of the display that was found is kept, so the next connect does not search again
+            self.mac_address = await self._connection_manager.connect_by_discovery()
 
         if self._screen_size is None:
             await self.detect_screen_size()

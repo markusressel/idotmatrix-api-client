@@ -221,6 +221,9 @@ class ConnectionManager:
         devices = await self.discover_devices()
         if devices:
             device = devices[0]
+            if device != self.address and self.is_connected():
+                # the transport of the other display is replaced, so its connection has to be closed first
+                await self.disconnect()
             # connect to first device
             self.set_address(device)
             await self.connect()
