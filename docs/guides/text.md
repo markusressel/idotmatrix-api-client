@@ -131,7 +131,7 @@ screen is one of these.
 ## Long texts
 
 A text of one command may hold at most 963 characters in full cells, or 3275 in compact cells. A longer text raises
-an `OverflowError`.
+a `ValueError` that says how many characters fit, and nothing is sent.
 
 ## Next steps
 

@@ -247,6 +247,51 @@ class TestTextCellSelection(TestBase):
         self.assertEqual(1, int.from_bytes(data[HEADER_SIZE:HEADER_SIZE + 2], "little"))
 
 
+class TestTextArguments(TestBase):
+    """Arguments that do not fit in the packet raise a ValueError that says which one, before anything is drawn."""
+
+    def _module(self):
+        self.connection_manager = AsyncMock()
+        return TextModule(connection_manager=self.connection_manager)
+
+    async def test_byte_arguments_outside_0_to_255_are_refused(self):
+        # GIVEN arguments that are sent as one byte each
+        for argument in ("speed", "text_mode", "text_color_mode"):
+            for value in (-1, 256):
+                with self.subTest(argument=argument, value=value):
+                    under_test = self._module()
+
+                    # WHEN one of them is outside a byte
+                    # THEN it is refused with its name and the range, and nothing is sent
+                    with self.assertRaisesRegex(ValueError, f"{argument} .*between 0 and 255"):
+                        await under_test.show_text(text="Hi", font_size=8, font_path=FONT, **{argument: value})
+                    self.connection_manager.send_bytes.assert_not_awaited()
+
+    async def test_the_longest_text_in_the_full_cell_is_sent(self):
+        # GIVEN as many characters in the full cell as fit in the packet
+        under_test = self._module()
+
+        # WHEN they are shown
+        await under_test.show_text(text="W" * 963, font_size=16, font_path=FONT)
+
+        # THEN the packet is sent with its length in the first two bytes
+        data = self.connection_manager.send_bytes.await_args.kwargs["data"]
+        self.assertEqual(len(data), int.from_bytes(data[0:2], "little"))
+        self.assertEqual(HEADER_SIZE + METADATA_SIZE + 963 * FULL_CHAR_SIZE, len(data))
+
+    async def test_a_text_too_long_for_the_packet_is_refused(self):
+        # GIVEN more characters than fit in the packet: 963 in the full cell, 3275 in the compact one
+        for text, font_size, limit in (("W" * 964, 16, 963), ("i" * 3276, 8, 3275)):
+            with self.subTest(length=len(text)):
+                under_test = self._module()
+
+                # WHEN they are shown
+                # THEN a ValueError says how many characters fit, instead of an OverflowError
+                with self.assertRaisesRegex(ValueError, f"at most {limit} characters"):
+                    await under_test.show_text(text=text, font_size=font_size, font_path=FONT)
+                self.connection_manager.send_bytes.assert_not_awaited()
+
+
 class TestBundledFonts(TestBase):
 
     def test_fonts_are_inside_the_package(self):

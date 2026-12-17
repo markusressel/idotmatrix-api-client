@@ -79,26 +79,30 @@ class TextModule(IDotMatrixModule):
             font_path (Optional[str]): Path to the font file. Defaults to None, which uses a default font.
             text_mode (TextMode | int): Mode for displaying text. Defaults to TextMode.MARQUEE.
             speed (int): Speed of the text display in percent like the slider of the Android App, which goes from 5 to
-                100 (the app starts at 50 and sends the value as it is). Not checked here, the device was not tried with
-                values outside of that range. Defaults to 95.
+                100 (the app starts at 50 and sends the value as it is). 0 to 255 are accepted, the device was not
+                tried with values outside of 5 to 100. Defaults to 95.
             text_color_mode (TextColorMode | int): Color mode for the text. Defaults to TextColorMode.WHITE.
             text_color (Optional[Tuple[int, int, int] | int | str]): Color of the text, in any form `parse_color_rgb`
                 of `idotmatrix.util.color_utils` takes. Defaults to None, which is white; required with
-                TextColorMode.RGB.
+                TextColorMode.RGB. It is sent in the other modes too; their names suggest that the device ignores it
+                there, which nobody tried.
             text_bg_color (Optional[Tuple[int, int, int] | int | str]): Color of the background, in the same forms.
                 Defaults to None, which sends no background (black).
+
         Raises:
-            ValueError: If text_color is None and text_color_mode is RGB.
-        Raises:
-            TypeError: If text_mode or text_color_mode is not an instance of TextMode or TextColorMode.
-        Raises:
-            ValueError: If text_color is None when text_color_mode is RGB.
+            ValueError: If `text_color` is None while `text_color_mode` is RGB, if `speed`, `text_mode` or
+                `text_color_mode` is not between 0 and 255, or if the text has more characters than fit in one packet
+                (963 in the 16x32 cell, 3275 in the compact 8x16 cell).
         """
         if isinstance(text_mode, TextMode):
             text_mode = text_mode.value
 
         if isinstance(text_color_mode, TextColorMode):
             text_color_mode = text_color_mode.value
+
+        for name, value in (("speed", speed), ("text_mode", text_mode), ("text_color_mode", text_color_mode)):
+            if not 0 <= value <= 255:
+                raise ValueError(f"show_text expects {name} to be between 0 and 255, got: {value!r}")
 
         if text_color is None:
             if text_color_mode == TextColorMode.RGB.value:
@@ -168,6 +172,13 @@ class TextModule(IDotMatrixModule):
                 *text_bg_color,
             ]
         )
+        # the length of the whole packet is sent in two bytes: 16 bytes of header, the metadata and the bitmaps
+        header_length = 16
+        if header_length + len(text_metadata) + len(text_bitmaps) > 0xFFFF:
+            per_char = len(text_bitmaps) // num_chars
+            limit = (0xFFFF - header_length - len(text_metadata)) // per_char
+            raise ValueError(
+                f"show_text got {num_chars} characters, at most {limit} characters fit in one packet with this font")
         text_metadata[:2] = num_chars.to_bytes(2, byteorder="little")
 
         packet = text_metadata + text_bitmaps
