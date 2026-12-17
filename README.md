@@ -1,74 +1,63 @@
-<br/>
-<p align="center">
-  <a href="https://github.com/markusressel/idotmatrix-api-client">
-    <img src="images/logo.png" alt="Logo" width="250" height="250">
-  </a>
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/markusressel/idotmatrix-api-client/main/docs/images/logo.svg" width="144" height="144" alt="The logo of idotmatrix-api-client: an LED matrix of cyan, blue, green and white dots above the name iDotMatrix">
+  <br>
+  idotmatrix-api-client
+</h1>
+<h4 align="center">Control 16x16, 32x32, 64x64 and 24x48 iDotMatrix pixel displays over Bluetooth, from Python or a terminal.</h4>
 
-<h3 align="center">idotmatrix-api-client</h3>
+<div align="center">
 
-  <p align="center">
-    Control 16x16, 32x32, 64x64 and 24x48 sized iDotMatrix Pixel Displays
-  </p>
+[![PyPI](https://img.shields.io/pypi/v/idotmatrix-api-client)](https://pypi.org/project/idotmatrix-api-client/)
+[![Documentation](https://img.shields.io/badge/docs-markusressel.github.io-88c0d0)](https://markusressel.github.io/idotmatrix-api-client/)
+[![Contributors](https://img.shields.io/github/contributors/markusressel/idotmatrix-api-client?color=dark-green)](https://github.com/markusressel/idotmatrix-api-client/graphs/contributors)
+[![License](https://img.shields.io/github/license/markusressel/idotmatrix-api-client)](https://github.com/markusressel/idotmatrix-api-client/blob/main/LICENSE)
 
-  <p align="center">
-    <img src="https://img.shields.io/github/contributors/markusressel/idotmatrix-api-client?color=dark-green" alt="Contributors">
-    <img src="https://img.shields.io/github/license/markusressel/idotmatrix-api-client" alt="License">
-  </p>
-</p>
+</div>
+
+<img src="https://raw.githubusercontent.com/markusressel/idotmatrix-api-client/main/docs/images/device.png" alt="An iDotMatrix pixel display showing a pixel art picture" width="220" align="right">
+
+An async Python library to control displays like the one on the right without the official
+[iDotMatrix](https://play.google.com/store/apps/details?id=com.tech.idotmatrix) app, based on its reverse engineered
+Bluetooth protocol, and a terminal UI built on it. Looking for Home Assistant? The
+[ha-idotmatrix](https://github.com/markusressel/ha-idotmatrix) integration is built on this library.
+
+**Documentation: [markusressel.github.io/idotmatrix-api-client](https://markusressel.github.io/idotmatrix-api-client/)**
 
 ## Features
 
-<img src="docs/images/device.png" alt="An iDotMatrix pixel display showing a pixel art picture" width="220" align="right">
-
-A library to control displays like the one on the right without the official
-[iDotMatrix](https://play.google.com/store/apps/details?id=com.tech.idotmatrix&pli=1) app, based on its reverse engineered
-Bluetooth protocol.
-
-Looking for Home Assistant? The [ha-idotmatrix](https://github.com/markusressel/ha-idotmatrix) integration is built on
-this library.
-
-* Show photos, animated GIFs and pixel art, with text on top, or store them in the slots of the device so that it
+* Show photos, animated GIFs and pixel art, with text on top, or store them in the slots of the display so that it
   cycles through them on its own
-* Clock, countdown, chronograph, scoreboard, graffiti board, effects and a full screen color
+* Clock, countdown, chronograph, scoreboard, pixel drawing, effects and a full screen color
 * Scrolling text with the bundled pixel fonts
-* Music sync with the microphone of the device
+* Music sync with the microphone of the display
 * Brightness, eco mode, power and time
-* Alarms, which make the device beep (untested, see [the protocol notes](docs/DEVICE-PROTOCOL.md#alarm-and-buzzer))
-* Digital picture frame for a folder of pictures
-* Terminal UI to try all of it
-* Works with the 16x16, 32x32 and 64x64 displays and the 24x48 (48 pixels wide, 24 high), with `bleak` or with the Bluetooth stack of Home Assistant
-
-Open ends (the cloud API, password protection, firmware update) are collected in the
-[device protocol notes](docs/DEVICE-PROTOCOL.md#not-understood-yet).
+* Alarms, which make the display beep (untested)
+* Digital picture frame for a folder of pictures (Linux for now)
+* A terminal UI to try all of it, with a pixel editor and the animations of the vendor's cloud gallery
+* Works with `bleak` or with the Bluetooth stack of Home Assistant
 
 <br clear="right"/>
 
-## Getting Started
+## Install
 
-You need Python 3.12 or newer and a display that works with the iDotMatrix app (Windows may work but is untested).
-
-### Terminal UI
-
-The quickest way to try your display: browse a folder, preview how pictures and animations look on the display, send
-them, and control its features, with a pixel editor.
-
-![The terminal UI: the files of a folder, the preview as it looks on the display and the details](docs/images/tui.png)
+You need Python 3.12, 3.13 or 3.14 and a display that works with the iDotMatrix app.
 
 ```sh
-pip install 'idotmatrix-api-client[tui]'
+pip install idotmatrix-api-client          # the library
+pip install 'idotmatrix-api-client[tui]'   # the library and the terminal UI
+```
+
+## Quick start
+
+The terminal UI: browse a folder, preview how pictures and animations look on the display, and send them.
+
+```sh
 idotmatrix-tui /path/to/pictures
 ```
 
-See the [TUI notes](docs/TUI.md) for the keys and options. The terminal UI and its dependencies (textual) are optional:
-`pip install idotmatrix-api-client` installs only the API client, which never loads them.
+![The terminal UI: the files of a folder, the preview as it looks on the display and the details](https://raw.githubusercontent.com/markusressel/idotmatrix-api-client/main/docs/images/tui.png)
 
-### API Client
-
-To control the display from your own code, install the library and use the `IDotMatrixClient`:
-
-```sh
-pip install idotmatrix-api-client
-```
+The library:
 
 ```python
 import asyncio
@@ -82,92 +71,57 @@ async def main():
 
     await client.set_brightness(50)
     await client.text.show_text("Hello World!")
+    await asyncio.sleep(10)  # each command replaces what the display shows
     await client.image.show_image_file("photo.jpg")
+    await client.disconnect()
 
 
 asyncio.run(main())
 ```
 
-The [examples](./examples) show more: GIFs, labels, effects, and storing files in the slots of the device.
+More in the documentation:
 
-Large animations take a while to send (about 0.1 s per KB of the converted GIF, so 100 KB take about 10 s). To know
-that before sending, convert first and send the result:
+* [First steps with the library](https://markusressel.github.io/idotmatrix-api-client/getting-started/first-steps/)
+  and [with the terminal UI](https://markusressel.github.io/idotmatrix-api-client/getting-started/terminal-ui/)
+* [Pictures and animations](https://markusressel.github.io/idotmatrix-api-client/guides/pictures/) and
+  [slots](https://markusressel.github.io/idotmatrix-api-client/guides/slots/)
+* [Home Assistant and other Bluetooth stacks](https://markusressel.github.io/idotmatrix-api-client/guides/bluetooth-stacks/)
+* [API reference](https://markusressel.github.io/idotmatrix-api-client/reference/api/)
+* [Device protocol notes](https://markusressel.github.io/idotmatrix-api-client/DEVICE-PROTOCOL/): what is known
+  about the Bluetooth protocol of the displays
 
-```python
-converted = await client.gif.convert_gif_file("animation.gif", max_size_kb=60)
-print(f"{converted.size_bytes / 1024:.0f} KB, about {converted.upload_seconds:.0f} s")
-await client.gif.upload_gif_data(converted.data)
-```
+The [examples](https://github.com/markusressel/idotmatrix-api-client/tree/main/examples) show more.
 
-`client.image.convert_image_file` and `show_image_data` do the same for pictures. `idotmatrix.util.conversion` has the
-same conversion without a device (`convert_file`, blocking), and `estimate_upload_seconds` for any size.
-The animations of the vendor's cloud gallery can be listed and downloaded with `idotmatrix.util.cloud_gallery`; they
-are sent as they are (`conversion.can_send_as_is`), which is smaller than converting them.
+## Related projects
 
-#### Digital Picture Frame
+* [derkalle4/python3-idotmatrix-library](https://github.com/derkalle4/python3-idotmatrix-library): the original
+  project this is a fork of
+* [8none1/idotmatrix](https://github.com/8none1/idotmatrix): further notes and tools for the displays
+* [fbnlrz/homeyidotmatrix](https://github.com/fbnlrz/homeyidotmatrix): Homey integration with protocol notes
+* [EarMaster/home-assistant-idotmatrix](https://github.com/EarMaster/home-assistant-idotmatrix): another Home
+  Assistant integration for the displays
+* [pixilart](https://www.pixilart.com/draw): draw pixel art, with presets for the size of your display (e.g. 64x64)
 
-The `DigitalPictureFrame` class builds on the client and shows images and GIFs as a slideshow. It can
+Some devices look similar and claim to be compatible, but don't work with the iDotMatrix app and this library. For
+hardware of the "LOY SPACE" app, see [eskibars/popledder](https://github.com/eskibars/popledder/).
 
-* display a static list of images and/or GIFs
-* watch one or more directories for images and GIFs
-* automatically reconnect to the device in case of an error or connection loss
+## Differences from the original project
 
-See [examples/example_digital_picture_frame.py](./examples/example_digital_picture_frame.py) for how to use it.
-
-#### Home Assistant and other Bluetooth stacks
-
-If something else owns the Bluetooth stack, like Home Assistant with its scanner and Bluetooth proxies, see the
-[integration notes](docs/INTEGRATION.md).
-
-## Fonts
-
-Text is drawn in 1-bit cells without anti-aliasing, so pixel fonts work best. The package bundles a selection that was
-tested at fixed `font_size` values. See the [font notes](docs/FONTS.md) for the sizes, licenses and how to add more.
-
-## Helpful Links
-
-* This project
-  * [idotmatrix-api-client on PyPI](https://pypi.org/project/idotmatrix-api-client/)
-  * [Device protocol notes](docs/DEVICE-PROTOCOL.md): what is known about the Bluetooth protocol of the displays
-* Related projects
-  * [ha-idotmatrix](https://github.com/markusressel/ha-idotmatrix): Home Assistant integration built on this library
-  * [derkalle4/python3-idotmatrix-library](https://github.com/derkalle4/python3-idotmatrix-library): the original
-    project this is a fork of
-  * [8none1/idotmatrix](https://github.com/8none1/idotmatrix): further notes and tools for the displays
-  * [fbnlrz/homeyidotmatrix](https://github.com/fbnlrz/homeyidotmatrix): Homey integration with protocol notes
-  * [EarMaster/home-assistant-idotmatrix](https://github.com/EarMaster/home-assistant-idotmatrix): another Home
-    Assistant integration for the displays
-* The official [iDotMatrix app](https://play.google.com/store/apps/details?id=com.tech.idotmatrix) (Android)
-* Create images or GIFs
-  * [pixilart](https://www.pixilart.com/draw): create a new drawing and select a preset for the size of your display
-    (e.g. 64x64)
-
-## Other Hardware
-This software is specifically built for devices which are supported by the iDotMatrix app. There are other devices
-being sold which have a similar form factor and claim to be compatible, but which are not.  Below is a list of known
-non-iDotMatrix-compatible hardware and associated software.
-- For hardware supported by the "LOY SPACE" app: https://github.com/eskibars/popledder/
+This is a fork of [derkalle4/python3-idotmatrix-library](https://github.com/derkalle4/python3-idotmatrix-library),
+which is no longer maintained. The API is not compatible with the original: the structure was reworked for usability
+and maintainability, so code written for the original needs some adjustments. Returning the raw bytearray data of
+commands was dropped to keep the library simple.
 
 ## Contributing
 
-GitHub is for social coding: if you want to write code, I encourage contributions through pull requests from forks
-of this repository. Create GitHub tickets for bugs and new features and comment on the ones that you are interested in.
-
-To work on the library, see the [development notes](docs/DEVELOPMENT.md).
+Contributions are welcome as pull requests from forks of this repository. Create GitHub issues for bugs and new
+features and comment on the ones that you are interested in. To work on the library, see the
+[development notes](https://markusressel.github.io/idotmatrix-api-client/development/).
 
 ## License
 
-Distributed under the GNU GENERAL PUBLIC License.
-See [LICENSE](https://github.com/markusressel/idotmatrix-api-client/blob/main/LICENSE) for more information.
-
-## Differences From The Original Project
-
-This is a fork of [derkalle4/python3-idotmatrix-library](https://github.com/derkalle4/python3-idotmatrix-library),
-which is no longer maintained. The fork continues its development and maintenance.
-
-The API is not compatible with the original: the structure was reworked for usability and maintainability, so code
-written for the original needs some adjustments to run with this library. Returning the raw bytearray data of commands
-was dropped to keep the library simple.
+Distributed under the GNU General Public License, version 3 or later. See
+[LICENSE](https://github.com/markusressel/idotmatrix-api-client/blob/main/LICENSE) for more information.
 
 ## Acknowledgements
 

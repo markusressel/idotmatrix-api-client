@@ -6,8 +6,34 @@ on:
   pull_request:
 
 jobs:
-  build:
+  # On a pull request that only changes the documentation the code jobs are skipped (they report as skipped, which is
+  # fine: no check is required). Pushes to main build everything.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          # a file counts as code unless it matches one of the patterns below
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '!docs/**'
+              - '!pages/**'
+              - '!**/*.md'
+              - '!zensical.toml'
+              - '!scripts/check-terms.py'
+              - '!.github/workflows/docs.yml'
 
+  build:
+    needs: changes
+    # also when `changes` was skipped (a push) or failed
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 4
@@ -47,7 +73,8 @@ jobs:
 
   # the terminal UI: pip install 'idotmatrix-api-client[tui]'
   tui:
-
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
 
     env:

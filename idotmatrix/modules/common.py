@@ -19,9 +19,6 @@ class CommonModule(IDotMatrixModule):
     async def freeze_screen(self):
         """
         Freezes or unfreezes the screen.
-
-        Returns:
-            bytearray: Command to be sent to the device.
         """
         data = build_command(protocol.FREEZE_SCREEN)
         await self._send_bytes(data=data, response=True)
@@ -29,9 +26,6 @@ class CommonModule(IDotMatrixModule):
     async def turn_off(self):
         """
         Turns the screen off.
-
-        Returns:
-            bytearray: Command to be sent to the device.
         """
         data = build_command(protocol.SCREEN_ON_OFF, 0)
         await self._send_bytes(data=data, response=True)
@@ -39,9 +33,6 @@ class CommonModule(IDotMatrixModule):
     async def turn_on(self):
         """
         Turns the screen on.
-
-        Returns:
-            bytearray: Command to be sent to the device.
         """
         data = build_command(protocol.SCREEN_ON_OFF, 1)
         await self._send_bytes(data=data)

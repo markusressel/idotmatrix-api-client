@@ -59,9 +59,6 @@ class MusicSyncModule(IDotMatrixModule):
         """
         Stops the Microphone Rhythm on the iDotMatrix device. Tested on a 64x64: this does not leave the animation that
         `set_mic_type` or `send_image_rythm` started, show something else (f.e. the clock) to leave it.
-
-        Returns:
-            bytearray: Byte array of the command which needs to be sent to the device.
         """
         data = build_command(protocol.IMAGE_RHYTHM, 0, 0)
         await self._send_bytes(data=data)

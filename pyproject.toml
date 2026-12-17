@@ -26,7 +26,7 @@ idotmatrix-tui = "idotmatrix.tui.__main__:main"
 [project.urls]
 homepage = "https://github.com/markusressel/idotmatrix-api-client"
 repository = "https://github.com/markusressel/idotmatrix-api-client"
-documentation = "https://github.com/markusressel/idotmatrix-api-client"
+documentation = "https://markusressel.github.io/idotmatrix-api-client/"
 "Bug Tracker" = "https://github.com/markusressel/idotmatrix-api-client/issues"
 
 [build-system]
