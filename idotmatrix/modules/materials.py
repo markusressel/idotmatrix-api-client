@@ -12,7 +12,8 @@ from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.modules.gif import AUTO_COLORS, GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.protocol import build_command
-from idotmatrix.util import image_utils
+from idotmatrix.util import color_utils, image_utils
+from idotmatrix.util.conversion import validate_max_size_kb
 from idotmatrix.util.image_utils import validate_colors
 from idotmatrix.util.overlay import TextOverlay
 from idotmatrix.util.quality import DEFAULT_MAX_COLOR_ERROR
@@ -109,12 +110,16 @@ class MaterialsModule(IDotMatrixModule):
             The slot of each file, in the order of the files. The device cycles in the order of the slots.
 
         Raises:
-            ValueError: If there are more files than slots, or a slot or the display time is invalid.
+            ValueError: If there are more files than slots, or a slot, the display time or another option is invalid.
+                Nothing is deleted or sent then.
         """
         slots = self._validate_slots(slots)
         validate_display_time(display_time)
         if colors != AUTO_COLORS:
             validate_colors(colors)
+        # all options are checked before a slot is emptied or a file is sent, not only when a file needs them
+        color_utils.parse_color_rgb(background_color)
+        validate_max_size_kb(max_size_kb)
         if len(files) > len(slots):
             raise ValueError(f"{len(files)} files do not fit into {len(slots)} slots")
         if not files:

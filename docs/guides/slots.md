@@ -176,17 +176,12 @@ them again instead of skipping them.
 
 ## When a call fails
 
-`store` checks `slots`, `display_time` and `colors` first and raises a `ValueError` before anything is sent. The rest
-happens in this order: each file is read (a missing file raises here, before anything is sent), the unused slots are
-deleted, then the files are sent one after another. An error of an upload stops `store` there: the files before it are
-stored, the slot of the failed one is unknown to `client.materials` (the next `store` sends it again), the files after
-it are not sent.
-
-An invalid [`max_size_kb`](../configuration/conversion.md#max_size_kb) or
-[`background_color`](../configuration/conversion.md#background_color) is not checked up front, which is a bug: the
-`ValueError` comes when the first file that uses it is converted, after the unused slots were deleted. For
-`max_size_kb` that is the first animation, so the files before it are sent already; with pictures only, an invalid
-`max_size_kb` is ignored.
+`store` checks `slots`, `display_time`, `colors`, [`max_size_kb`](../configuration/conversion.md#max_size_kb) and
+[`background_color`](../configuration/conversion.md#background_color) first and raises a `ValueError` before anything
+is sent, also when no file uses the option (`max_size_kb` with pictures only). The rest happens in this order: each
+file is read (a missing file raises here, before anything is sent), the unused slots are deleted, then the files are
+sent one after another. An error of an upload stops `store` there: the files before it are stored, the slot of the
+failed one is unknown to `client.materials` (the next `store` sends it again), the files after it are not sent.
 
 ## Next steps
 

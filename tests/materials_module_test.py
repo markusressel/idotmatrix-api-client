@@ -122,6 +122,28 @@ class TestMaterialsModule(TestBase):
                 with self.assertRaises(ValueError):
                     await self.under_test.store([self._test_data_folder / "demo_64.png"], display_time=display_time)
 
+    async def test_store_rejects_invalid_options_before_anything_is_sent(self):
+        # GIVEN a GIF after a picture, so that the GIF options are only used for the second file
+        files = [self._test_data_folder / "demo_64.png", self._test_data_folder / "demo.gif"]
+        for kwargs in ({"background_color": "nocolor"}, {"max_size_kb": 0}, {"max_size_kb": "50"}):
+            with self.subTest(kwargs=kwargs):
+                # WHEN
+                with self.assertRaises(ValueError):
+                    await self.under_test.store(files, slots=[0, 1, 2], **kwargs)
+
+                # THEN no slot was emptied and no file was sent
+                self.connection_manager.send_bytes.assert_not_awaited()
+                self.connection_manager.send_packets.assert_not_awaited()
+
+    async def test_store_rejects_an_invalid_max_size_for_pictures_too(self):
+        # WHEN
+        with self.assertRaises(ValueError):
+            await self.under_test.store([self._test_data_folder / "demo_64.png"], max_size_kb=-1)
+
+        # THEN
+        self.connection_manager.send_bytes.assert_not_awaited()
+        self.connection_manager.send_packets.assert_not_awaited()
+
     async def test_store_nothing(self):
         self.assertEqual([], await self.under_test.store([]))
         self.connection_manager.send_bytes.assert_not_awaited()
