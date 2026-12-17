@@ -298,12 +298,14 @@ class DigitalPictureFrame:
         (see examples/example_digital_picture_frame.py).
 
         Args:
-            interval (int): Time in seconds between image changes. Defaults to 5 seconds.
+            interval (int): Time in seconds between image changes, see `set_interval`. None (the default) keeps the
+                current interval: `interval_seconds` of the constructor (30 by default) or the last `set_interval`.
         """
-        image_count = len(self.images)
-        self.logging.info(f"Starting slideshow containing {image_count} items with interval: {interval} seconds")
         if interval is not None:
             self.set_interval(interval)
+        image_count = len(self.images)
+        self.logging.info(
+            f"Starting slideshow containing {image_count} items with interval: {self.interval_seconds} seconds")
 
         self._remember_event_loop()
         self._slideshow_task = self._start_slideshow_task()

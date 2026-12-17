@@ -80,7 +80,7 @@ its own, store them in [slots](slots.md) instead.
 frame.set_interval(120)  # from the next item on; 0 or less raises a ValueError
 ```
 
-`start_slideshow(interval=...)` sets the interval as well.
+`start_slideshow(interval=...)` sets the interval as well; without it, the slideshow keeps the current interval.
 
 ## Which files
 

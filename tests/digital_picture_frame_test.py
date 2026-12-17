@@ -157,6 +157,17 @@ class TestImageList(DigitalPictureFrameTestBase):
             with self.subTest(interval=interval), self.assertRaises(ValueError):
                 DigitalPictureFrame(device_client=_client(), interval_seconds=interval)
 
+    async def test_start_slideshow_without_interval_keeps_the_interval(self):
+        # GIVEN a frame with an interval of 45 s
+        frame = DigitalPictureFrame(device_client=_client(), interval_seconds=45)
+        frame._start_slideshow_task = MagicMock()
+
+        # WHEN the slideshow starts without an interval
+        await frame.start_slideshow()
+
+        # THEN the interval of the constructor stays
+        self.assertEqual(45, frame.interval_seconds)
+
     def test_set_interval(self):
         self.frame.set_interval(7)
         self.assertEqual(7, self.frame.interval_seconds)
