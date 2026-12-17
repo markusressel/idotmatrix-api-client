@@ -87,8 +87,8 @@ filter is open and no upload runs.
 **The slots.** `s` stores the marked files in the slots, or every file of the folder if none is marked; "Store folder
 and subfolders" in the command palette takes the files below the folder as well. The dialog asks for the slots the
 display may use and the seconds each file stays on the screen (1 to 65535). It opens with the cursor in the list of
-slots: `↑` `↓` move, `space` (or `enter`) ticks or unticks a slot; `enter` there doesn't confirm. `tab` goes on to
-the seconds, where `enter` is OK (or `tab` on to the buttons Cancel and OK). There have to be at least as many ticked
+slots: `↑` `↓` move, `space` ticks or unticks a slot, and `enter` is OK, as in the seconds (`tab` goes on to the
+seconds and to the buttons Cancel and OK). There have to be at least as many ticked
 slots as files; otherwise the dialog says so in red and stores nothing. When the upload is done, the display cycles
 through the files. See [Slots](slots.md) for how slots work.
 

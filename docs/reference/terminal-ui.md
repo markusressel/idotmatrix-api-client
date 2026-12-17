@@ -71,10 +71,10 @@ are. On the Controls and Draw pages it does that only when it has nothing else t
 
 | Key | What it does |
 |---|---|
-| `enter` | In a text field: OK. On a button: press it. In the slot list: see `space` |
+| `enter` | In a text field and in the slot list: OK. On a button: press it |
 | `esc` | Cancel |
 | `tab`, `shift+tab` | Next or previous field |
-| `space`, `enter` | In the slot list of "Store in slots": tick or untick a slot |
+| `space` | In the slot list of "Store in slots": tick or untick a slot |
 
 ### Controls page
 

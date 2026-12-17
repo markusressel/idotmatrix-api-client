@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, SelectionList, Select, Switch
@@ -146,6 +147,15 @@ class OptionsDialog(Dialog):
         )
 
 
+class SlotList(SelectionList[int]):
+    """The slots of the dialog: space ticks or unticks a slot, enter is OK, like in the other fields."""
+
+    BINDINGS = [Binding("enter", "ok", "OK", show=False)]
+
+    def action_ok(self) -> None:
+        self.screen.accept()
+
+
 class SlideshowDialog(Dialog):
     title_text = "Store in slots"
 
@@ -158,7 +168,7 @@ class SlideshowDialog(Dialog):
 
     def fields(self) -> ComposeResult:
         yield Label("Slots the device may use (the others are not touched)", classes="field")
-        yield SelectionList[int](*[Selection(f"slot {slot}", slot, slot in self._slots) for slot in SLOTS], id="slots")
+        yield SlotList(*[Selection(f"slot {slot}", slot, slot in self._slots) for slot in SLOTS], id="slots")
         yield Label("Seconds each item stays on screen", classes="field")
         yield Input(str(self._display_time), id="time", type="integer", compact=True)
 

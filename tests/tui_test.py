@@ -519,6 +519,23 @@ class TestApp(AppHelpers, TestBase):
             overlay = self.client.materials.store.await_args.kwargs["overlay"]
             self.assertEqual("b2", overlay("/x/b2.png").text)
 
+    async def test_enter_in_the_slot_list_stores_and_space_ticks(self):
+        app = self._app()
+        app.session.slots = [0, 1, 2, 3]
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("space", "space")  # a.gif and b2.png
+            await pilot.press("s")
+            await pilot.pause()
+            self.assertEqual("slots", app.screen.focused.id)
+
+            # WHEN space unticks the first slot and enter is pressed in the list
+            await pilot.press("space", "enter")
+            await self._settle(pilot)
+
+            # THEN the files are stored in the slots that are still ticked
+            self.assertEqual([1, 2, 3], self.client.materials.store.await_args.kwargs["slots"])
+
     async def test_more_files_than_slots_is_refused_in_the_dialog(self):
         app = self._app()
         app.session.slots = [4]
