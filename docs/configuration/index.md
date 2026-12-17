@@ -30,7 +30,7 @@ await client.connect()
 
 The examples on this page run inside an `async def` function, like the script of
 [First steps](../getting-started/first-steps.md); the client is created there too. Every option is optional. Without
-any, the client connects to the first display it finds and asks it for its screen size. The options of converting
+any, the client connects to the nearest display it finds and asks it for its screen size. The options of converting
 pictures and animations are on [Conversion](conversion.md), those of the terminal UI on [Terminal UI](terminal-ui.md).
 
 ## Arguments of IDotMatrixClient
@@ -67,7 +67,7 @@ client = IDotMatrixClient(mac_address="AA:BB:CC:DD:EE:FF")
 ```
 
 Without an address, `connect` searches for about 5 seconds for displays whose advertised name starts with `IDM-` and
-connects to the first one it finds (not the nearest one). It raises a `DeviceNotFoundError` (a `RuntimeError`, from
+connects to the one with the strongest signal, usually the nearest. It raises a `DeviceNotFoundError` (a `RuntimeError`, from
 `idotmatrix.connection_manager`) if there is none. A command
 that finds no connection searches the same way. How to find the address is in
 [First steps](../getting-started/first-steps.md#connect).

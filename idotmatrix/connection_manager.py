@@ -134,20 +134,22 @@ class ConnectionManager:
         Discovers iDotMatrix Bluetooth devices.
         Scans for devices with names starting with the defined BLUETOOTH_DEVICE_NAME.
         Returns:
-            List[str]: A list of Bluetooth addresses (MAC) of discovered iDotMatrix devices.
+            List[str]: A list of Bluetooth addresses (MAC) of discovered iDotMatrix devices, the strongest signal
+                (usually the nearest device) first.
         """
         ConnectionManager.logging.info("scanning for iDotMatrix bluetooth devices...")
         devices = await BleakScanner.discover(return_adv=True)
-        filtered_devices: List[str] = []
+        filtered_devices: List[tuple[str, int]] = []
         for key, (device, adv) in devices.items():
             if (
                 isinstance(adv, AdvertisementData)
                 and adv.local_name
                 and str(adv.local_name).startswith(BLUETOOTH_DEVICE_NAME)
             ):
-                ConnectionManager.logging.info(f"found device {key} with name {adv.local_name}")
-                filtered_devices.append(device.address)
-        return filtered_devices
+                ConnectionManager.logging.info(f"found device {key} with name {adv.local_name} (RSSI {adv.rssi})")
+                filtered_devices.append((device.address, adv.rssi))
+        filtered_devices.sort(key=lambda found: found[1], reverse=True)
+        return [address for address, _rssi in filtered_devices]
 
     def set_address(self, address: str) -> None:
         """
@@ -211,8 +213,8 @@ class ConnectionManager:
 
     async def connect_by_discovery(self) -> str:
         """
-        Connects to the first discovered iDotMatrix device.
-        If no devices are found, an error message is logged.
+        Searches for iDotMatrix devices for about 5 seconds and connects to the one with the strongest signal (usually
+        the nearest one).
         Returns:
             str: The address of the connected device
         Raises:

@@ -43,7 +43,7 @@ from idotmatrix import IDotMatrixClient, ScreenSize
 
 async def main():
     client = IDotMatrixClient(screen_size=ScreenSize.SIZE_64x64)
-    await client.connect()  # the first display it finds
+    await client.connect()  # the nearest display it finds
 
     await client.set_brightness(50)
     await client.image.show_image_file("photo.jpg")

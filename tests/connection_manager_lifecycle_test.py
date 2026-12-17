@@ -514,6 +514,21 @@ class TestConnectionManager(TestBase):
         with patch("idotmatrix.connection_manager.BleakScanner.discover", new=AsyncMock(return_value=found)):
             self.assertEqual(["AA"], await ConnectionManager.discover_devices())
 
+    async def test_discover_devices_lists_the_strongest_signal_first(self):
+        # GIVEN three displays, the nearest (strongest signal) found last
+        from bleak import AdvertisementData
+        found = {
+            address: (MagicMock(address=address), MagicMock(spec=AdvertisementData, local_name=f"IDM-{address}", rssi=rssi))
+            for address, rssi in (("AA", -90), ("BB", -70), ("CC", -40))
+        }
+
+        # WHEN searching
+        with patch("idotmatrix.connection_manager.BleakScanner.discover", new=AsyncMock(return_value=found)):
+            devices = await ConnectionManager.discover_devices()
+
+        # THEN the strongest comes first, so connect_by_discovery takes the nearest display
+        self.assertEqual(["CC", "BB", "AA"], devices)
+
 
 class TestConnectionManagerConstruction(unittest.TestCase):
 

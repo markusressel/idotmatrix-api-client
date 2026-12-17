@@ -42,8 +42,8 @@ client = IDotMatrixClient()
 await client.connect()
 ```
 
-Without an address, `connect` searches for displays for about 5 seconds and connects to the first one it finds: a
-display whose name starts with `IDM-`. That is the easiest start when you have one display. If none is found,
+Without an address, `connect` searches for displays for about 5 seconds and connects to the nearest one it finds
+(the strongest signal): a display whose name starts with `IDM-`. That is the easiest start when you have one display. If none is found,
 `connect` raises a `DeviceNotFoundError` (a `RuntimeError`).
 
 With more than one display, or to skip the search, give the address of the display:

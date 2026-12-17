@@ -117,7 +117,7 @@ The client talks to the display over Bluetooth Low Energy, with [bleak](https://
 Linux, macOS and Windows. The display needs no pairing.
 
 Each display advertises a name that starts with `IDM-`, like `IDM-1A2B3C`. Without an address the client looks for a
-name like that and connects to the first display it finds. With an address it connects to that display:
+name like that and connects to the one with the strongest signal, usually the nearest. With an address it connects to that display:
 
 ```python
 client = IDotMatrixClient(mac_address="AA:BB:CC:DD:EE:FF")
