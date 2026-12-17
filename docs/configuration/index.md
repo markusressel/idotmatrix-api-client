@@ -257,9 +257,10 @@ async def on_disconnected():
 client.add_connection_listener(ConnectionListener(on_connected=on_connected, on_disconnected=on_disconnected))
 ```
 
-Both functions have to be `async` and take no arguments. Pass `None` for one you don't need:
-`ConnectionListener(on_connected=on_connected, on_disconnected=None)`. They run as tasks of their own, so the client
-does not wait for them, and an error in them does not reach your code.
+Both functions take no arguments. Pass `None` for one you don't need:
+`ConnectionListener(on_connected=on_connected, on_disconnected=None)`. An `async` function runs as a task of its own,
+so the client does not wait for it, and an error in it does not reach your code. A plain function (without `async`)
+is called right away and must return quickly; an error it raises is logged.
 
 - `on_connected` is called after every new connection: the first `connect`, a command that connected by itself, and
   each reconnect. Not when `connect` finds the client connected already.

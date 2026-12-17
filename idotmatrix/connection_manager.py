@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 import time
 from asyncio import Task
@@ -17,14 +18,19 @@ from .util.upload_ack import UploadStatus, parse_upload_notification
 class ConnectionListener:
     def __init__(
         self,
-        on_connected: Optional[Callable[[], Awaitable[Any]]],
-        on_disconnected: Optional[Callable[[], Awaitable[Any]]],
+        on_connected: Optional[Callable[[], Awaitable[Any] | Any]],
+        on_disconnected: Optional[Callable[[], Awaitable[Any] | Any]],
     ):
         """
         Initializes the ConnectionListener with optional callbacks for connection events.
+
+        The callbacks are attributes of the listener: functions without arguments, or None. An async function runs as
+        a task of its own, so the client does not wait for it. A plain function is called right away and must not
+        block; an error it raises is logged.
+
         Args:
-            on_connected (Optional[Callable[None, Awaitable[Any]]]): Async callback function to be called when connected.
-            on_disconnected (Optional[Callable[None, Awaitable[Any]]]): Async callback function to be called when disconnected.
+            on_connected (Optional[Callable[[], Awaitable[Any] | Any]]): Called after every new connection.
+            on_disconnected (Optional[Callable[[], Awaitable[Any] | Any]]): Called when the connection was lost or closed.
         """
         self.on_connected = on_connected
         self.on_disconnected = on_disconnected
@@ -634,7 +640,7 @@ class ConnectionManager:
         """
         Adds a connection listener to the ConnectionManager.
         Args:
-            listener (ConnectionListener): The listener to be added. It should implement the on_connected and on_disconnected methods.
+            listener (ConnectionListener): The listener to be added, see `ConnectionListener` for its functions.
         """
         self._connection_listeners.append(listener)
 
@@ -643,8 +649,22 @@ class ConnectionManager:
         Notifies all registered connection listeners that the device has been connected.
         """
         for listener in self._connection_listeners:
-            if listener.on_connected:
-                asyncio.ensure_future(listener.on_connected())
+            self._call_listener(listener.on_connected)
+
+    def _call_listener(self, callback: Optional[Callable[[], Any]]) -> None:
+        """
+        Calls a function of a connection listener. An async function runs as a task of its own, so the caller does
+        not wait for it; a plain function is called right away. An error of a plain function is only logged.
+        """
+        if callback is None:
+            return
+        try:
+            result = callback()
+        except Exception:
+            self.logging.exception("a connection listener failed")
+            return
+        if inspect.isawaitable(result):
+            asyncio.ensure_future(result)
 
     def _on_disconnected(self):
         """
@@ -666,8 +686,7 @@ class ConnectionManager:
         self._connected = False
         self._stop_heartbeat()
         for listener in self._connection_listeners:
-            if listener.on_disconnected:
-                asyncio.ensure_future(listener.on_disconnected())
+            self._call_listener(listener.on_disconnected)
 
         if self._auto_reconnect and self._is_auto_reconnect_active:
             self.logging.info("auto-reconnect is enabled, trying to reconnect...")

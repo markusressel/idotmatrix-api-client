@@ -288,7 +288,10 @@ class IDotMatrixClient:
         connection_listener: ConnectionListener,
     ):
         """
-        Add listeners for connection events.
+        Adds a listener that is told when the client connected and when the connection ended. Its `on_connected` is
+        called after every new connection (also a reconnect), its `on_disconnected` when the connection was lost or
+        closed. Both are functions without arguments, or None; async ones run as tasks of their own, see
+        `ConnectionListener`.
 
         Args:
             connection_listener (ConnectionListener): The listener to be added.

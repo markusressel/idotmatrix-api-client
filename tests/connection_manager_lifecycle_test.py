@@ -174,6 +174,39 @@ class TestConnectionManager(TestBase):
 
         on_connected.assert_awaited_once()
 
+    async def test_plain_function_listeners_are_called(self):
+        # GIVEN a listener with plain (not async) functions
+        under_test = self.create(address=ADDRESS)
+        calls = []
+        under_test.add_connection_listener(ConnectionListener(
+            on_connected=lambda: calls.append("connected"),
+            on_disconnected=lambda: calls.append("disconnected"),
+        ))
+
+        # WHEN connecting and losing the connection
+        await under_test.connect()
+        self.transport.lose_connection()
+        await asyncio.sleep(0)
+
+        # THEN connect() works and both functions are called
+        self.assertEqual(["connected", "disconnected"], calls)
+
+    async def test_a_failing_listener_does_not_break_connect(self):
+        # GIVEN a listener whose plain function raises
+        under_test = self.create(address=ADDRESS)
+
+        def on_connected():
+            raise RuntimeError("broken listener")
+
+        under_test.add_connection_listener(ConnectionListener(on_connected=on_connected, on_disconnected=None))
+
+        # WHEN connecting
+        with self.assertLogs("idotmatrix.connection_manager", level="ERROR"):
+            await under_test.connect()
+
+        # THEN the client is connected, the error is only logged
+        self.assertTrue(under_test.is_connected())
+
     async def test_connect_when_already_connected_does_not_notify_again(self):
         under_test = self.create(address=ADDRESS)
         on_connected = AsyncMock()
