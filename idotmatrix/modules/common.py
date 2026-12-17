@@ -60,10 +60,13 @@ class CommonModule(IDotMatrixModule):
 
     async def set_brightness(self, brightness_percent: int):
         """
-        Set screen brightness. Range 5-100 (%).
+        Sets the brightness of the screen.
 
         Args:
-            brightness_percent (int): Set the brightness in percent.
+            brightness_percent (int): Brightness in percent, 5 to 100.
+
+        Raises:
+            ValueError: If `brightness_percent` is not between 5 and 100.
         """
         if brightness_percent not in range(5, 101):
             raise ValueError(

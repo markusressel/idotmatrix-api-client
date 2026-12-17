@@ -326,22 +326,25 @@ class IDotMatrixClient:
 
     async def turn_on(self):
         """
-        Turn on the IDotMatrix device.
+        Switches the screen on. The display stays connected while its screen is off.
         """
         await self.common.turn_on()
 
     async def turn_off(self):
         """
-        Turn off the IDotMatrix device.
+        Switches the screen off. The display stays connected and switches the screen on again with `turn_on`.
         """
         await self.common.turn_off()
 
     async def set_brightness(self, brightness_percent: int):
         """
-        Set the brightness of the IDotMatrix device.
+        Sets the brightness of the screen.
 
         Args:
-            brightness_percent (int): Brightness level (5-100).
+            brightness_percent (int): Brightness in percent, 5 to 100.
+
+        Raises:
+            ValueError: If `brightness_percent` is not between 5 and 100.
         """
         await self.common.set_brightness(brightness_percent=brightness_percent)
 
