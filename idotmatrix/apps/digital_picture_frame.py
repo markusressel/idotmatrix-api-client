@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import re
 from asyncio import sleep, Task
 from enum import Enum
@@ -103,6 +104,8 @@ class DigitalPictureFrame:
 
         self._current_slideshow_index: int = -1  # Start with -1 to ensure the first call to next() works correctly
         self._last_set_image: PictureFrameImage | PictureFrameGif | PathLike | str | None = ""
+        # the time the file of the last item shown was changed, when it was sent
+        self._last_set_modified: int | None = None
 
         self._slideshow_task: Task | None = None
 
@@ -397,9 +400,12 @@ class DigitalPictureFrame:
         if self._shuffle_images and self._current_slideshow_index == 0:
             self.shuffle_images()
         next_image = self.images[self._current_slideshow_index]
-        if next_image != self._last_set_image:
+        modified = self._modified(next_image)
+        # the same item again (only one in the list) is sent again when its file was changed since
+        if next_image != self._last_set_image or modified != self._last_set_modified:
             try:
                 image_path = await self._switch_to(next_image)
+                self._last_set_modified = modified
             except Exception as ex:
                 self.logging.error(f"Failed to switch to image: {next_image} ({ex}). Skipping this image.")
                 if isinstance(ex, FileNotFoundError):
@@ -558,6 +564,15 @@ class DigitalPictureFrame:
             observers.append(observer)
 
         return observers
+
+    @staticmethod
+    def _modified(image: PictureFrameImage | PictureFrameGif | PathLike | str) -> int | None:
+        """The time the file of an item was last changed, None if it cannot be read."""
+        path = image.file_path if isinstance(image, (PictureFrameImage, PictureFrameGif)) else image
+        try:
+            return os.stat(path).st_mtime_ns
+        except (OSError, TypeError, ValueError):
+            return None
 
     def _advance_slideshow_index(self):
         self._current_slideshow_index = (self._current_slideshow_index + 1) % len(self.images)

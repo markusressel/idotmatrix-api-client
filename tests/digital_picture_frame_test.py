@@ -1,5 +1,6 @@
 import asyncio
 import importlib
+import os
 import sys
 import threading
 import time
@@ -287,6 +288,31 @@ class TestSlideshow(DigitalPictureFrameTestBase):
         await self.frame.next()
         await self.frame.next()
 
+        self.client.image.show_image_file.assert_awaited_once()
+
+    async def test_next_shows_the_only_image_again_when_its_file_changed(self):
+        # GIVEN a slideshow with one picture, which is shown
+        path = self._touch("a.png")
+        self.frame.add_image(PictureFrameImage(path))
+        await self.frame.next()
+
+        # WHEN the file is changed on disk and the next round comes
+        stat = path.stat()
+        os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+        await self.frame.next()
+
+        # THEN it is sent again
+        self.assertEqual(2, self.client.image.show_image_file.await_count)
+
+    async def test_next_does_not_send_the_only_image_again_when_its_file_is_unchanged(self):
+        # GIVEN a slideshow with one picture on disk, which is shown
+        self.frame.add_image(PictureFrameImage(self._touch("a.png")))
+        await self.frame.next()
+
+        # WHEN the next round comes
+        await self.frame.next()
+
+        # THEN it is not sent again
         self.client.image.show_image_file.assert_awaited_once()
 
     async def test_next_without_images_shows_a_black_screen_once(self):

@@ -70,7 +70,7 @@ black screen. Then it shows one item after another:
   done, so an item stays on screen for the upload time of the next one plus the interval.
 - After the last item it starts again with the first. With `shuffle_images=True`, the list is shuffled at the start of
   each round.
-- With only one item, it is sent once, and not again each round.
+- With only one item, it is sent once, and again only when its file was changed since.
 - With no items, the screen stays black until files arrive.
 
 Every change is an upload, so the computer has to stay connected. To let the display cycle through up to 12 items on
@@ -126,8 +126,8 @@ frame.watch_folders(["/home/me/pictures/frame"])             # both, for each fo
   anything else raises a `ValueError`.
 - `recursive=True` includes the subfolders.
 
-A changed file needs nothing: each item is read from disk again whenever it is shown. The exception is a list with only
-one item, which is not sent again (see [What is shown](#what-is-shown)). A file that is gone by then is
+A changed file needs nothing: each item is read from disk again whenever it is shown. The only item of a list is sent
+again in the next round after its file was changed (see [What is shown](#what-is-shown)). A file that is gone by then is
 removed from the list; a file that cannot be shown for another reason (e.g. one that is still being copied) is skipped,
 logged, and tried again in the next round.
 
