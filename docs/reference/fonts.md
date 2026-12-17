@@ -47,7 +47,8 @@ Pixel fonts are designed on a grid of pixels and stay sharp.
 ## Bundled fonts
 
 The name of a file starts with the `font_size` it was tested with: `16-` for 16, `32-` for 32, `16_32-` for both. Pass
-that size, or one you tested yourself. Without `font_path`, `show_text` uses `Rain-DRM3.otf` at size 16.
+that size, or one you tested yourself. Tested does not mean that every character fits: at the size of their name some
+fonts are wider than the full cell, see below. Without `font_path`, `show_text` uses `Rain-DRM3.otf` at size 16.
 
 The columns "Cell" and "Widest" show what the library picks for the letters `a` to `z`, `A` to `Z` and the digits, at
 the size of the file name and at size 8. A text with fewer or narrower characters can get the compact cell where the
@@ -71,7 +72,8 @@ pixels in the full cell.
 
 Only a few characters are wider than the full cell in Pixel Operator 8 at 16 and Jersey 10 at 32 (`m`, `w`, `M`, `W`),
 Dogica Pixel at 16 (`m`, `W`) and Dogica Pixel Bold at 16 (`m`, `w`, `D`, `M`, `W`). In Minecraft Standard Bold Oblique
-at 16, and in Home Video and Mayfair NBP Bold at 32, nearly all of them are.
+at 16, 57 of the 62 letters and digits are; in Home Video (19 pixels) and Mayfair NBP Bold (20 pixels) at 32, all 62
+are. These characters lose their outer columns. For Home Video and Mayfair NBP Bold use size 16.
 
 `TextOverlay`, the fixed label on pictures (see [Put a label on top](../guides/pictures.md#put-a-label-on-top)), uses
 `16-PixelOperator8.ttf` at size 8 by default. It draws the whole text at once, without cells. Pixel Operator 8 is

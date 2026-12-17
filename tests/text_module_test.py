@@ -341,3 +341,29 @@ class TestBundledFonts(TestBase):
                 # WHEN the license file is read THEN it names the same license and version
                 for url in named:
                     self.assertIn(url, text)
+
+    def test_the_characters_wider_than_the_full_cell_at_the_size_of_the_name(self):
+        """docs/reference/fonts.md lists these; when a font or the measuring changes, update the page."""
+        import string
+        from PIL import ImageFont
+        characters = string.ascii_letters + string.digits
+        # GIVEN the fonts with characters wider than the 16 pixels of the full cell at the size of their file name
+        expected = {
+            ("16-PixelOperator8.ttf", 16): "mwMW",
+            ("16-PixelOperator8-Bold.ttf", 16): "mwMW",
+            ("32-Jersey10-Regular.ttf", 32): "mwMW",
+            ("16-dogicapixel.ttf", 16): "mW",
+            ("16-dogicapixelbold.ttf", 16): "mwDMW",
+            ("16-PressStart2P-Regular.ttf", 16): "",
+            ("16_32-HomeVideo-BLG6G.ttf", 32): characters,
+            ("16_32-MayfairNbpBold-gAA4.ttf", 32): characters,
+        }
+        for (font_file, size), wide in expected.items():
+            with self.subTest(font=font_file, size=size):
+                font = ImageFont.truetype(os.path.join(FONT_DIR, font_file), size)
+
+                # WHEN each character is measured like show_text does
+                measured = "".join(c for c in characters if TextModule._largest_glyph(c, font)[0] > 16)
+
+                # THEN exactly these are too wide
+                self.assertEqual(wide, measured)
