@@ -24,7 +24,7 @@ have no footer.
 | `f7` | Screen off or on (hidden) |
 | `d` | The list of displays |
 | `r` | Connect to the display again (not on the Cloud page, the Scoreboard or the list of displays, which use `r` themselves) |
-| `:` | Command palette: the commands by name, the theme (hidden) |
+| `:`, `ctrl+p` | Command palette: the commands by name, the theme (hidden) |
 | `q`, `ctrl+q` | Quit |
 | `tab`, `shift+tab` | Focus the next or previous part of the page |
 

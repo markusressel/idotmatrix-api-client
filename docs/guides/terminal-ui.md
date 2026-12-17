@@ -21,9 +21,9 @@ Every page has the same frame:
   of 5) and has a power button (`f7`) that turns the screen off and on.
 - The **footer** lists the keys of the page.
 
-`:` opens the command palette. It has most commands of the files page and of the display by name ("Go to", "Store in
-slots", "Show the clock", "Brighter", ...), "Store folder and subfolders", which has no key, and "Unmark all". It also
-has the commands of textual, like "Theme" to change the colors. `q` quits.
+`:` (or `ctrl+p`) opens the command palette. It has most commands of the files page and of the display by name ("Go
+to", "Store in slots", "Show the clock", "Brighter", ...), "Store folder and subfolders", which has no key, and "Unmark
+all". It also has the commands of textual, like "Theme" to change the colors. `q` quits.
 
 !!! note "The brightness bar shows what was set last"
     The display doesn't tell its brightness. The bar starts with the value you set in the last run, and the power

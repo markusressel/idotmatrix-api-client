@@ -208,6 +208,21 @@ class TestPages(AppHelpers, TestBase):
             await pilot.press("f1")
             self.assertIs(app.main_screen, app.screen)
 
+    async def test_ctrl_p_and_the_colon_open_the_command_palette(self):
+        from textual.command import CommandPalette
+        for key in ("ctrl+p", "colon"):
+            with self.subTest(key=key):
+                app = self._app()
+                async with app.run_test(size=(120, 40)) as pilot:
+                    await self._settle(pilot)
+
+                    # WHEN
+                    await pilot.press(key)
+                    await pilot.pause()
+
+                    # THEN
+                    self.assertIsInstance(app.screen, CommandPalette)
+
     async def test_the_keys_of_the_files_do_nothing_on_the_other_pages(self):
         app = self._app()
         async with app.run_test(size=(120, 40)) as pilot:

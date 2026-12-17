@@ -117,7 +117,7 @@ class IDotMatrixApp(App):
         Binding("slash,ctrl+f", "filter", "Filter"),
         Binding("g", "goto", "Go to"),
         Binding("escape", "escape", "Cancel"),
-        Binding("colon", "command_palette", "Commands", show=False),
+        Binding("colon,ctrl+p", "command_palette", "Commands", show=False),
         Binding("q", "quit", "Quit"),
         Binding("f1", "page('files')", "Files", show=False),
         Binding("f2", "page('controls')", "Controls", show=False),
