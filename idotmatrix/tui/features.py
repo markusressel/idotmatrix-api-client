@@ -179,7 +179,7 @@ FEATURES = (
         actions=(
             Action("Start", _count_start, "primary", icon="▶"),
             Action("Pause", _count_pause, icon="⏸"),
-            Action("Restart", _count_restart, icon="↻"),
+            Action("Resume", _count_restart, icon="⏵"),
             Action("Stop", _count_stop, icon="■"),
         ),
     ),

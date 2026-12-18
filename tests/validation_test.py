@@ -89,8 +89,9 @@ class TestModuleValidation(TestBase):
                 self.assertRegex(str(raised.exception), pattern)
                 self.assertNotRegex(str(raised.exception), r"setMode|setBrightness|rgb_values")
 
-    async def test_graffiti_too_many_pixels(self):
-        xys = [(0, 0)] * (MAX_PIXEL_LIST_LENGTH + 1)
+    async def test_graffiti_invalid_pixel_after_the_first_command(self):
+        # a pixel that would go into the second command is checked before the first one is sent
+        xys = [(0, 0)] * MAX_PIXEL_LIST_LENGTH + [(256, 0)]
         with self.assertRaises(ValueError):
             await GraffitiModule(self.cm).set_pixels(color=(1, 2, 3), xys=xys)
 

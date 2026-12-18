@@ -45,13 +45,13 @@ the last line leaves the DIY mode again.
 
 - `xy` is a tuple of the column (`x`, counted from the left) and the row (`y`, counted from the top), both starting at
   0. On the 24x48, `x` goes up to 47 and `y` up to 23.
-- `set_pixels` paints every coordinate of `xys` in the same color, with one command. A command holds at most 255
-  pixels: more raise a `ValueError`. Split a longer list, and send one command per color.
+- `set_pixels` paints every coordinate of `xys` in the same color. A command holds at most 255 pixels, so a longer
+  list is sent as several commands, one after another. For several colors, call it once per color.
 - `color` takes any of the [color formats](colors-and-effects.md#color-formats).
 
-A coordinate outside the screen raises a `ValueError` that names the size of the screen, and nothing is sent. While
-the client does not know the screen size yet, it only refuses coordinates above 255 or below 0. The pixels were not
-tried on the 24x48.
+A coordinate outside the screen raises a `ValueError` that names the size of the screen, and nothing is sent, not even
+the pixels before it in the list. While the client does not know the screen size yet, it only refuses coordinates
+above 255 or below 0. The pixels were not tried on the 24x48.
 
 There is no command that clears the drawing: paint the pixels black, as the pixel editor of the terminal UI does.
 

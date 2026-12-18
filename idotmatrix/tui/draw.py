@@ -1,7 +1,6 @@
 import asyncio
 import logging
 from functools import lru_cache
-from itertools import islice
 from pathlib import Path
 
 from PIL import Image as PILImage
@@ -19,7 +18,6 @@ from textual.strip import Strip
 from textual.widget import Widget
 from textual.widgets import Static
 
-from idotmatrix.modules.graffiti import MAX_PIXEL_LIST_LENGTH
 from idotmatrix.modules.image import ImageMode
 from idotmatrix.tui.canvas import BLACK, Color, PixelCanvas
 from idotmatrix.tui.dialogs import PathDialog, TextDialog
@@ -570,6 +568,5 @@ class DrawScreen(PageScreen):
             by_color.setdefault(color, []).append(xy)
         # the black that clears the rest of the display goes last, what was drawn shows first
         for color, xys in sorted(by_color.items(), key=lambda item: item[0] == BLACK):
-            iterator = iter(xys)
-            while chunk := list(islice(iterator, MAX_PIXEL_LIST_LENGTH)):
-                await app.client.graffiti.set_pixels(color, chunk)
+            # set_pixels splits the list into commands of at most 255 pixels
+            await app.client.graffiti.set_pixels(color, xys)
