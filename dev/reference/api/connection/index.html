@@ -1448,6 +1448,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#idotmatrix.connection_manager.ConnectionManager.read" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;read
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#idotmatrix.connection_manager.ConnectionManager.add_connection_listener" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1501,6 +1512,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;CommandRejectedError
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#idotmatrix.connection_manager.DeviceNotFoundError" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeviceNotFoundError
       </span>
     </span>
   </a>
@@ -2061,6 +2083,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#idotmatrix.connection_manager.ConnectionManager.read" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;read
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#idotmatrix.connection_manager.ConnectionManager.add_connection_listener" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2114,6 +2147,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;CommandRejectedError
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#idotmatrix.connection_manager.DeviceNotFoundError" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeviceNotFoundError
       </span>
     </span>
   </a>
@@ -2423,17 +2467,64 @@ to one display: replace it to connect through another Bluetooth stack, see
 
 
 <a href="#idotmatrix.connection_manager.ConnectionListener" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ConnectionListener</span><span class="p">(</span><span class="n">on_connected</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[],</span> <span class="n"><span title="typing.Awaitable">Awaitable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]]],</span> <span class="n">on_disconnected</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[],</span> <span class="n"><span title="typing.Awaitable">Awaitable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]]])</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ConnectionListener</span><span class="p">(</span><span class="n">on_connected</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[],</span> <span class="n"><span title="typing.Awaitable">Awaitable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span> <span class="n">on_disconnected</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="collections.abc.Callable">Callable</span></span><span class="p">[[],</span> <span class="n"><span title="typing.Awaitable">Awaitable</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]])</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
 
 
 
-        <p>Initializes the ConnectionListener with optional callbacks for connection events.
-Args:
-    on_connected (Optional[Callable[None, Awaitable[Any]]]): Async callback function to be called when connected.
-    on_disconnected (Optional[Callable[None, Awaitable[Any]]]): Async callback function to be called when disconnected.</p>
+        <p>Initializes the ConnectionListener with optional callbacks for connection events.</p>
+<p>The callbacks are attributes of the listener: functions without arguments, or None. An async function runs as
+a task of its own, so the client does not wait for it. A plain function is called right away and must not
+block; an error it raises is logged.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>on_connected</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="collections.abc.Callable">Callable</span>[[], <span title="typing.Awaitable">Awaitable</span>[<span title="typing.Any">Any</span>] | <span title="typing.Any">Any</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called after every new connection.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>on_disconnected</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="collections.abc.Callable">Callable</span>[[], <span title="typing.Awaitable">Awaitable</span>[<span title="typing.Any">Any</span>] | <span title="typing.Any">Any</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Called when the connection was lost or closed.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
 
@@ -2485,13 +2576,17 @@ Args:
     address (Optional[str]): The Bluetooth address (MAC) of the iDotMatrix device, f.e. "00:11:22:33:44:55".
     If no address is provided, the instance can be used to discover devices and set the address later.
     max_ble_packet_size (Optional[int]): Overrides the maximum payload size of a single write-without-response.
-    Only needed if the BLE stack misreports the negotiated MTU. By default, it is detected on connect.
+    Only needed if the BLE stack misreports the negotiated MTU. By default (None or 0), it is detected on connect.
     transport_factory (Optional[Callable[[str | BLEDevice, Callable[[], None]], Transport]]): Creates the
     <code>Transport</code> for an address (or a <code>BLEDevice</code>, see <code>set_device</code>). It gets a callback that has to be called when
     the connection was lost. By default, a <code>BleakTransport</code> is used. Use it to connect in a different way, f.e. with
     the client that Home Assistant provides, or to test code against a fake device.
-    install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM, which replaces the
-    handlers of these signals of the event loop. Turn it off if the application handles them itself.</p>
+    install_signal_handlers (bool): Whether to close the connection on SIGINT (Ctrl+C) and SIGTERM. The signal
+    then works as without it: on SIGINT <code>asyncio.run</code> cancels the main task and raises <code>KeyboardInterrupt</code>,
+    SIGTERM ends the program. The handlers are added to the running event loop, when the manager is created
+    or on the first <code>connect</code>. Turn it off if the application handles these signals itself.
+Raises:
+    ValueError: If <code>max_ble_packet_size</code> is negative.</p>
 
 
 
@@ -2535,7 +2630,8 @@ Args:
         <p>Discovers iDotMatrix Bluetooth devices.
 Scans for devices with names starting with the defined BLUETOOTH_DEVICE_NAME.
 Returns:
-    List[str]: A list of Bluetooth addresses (MAC) of discovered iDotMatrix devices.</p>
+    List[str]: A list of Bluetooth addresses (MAC) of discovered iDotMatrix devices, the strongest signal
+        (usually the nearest device) first.</p>
 
 
     </div>
@@ -2633,12 +2729,12 @@ Args:
 
     <div class="doc doc-contents ">
 
-        <p>Connects to the first discovered iDotMatrix device.
-If no devices are found, an error message is logged.
+        <p>Searches for iDotMatrix devices for about 5 seconds and connects to the one with the strongest signal (usually
+the nearest one).
 Returns:
     str: The address of the connected device
 Raises:
-    AssertionError: If no iDotMatrix devices are found during discovery.</p>
+    DeviceNotFoundError: If no iDotMatrix devices are found during discovery.</p>
 
 
     </div>
@@ -2947,6 +3043,32 @@ Raises:
 <div class="doc doc-object doc-function">
 
 
+<h3 id="idotmatrix.connection_manager.ConnectionManager.read" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">read</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#idotmatrix.connection_manager.ConnectionManager.read" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="bytes">bytes</span></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Reads the read characteristic of the device (<code>Transport.read</code>), and connects first if needed.
+Returns:
+    bytes: The data.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="idotmatrix.connection_manager.ConnectionManager.add_connection_listener" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">add_connection_listener</span>
 
@@ -2959,7 +3081,7 @@ Raises:
 
         <p>Adds a connection listener to the ConnectionManager.
 Args:
-    listener (ConnectionListener): The listener to be added. It should implement the on_connected and on_disconnected methods.</p>
+    listener (ConnectionListener): The listener to be added, see <code>ConnectionListener</code> for its functions.</p>
 
 
     </div>
@@ -3074,6 +3196,38 @@ Args:
 
 
         <p>The device rejected the arguments of a command.</p>
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="idotmatrix.connection_manager.DeviceNotFoundError" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">DeviceNotFoundError</span>
+
+
+<a href="#idotmatrix.connection_manager.DeviceNotFoundError" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="RuntimeError">RuntimeError</span></code>, <code><span title="AssertionError">AssertionError</span></code></p>
+
+
+
+        <p>No iDotMatrix device was found by the search. It is a <code>RuntimeError</code>; it is also an <code>AssertionError</code>, which was
+raised before, so code that catches that keeps working.</p>
 
 
 
@@ -3405,9 +3559,15 @@ latter is what Home Assistant provides, it knows how to reach the device (f.e. o
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Connects in a different way than <code>BleakClient.connect()</code>. It gets the address or device and a
-callback for the disconnect, and returns a connected <code>BleakClient</code>, f.e. <code>establish_connection</code> of
-<code>bleak-retry-connector</code>, which Home Assistant integrations use to connect over Bluetooth proxies.</p>
+                <p>Connects in a different way than <code>BleakClient.connect()</code>. It is called as
+<code>await connector(address_or_device, disconnected_callback)</code>, where <code>disconnected_callback</code> takes the
+<code>BleakClient</code>, and returns a connected <code>BleakClient</code>. To use <code>establish_connection</code> of
+<code>bleak-retry-connector</code>, which Home Assistant integrations use to connect over Bluetooth proxies, wrap
+it, because it takes other arguments (the client class, the <code>BLEDevice</code>, a name, the callback):</p>
+<div class="language-text highlight"><pre><span></span><code>async def connector(device, disconnected_callback):
+    return await establish_connection(
+        BleakClientWithServiceCache, device, device.address, disconnected_callback)
+</code></pre></div>
               </div>
             </td>
             <td>

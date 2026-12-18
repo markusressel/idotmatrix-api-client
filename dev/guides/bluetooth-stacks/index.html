@@ -1967,14 +1967,9 @@ display answers that read itself, so the screen and its mode are left alone.</p>
 <p>If the read fails or takes longer, the client closes the connection, tells the
 <a href="../../configuration/#add_connection_listener">connection listeners</a>, drops the transport, creates a new one with
 the factory, and connects again if <a href="../../configuration/#set_auto_reconnect"><code>set_auto_reconnect</code></a> is on.</p>
-<div class="admonition warning">
-<p class="admonition-title">The heartbeat has a bug</p>
-<p>The answer to the read does not count as a sign of life: once the display was silent for the given time, the
-client reads its name again and again without a pause, until the display sends something else (see
-<a href="../../configuration/#set_heartbeat"><code>set_heartbeat</code></a>). A display that shows a picture or the clock sends
-nothing by itself, so an idle connection with the heartbeat on ends up in this loop.</p>
-</div>
-<p>The heartbeat is off by default. ha-idotmatrix turns it on while it keeps the connection open, so it has the bug too.</p>
+<p>If the read is answered, the client waits the given time again before the next read: a display that shows a picture
+or the clock sends nothing by itself, so an idle connection is read about once per interval.</p>
+<p>The heartbeat is off by default. ha-idotmatrix turns it on while it keeps the connection open.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Every option of the client and the connection: <a href="../../configuration/">Configuration</a>.</li>

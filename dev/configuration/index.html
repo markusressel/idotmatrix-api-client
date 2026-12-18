@@ -1782,7 +1782,7 @@ belong to.</p>
 </span></code></pre></div>
 <p>The examples on this page run inside an <code>async def</code> function, like the script of
 <a href="../getting-started/first-steps/">First steps</a>; the client is created there too. Every option is optional. Without
-any, the client connects to the first display it finds and asks it for its screen size. The options of converting
+any, the client connects to the nearest display it finds and asks it for its screen size. The options of converting
 pictures and animations are on <a href="conversion/">Conversion</a>, those of the terminal UI on <a href="terminal-ui/">Terminal UI</a>.</p>
 <h2 id="arguments-of-idotmatrixclient">Arguments of IDotMatrixClient<a class="headerlink" href="#arguments-of-idotmatrixclient" title="Permanent link">&para;</a></h2>
 <h3 id="screen_size">screen_size<a class="headerlink" href="#screen_size" title="Permanent link">&para;</a></h3>
@@ -1795,7 +1795,8 @@ high).</p>
 of the display to the time of the computer. A display that does not answer, or reports a screen type the library does
 not support, makes <code>connect</code> raise a <code>RuntimeError</code>, while the connection stays open. Only <code>connect</code> asks: a command
 that connects by itself does not. You can call <code>await client.detect_screen_size()</code> yourself, or set
-<code>client.screen_size</code> later.</p>
+<code>client.screen_size</code> later. Either way the new size counts for every module from then on, also for one you used
+before.</p>
 <p>The client does not check a size you give against the display. A wrong size makes pictures too small or cut off. What
 needs the size is in <a href="../how-it-works/#screen-size">Screen size</a>.</p>
 <h3 id="mac_address">mac_address<a class="headerlink" href="#mac_address" title="Permanent link">&para;</a></h3>
@@ -1805,17 +1806,11 @@ needs the size is in <a href="../how-it-works/#screen-size">Screen size</a>.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">client</span> <span class="o">=</span> <span class="n">IDotMatrixClient</span><span class="p">(</span><span class="n">mac_address</span><span class="o">=</span><span class="s2">"AA:BB:CC:DD:EE:FF"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Without an address, <code>connect</code> searches for about 5 seconds for displays whose advertised name starts with <code>IDM-</code> and
-connects to the first one it finds (not the nearest one). It raises an <code>AssertionError</code> if there is none. A command
-that finds no connection searches the same way. How to find the address is in
-<a href="../getting-started/first-steps/#connect">First steps</a>.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Without an address, every call of <code>connect</code> currently searches again, also when the client is connected already.
-If the search finds the same display, nothing else happens. If it finds another display first, the client
-connects to that one, and the first connection stays open, unused. This is a bug. The client keeps the address
-that the search found for its commands and reconnects, but <code>client.mac_address</code> stays <code>None</code>. Give the address
-in a program that calls <code>connect</code> more than once.</p>
-</div>
+connects to the one with the strongest signal, usually the nearest. It raises a <code>DeviceNotFoundError</code> (a
+<code>RuntimeError</code>, from <code>idotmatrix.connection_manager</code>) if there is none. A command that finds no connection searches
+the same way. How to find the address is in <a href="../getting-started/first-steps/#connect">First steps</a>.</p>
+<p>The client searches only once: it keeps the address of the display it found in <code>client.mac_address</code>, and later
+calls of <code>connect</code>, commands and reconnects use it.</p>
 <h3 id="ble_device">ble_device<a class="headerlink" href="#ble_device" title="Permanent link">&para;</a></h3>
 <p>The display as a <code>BLEDevice</code> of bleak, as a scanner found it, instead of an address. Home Assistant hands out
 <code>BLEDevice</code>s like that, which know how to reach the display, e.g. through a Bluetooth proxy.</p>
@@ -1833,13 +1828,14 @@ connection. See <a href="../guides/bluetooth-stacks/">Home Assistant and other B
 <p>The largest number of bytes the client writes at once without response, which also limits the pieces of an upload.
 Over Bluetooth, a write "with response" is confirmed by the display before the next one, a write "without response"
 is not.</p>
-<p>Default: <code>None</code>, the size is detected on every connect.</p>
+<p>Default: <code>None</code>, the size is detected on every connect. 0 does the same.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">client</span> <span class="o">=</span> <span class="n">IDotMatrixClient</span><span class="p">(</span><span class="n">max_ble_packet_size</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 </span></code></pre></div>
 <p>When the computer and the display connect, they agree on the largest packet they exchange, the MTU. By default the
 client asks bleak how many bytes fit into one write without response on that connection. If bleak reports 20 bytes or
 less (its value before the two agreed), the client takes the MTU minus 3 bytes (the header of the packet) if bleak
-knows an MTU above 23, and else 514 bytes. <code>max_ble_packet_size</code> replaces this detected size.</p>
+knows an MTU above 23, and else 514 bytes. <code>max_ble_packet_size</code> replaces this detected size. A negative number
+raises a <code>ValueError</code> when the client is created.</p>
 <p>Where the size is used:</p>
 <ul>
 <li>Commands written without response, e.g. a text: they are split into pieces of the detected size, or of
@@ -1879,28 +1875,25 @@ Assistant integrations do, or to write a transport of your own (e.g. a fake disp
 <p>Default: <code>True</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">client</span> <span class="o">=</span> <span class="n">IDotMatrixClient</span><span class="p">(</span><span class="n">install_signal_handlers</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </span></code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">With the default, Ctrl+C may not stop your program</p>
-<p>Where the handlers are added (see below), they replace the handlers of asyncio and of your application for these
-signals, and they do not stop the program: <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> only closes the connection, or does nothing at all. This is
-a bug. In your own programs, pass <code>False</code> and close the connection in a <code>finally</code> block, as in
-<a href="../getting-started/first-steps/#ctrlc">First steps</a>. Pass <code>False</code> also in applications that handle the
-signals themselves, like Home Assistant.</p>
-</div>
-<p>What the handlers do depends on where the client is created:</p>
+<p>With the default, <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> (<code>SIGINT</code>) and <code>SIGTERM</code> first close the connection, then they work as they would
+without the client:</p>
 <ul>
-<li>Inside a running event loop (in <code>async def main()</code>): the handlers are added to that loop. <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> and <code>SIGTERM</code>
-  call <code>disconnect</code>, and the program goes on; the next command connects again.</li>
-<li>Before an event loop runs, with Python 3.12 or 3.13: the handlers are added to an event loop that asyncio creates
-  for it (with a <code>DeprecationWarning</code>), not to the one <code>asyncio.run</code> starts later. <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> and <code>SIGTERM</code> then do
-  nothing at all.</li>
-<li>Before an event loop runs with Python 3.14, and always on Windows: no handlers are added, the signals work as
-  usual.</li>
+<li><span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> cancels <code>main</code>, and <code>asyncio.run</code> raises <code>KeyboardInterrupt</code>, so <code>finally</code> blocks run.</li>
+<li><code>SIGTERM</code> ends the program.</li>
 </ul>
-<p>Each client adds its handlers again, so with several clients only the last one closes its connection.</p>
-<p>With <code>False</code>, <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> cancels <code>main</code> as usual in asyncio. An upload that is running then finishes the chunk of 4096
-bytes it is sending (see <a href="../how-it-works/#conversion-and-upload">Conversion and upload</a>), so that the display is
-not left waiting for the rest of it, and the <code>finally</code> block closes the connection.</p>
+<p>If closing takes longer than 5 seconds, or a second signal comes in meanwhile, the signal is passed on without
+waiting. With several clients, all of them close their connection.</p>
+<p>The handlers are added to the event loop that runs when the client is created, or on its first <code>connect</code> if it was
+created before <code>asyncio.run</code>. On Windows asyncio has no signal handlers, so none are added and the signals work as
+usual. Pass <code>False</code> in applications that handle the signals themselves, like Home Assistant or a program that stops
+a <a href="../guides/picture-frame/">slideshow</a> on them: a handler of the application that is added to the loop later
+replaces the one of the client.</p>
+<p>The connection is closed at once, also in the middle of an upload, without finishing the chunk of 4096 bytes that is
+being sent (see <a href="../how-it-works/#conversion-and-upload">Conversion and upload</a>).</p>
+<p>With <code>False</code>, <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-c">C</kbd></span> cancels <code>main</code> as usual in asyncio, without closing the connection first: close it in a
+<code>finally</code> block, as in <a href="../getting-started/first-steps/#ctrlc">First steps</a>. An upload that is running then
+finishes the chunk of 4096 bytes it is sending, so that the display is not left waiting for the rest of it, and the
+<code>finally</code> block closes the connection.</p>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <h3 id="set_auto_reconnect">set_auto_reconnect<a class="headerlink" href="#set_auto_reconnect" title="Permanent link">&para;</a></h3>
 <p>Whether the client connects again when the connection is lost.</p>
@@ -1915,7 +1908,7 @@ errors. The <a href="#add_connection_listener">connection listeners</a> are told
 auto reconnect was turned on with <code>set_auto_reconnect(True)</code>, the next <code>connect</code>, or a command that connects, makes it
 work again; otherwise it stays off.</p>
 <p>The client reconnects to the same display. Without an address, the first connection searches, and the reconnect uses
-the address that search found (see the note of <a href="#mac_address"><code>mac_address</code></a>).</p>
+the address that search found (see <a href="#mac_address"><code>mac_address</code></a>).</p>
 <h3 id="set_heartbeat">set_heartbeat<a class="headerlink" href="#set_heartbeat" title="Permanent link">&para;</a></h3>
 <p>How long the display may be silent before the client checks whether it is still there, in seconds, or <code>None</code> to
 turn the check off.</p>
@@ -1930,9 +1923,7 @@ the screen. If the read fails or gets no answer within 3 seconds, the client clo
 <p>Anything the display sends counts as a sign of life, like the acknowledgement of a command or of an upload, so a
 display that answers commands regularly is not checked. A value of 0 or less raises a <code>ValueError</code>. You can call it
 before or after <code>connect</code>; the check runs only while the client is connected.</p>
-<p>The answer to the read itself currently does not count as a sign of life: once the display was silent for the given
-time, the client reads its name again and again, one read after the other without a pause, until the display sends
-something else or the connection is closed. This is a bug.</p>
+<p>The answer to the read counts as a sign of life too: a display that stays silent is read once per interval.</p>
 <h3 id="add_connection_listener">add_connection_listener<a class="headerlink" href="#add_connection_listener" title="Permanent link">&para;</a></h3>
 <p>Adds a <code>ConnectionListener</code> with two functions: one that is called when the client has connected, one when the
 connection ended.</p>
@@ -1949,9 +1940,10 @@ connection ended.</p>
 </span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
 </span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="n">client</span><span class="o">.</span><span class="n">add_connection_listener</span><span class="p">(</span><span class="n">ConnectionListener</span><span class="p">(</span><span class="n">on_connected</span><span class="o">=</span><span class="n">on_connected</span><span class="p">,</span> <span class="n">on_disconnected</span><span class="o">=</span><span class="n">on_disconnected</span><span class="p">))</span>
 </span></code></pre></div>
-<p>Both functions have to be <code>async</code> and take no arguments. Pass <code>None</code> for one you don't need:
-<code>ConnectionListener(on_connected=on_connected, on_disconnected=None)</code>. They run as tasks of their own, so the client
-does not wait for them, and an error in them does not reach your code.</p>
+<p>Both functions take no arguments. Pass <code>None</code> for one you don't need:
+<code>ConnectionListener(on_connected=on_connected, on_disconnected=None)</code>. An <code>async</code> function runs as a task of its own,
+so the client does not wait for it, and an error in it does not reach your code. A plain function (without <code>async</code>)
+is called right away and must return quickly; an error it raises is logged.</p>
 <ul>
 <li><code>on_connected</code> is called after every new connection: the first <code>connect</code>, a command that connected by itself, and
   each reconnect. Not when <code>connect</code> finds the client connected already.</li>

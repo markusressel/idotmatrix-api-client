@@ -1849,12 +1849,12 @@ received it, and again when the alarm goes off (issue #51).</p>
 <li><code>progress</code>: a function that is called with the number of chunks the display acknowledged and the number of chunks in total, see
   <a href="../../configuration/conversion/#progress">the conversion options</a>.</li>
 </ul>
-<p>A value out of range raises a <code>ValueError</code> before anything is sent. The client needs to know the screen size (see
-<a href="../../how-it-works/#screen-size">Screen size</a>). The picture is sent in chunks of 4096 bytes, like any upload (see
-<a href="../../how-it-works/#conversion-and-upload">Conversion and upload</a>), and the display confirms each one. If a
-confirmation does not come within 5 seconds, <code>set_alarm</code> raises an <code>UploadError</code> (from
-<code>idotmatrix.connection_manager</code>). Only the confirmation that accepts a chunk is known, so a picture the display rejects
-also ends in that error.</p>
+<p>A value out of range raises a <code>ValueError</code> before anything is sent. <code>set_alarm</code> needs to know the screen size (see
+<a href="../../how-it-works/#screen-size">Screen size</a>), or it raises a <code>RuntimeError</code>. The picture is sent in chunks of 4096
+bytes, like any upload (see <a href="../../how-it-works/#conversion-and-upload">Conversion and upload</a>), and the display
+confirms each one. If a confirmation does not come within 5 seconds, <code>set_alarm</code> raises an <code>UploadError</code> (from
+<code>idotmatrix.connection_manager</code>). Only the confirmation that accepts a chunk is known, so a picture the display
+rejects also ends in that error.</p>
 <p>Only animations are sent as the picture of an alarm. The official app can also send raw pixels of a 16x16 or a text,
 which the library does not support.</p>
 <h2 id="repeat-on-weekdays">Repeat on weekdays<a class="headerlink" href="#repeat-on-weekdays" title="Permanent link">&para;</a></h2>

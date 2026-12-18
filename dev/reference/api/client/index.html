@@ -1257,6 +1257,50 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.alarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;alarm
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.gif" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;gif
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.image" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;image
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;materials
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#idotmatrix.client.IDotMatrixClient.scoreboard" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1835,6 +1879,50 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.alarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;alarm
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.gif" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;gif
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.image" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;image
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.client.IDotMatrixClient.materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;materials
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#idotmatrix.client.IDotMatrixClient.scoreboard" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2257,7 +2345,8 @@
             <td>
               <div class="doc-md-description">
                 <p>Overrides the detected maximum size of a single BLE write.
-                                 Only needed if the BLE stack misreports the negotiated MTU.</p>
+                                 Only needed if the BLE stack misreports the negotiated MTU.
+                                 None or 0 detects it on connect.</p>
               </div>
             </td>
             <td>
@@ -2307,7 +2396,9 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether to close the connection on SIGINT and SIGTERM. Turn it off if the
+                <p>Whether to close the connection on SIGINT (Ctrl+C) and SIGTERM. The signal
+                            then works as without it: on Ctrl+C <code>asyncio.run</code> raises
+                            <code>KeyboardInterrupt</code>, SIGTERM ends the program. Turn it off if the
                             application handles these signals itself (f.e. Home Assistant).</p>
               </div>
             </td>
@@ -2317,6 +2408,8 @@
           </tr>
       </tbody>
     </table>
+        <p>Raises:
+    ValueError: If <code>max_ble_packet_size</code> is negative.</p>
 
 
 
@@ -2412,6 +2505,170 @@
 
 
 
+<h3 id="idotmatrix.client.IDotMatrixClient.alarm" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">alarm</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-cached"><code>cached</code></small>
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#idotmatrix.client.IDotMatrixClient.alarm" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">alarm</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            AlarmModule (idotmatrix.modules.alarm.AlarmModule)" href="../modules/#idotmatrix.modules.alarm.AlarmModule">AlarmModule</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Works without a known screen size, only an alarm with a picture needs it.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="idotmatrix.client.IDotMatrixClient.gif" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">gif</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#idotmatrix.client.IDotMatrixClient.gif" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">gif</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            GifModule (idotmatrix.modules.gif.GifModule)" href="../modules/#idotmatrix.modules.gif.GifModule">GifModule</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the screen size is not known yet.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="idotmatrix.client.IDotMatrixClient.image" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">image</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#idotmatrix.client.IDotMatrixClient.image" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">image</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ImageModule (idotmatrix.modules.image.ImageModule)" href="../modules/#idotmatrix.modules.image.ImageModule">ImageModule</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the screen size is not known yet.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="idotmatrix.client.IDotMatrixClient.materials" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">materials</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-cached"><code>cached</code></small>
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#idotmatrix.client.IDotMatrixClient.materials" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">materials</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            MaterialsModule (idotmatrix.modules.materials.MaterialsModule)" href="../modules/#idotmatrix.modules.materials.MaterialsModule">MaterialsModule</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the screen size is not known yet.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h3 id="idotmatrix.client.IDotMatrixClient.scoreboard" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">scoreboard</span>
 
@@ -2476,7 +2733,46 @@
 
     <div class="doc doc-contents ">
 
-        <p>Connect to the IDotMatrix device.</p>
+        <p>Connects to the device.</p>
+<p>With a <code>ble_device</code> it connects to that device, with a <code>mac_address</code> to that address. Without either, it
+searches for devices for about 5 seconds the first time and connects to the one with the strongest signal;
+its address is kept in <code>mac_address</code>, so later calls do not search again. If the screen size was not given,
+it then asks the device for it, which also sets the time of the device (see <code>detect_screen_size</code>). If the
+client is connected already, nothing is sent again, except for the question about the screen size if that is
+still not known.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>DeviceNotFoundError</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the search finds no device (a <code>RuntimeError</code>, also an <code>AssertionError</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the device does not tell the size of its screen, or has one that is not supported.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -2718,7 +3014,10 @@ established connection is not interrupted, the new one is used for the next conn
 
     <div class="doc doc-contents ">
 
-        <p>Add listeners for connection events.</p>
+        <p>Adds a listener that is told when the client connected and when the connection ended. Its <code>on_connected</code> is
+called after every new connection (also a reconnect), its <code>on_disconnected</code> when the connection was lost or
+closed. Both are functions without arguments, or None; async ones run as tasks of their own, see
+<code>ConnectionListener</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>

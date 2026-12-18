@@ -1894,7 +1894,7 @@ fails, also when you only use the polling watcher.</p>
 <li><code>stop_slideshow()</code> stops it, shows the clock (without the date) and closes the connection.</li>
 </ul>
 <p>The slideshow has no signal handling of its own: the program decides how it ends, and calls <code>stop_slideshow()</code>.
-<code>install_signal_handlers=False</code> keeps the client from taking over Ctrl+C, see
+<code>install_signal_handlers=False</code> leaves Ctrl+C and SIGTERM to the handlers of the script, see
 <a href="../../configuration/#install_signal_handlers"><code>install_signal_handlers</code></a>. The script
 <a href="https://github.com/markusressel/idotmatrix-api-client/blob/main/examples/example_digital_picture_frame.py"><code>examples/example_digital_picture_frame.py</code></a>
 does the same with handlers of its own.</p>
@@ -1983,15 +1983,6 @@ inotify sees nothing.</p>
 <a href="../../configuration/#set_heartbeat">heartbeat</a> of 60 s on the client: a display that was switched off or went out
 of range is noticed within about a minute, and the client tries to connect again: first after 5 s, then the wait doubles with
 each failed try (10 s, 20 s, 40 s) up to 60 s, and stays at 60 s.</p>
-<div class="admonition warning">
-<p class="admonition-title">The heartbeat has a bug</p>
-<p>Once the display was silent for 60 s, the heartbeat reads its name again and again without a pause, until the
-display sends something (see <a href="../../configuration/#set_heartbeat"><code>set_heartbeat</code></a>). The display answers each
-upload, so this happens when nothing is uploaded for 60 s: with an <code>interval_seconds</code> of about 60 or more (as in
-the example above), with a single item, with no items, or while the slideshow is paused. The frame turns the heartbeat
-on by itself; to avoid the loop, call <code>client.set_heartbeat(None)</code> after creating the frame, and lose the early
-detection of a dead connection.</p>
-</div>
 <ul>
 <li>While the connection is lost, the slideshow pauses. When it is back, the slideshow goes on with the next item, and
   sends it even if it is the one that was shown before.</li>

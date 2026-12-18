@@ -1810,7 +1810,8 @@ not been checked yet.</p>
 <p>The client talks to the display over Bluetooth Low Energy, with <a href="https://github.com/hbldh/bleak">bleak</a>, which works on
 Linux, macOS and Windows. The display needs no pairing.</p>
 <p>Each display advertises a name that starts with <code>IDM-</code>, like <code>IDM-1A2B3C</code>. Without an address the client looks for a
-name like that and connects to the first display it finds. With an address it connects to that display:</p>
+name like that and connects to the one with the strongest signal, usually the nearest. With an address it connects to
+that display:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">client</span> <span class="o">=</span> <span class="n">IDotMatrixClient</span><span class="p">(</span><span class="n">mac_address</span><span class="o">=</span><span class="s2">"AA:BB:CC:DD:EE:FF"</span><span class="p">)</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
 </span></code></pre></div>
@@ -1820,10 +1821,8 @@ or by searching. <code>connect</code> is still the better start, because it also
 <p>The connection is kept open until you call <code>disconnect</code> or the display goes away. By default the client does not
 reconnect on its own and does not check whether a silent display is still there: turn that on with
 <a href="../configuration/#set_auto_reconnect"><code>set_auto_reconnect</code></a> and
-<a href="../configuration/#set_heartbeat"><code>set_heartbeat</code></a> for a program that runs for days. The heartbeat currently has
-a bug: once the display was silent for a while, it asks the display again and again without a pause, see
-<a href="../configuration/#set_heartbeat"><code>set_heartbeat</code></a>. The <a href="../guides/picture-frame/">digital picture frame</a> turns
-both on. Everything about the connection is on
+<a href="../configuration/#set_heartbeat"><code>set_heartbeat</code></a> for a program that runs for days. The
+<a href="../guides/picture-frame/">digital picture frame</a> turns both on. Everything about the connection is on
 <a href="../configuration/">Configuration</a>.</p>
 <h2 id="screen-size">Screen size<a class="headerlink" href="#screen-size" title="Permanent link">&para;</a></h2>
 <p>The client has to know the size of the screen to convert pictures and animations for it. There are four sizes, given
@@ -1864,15 +1863,14 @@ as <code>ScreenSize</code> (the value is width and height in pixels):</p>
 <p>The display only tells its size in its answer to the command that sets its clock, so asking also sets the clock of the
 display to the time of your computer. A display that does not answer, or has a screen that the library does not
 support, makes <code>connect</code> raise a <code>RuntimeError</code>.</p>
-<p>What needs the size: pictures and animations (<code>client.image</code>, <code>client.gif</code>), the slots (<code>client.materials</code>) and the
-alarms (<code>client.alarm</code>), whose picture is an animation. Using one of them before the size is known raises a
-<code>RuntimeError</code>, so call <code>connect</code> first. Text (<code>client.text</code>) and the scoreboard (<code>client.scoreboard</code>) raise no error
-without it, but they adapt only once the size is known. Until then text is drawn as for a large screen: the 16x16
-and the 24x48 are too low for characters of 16 x 32 pixels (see
-<a href="../reference/fonts/#how-text-is-drawn">How text is drawn</a>), the 24x48 then shows nothing, and a 16x16 is reported to
-crash (see <a href="../guides/text/">Text</a>). Without the size, the scoreboard allows counts up to 999, but the 24x48 shows
-only up to 99 correctly.
-Everything else, like the clock or the brightness, does not depend on the size.</p>
+<p>What needs the size: pictures and animations (<code>client.image</code>, <code>client.gif</code>), the slots (<code>client.materials</code>) and
+<code>set_alarm</code> (<code>client.alarm</code>), whose picture is an animation. Using one of them before the size is known raises a
+<code>RuntimeError</code>, so call <code>connect</code> first; <code>disable_alarm</code> works without it. Text (<code>client.text</code>) and the scoreboard
+(<code>client.scoreboard</code>) raise no error without it, but they adapt only once the size is known. Until then text is drawn
+as for a large screen: the 16x16 and the 24x48 are too low for characters of 16 x 32 pixels (see <a href="../reference/fonts/#how-text-is-drawn">How text is
+drawn</a>), the 24x48 then shows nothing, and a 16x16 is reported to crash (see
+<a href="../guides/text/">Text</a>). Without the size, the scoreboard allows counts up to 999, but the 24x48 shows only up to 99
+correctly. Everything else, like the clock or the brightness, does not depend on the size.</p>
 
 
 
