@@ -85,7 +85,7 @@ class ConnectionManager:
             address (Optional[str]): The Bluetooth address (MAC) of the iDotMatrix device, f.e. "00:11:22:33:44:55".
             If no address is provided, the instance can be used to discover devices and set the address later.
             max_ble_packet_size (Optional[int]): Overrides the maximum payload size of a single write-without-response.
-            Only needed if the BLE stack misreports the negotiated MTU. By default, it is detected on connect.
+            Only needed if the BLE stack misreports the negotiated MTU. By default (None or 0), it is detected on connect.
             transport_factory (Optional[Callable[[str | BLEDevice, Callable[[], None]], Transport]]): Creates the
             `Transport` for an address (or a `BLEDevice`, see `set_device`). It gets a callback that has to be called when
             the connection was lost. By default, a `BleakTransport` is used. Use it to connect in a different way, f.e. with
@@ -95,10 +95,10 @@ class ConnectionManager:
             SIGTERM ends the program. The handlers are added to the running event loop, when the manager is created
             or on the first `connect`. Turn it off if the application handles these signals itself.
         Raises:
-            ValueError: If `max_ble_packet_size` is given and not a positive number.
+            ValueError: If `max_ble_packet_size` is negative.
         """
-        if max_ble_packet_size is not None and max_ble_packet_size < 1:
-            raise ValueError(f"max_ble_packet_size must be at least 1 byte, got {max_ble_packet_size}.")
+        if max_ble_packet_size is not None and max_ble_packet_size < 0:
+            raise ValueError(f"max_ble_packet_size must not be negative (0 means detect it), got {max_ble_packet_size}.")
         self._max_ble_packet_size_override = max_ble_packet_size
         self.address: Optional[str] = None
         self._transport_factory = transport_factory or BleakTransport

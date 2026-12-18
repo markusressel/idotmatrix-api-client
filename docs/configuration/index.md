@@ -100,7 +100,7 @@ The largest number of bytes the client writes at once without response, which al
 Over Bluetooth, a write "with response" is confirmed by the display before the next one, a write "without response"
 is not.
 
-Default: `None`, the size is detected on every connect.
+Default: `None`, the size is detected on every connect. 0 does the same.
 
 ```python
 client = IDotMatrixClient(max_ble_packet_size=100)
@@ -109,8 +109,8 @@ client = IDotMatrixClient(max_ble_packet_size=100)
 When the computer and the display connect, they agree on the largest packet they exchange, the MTU. By default the
 client asks bleak how many bytes fit into one write without response on that connection. If bleak reports 20 bytes or
 less (its value before the two agreed), the client takes the MTU minus 3 bytes (the header of the packet) if bleak
-knows an MTU above 23, and else 514 bytes. `max_ble_packet_size` replaces this detected size. It has to be at least
-1; 0 or a negative number raises a `ValueError` when the client is created.
+knows an MTU above 23, and else 514 bytes. `max_ble_packet_size` replaces this detected size. A negative number
+raises a `ValueError` when the client is created.
 
 Where the size is used:
 

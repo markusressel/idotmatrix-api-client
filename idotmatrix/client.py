@@ -49,6 +49,7 @@ class IDotMatrixClient:
                                          the client will attempt to discover devices.
             max_ble_packet_size (Optional[int]): Overrides the detected maximum size of a single BLE write.
                                                  Only needed if the BLE stack misreports the negotiated MTU.
+                                                 None or 0 detects it on connect.
             ble_device (Optional[BLEDevice]): The device to connect to, as found by a scanner. Instead of `mac_address`,
                                               f.e. for the scanner of Home Assistant. See `ConnectionManager.set_device`.
             transport_factory (Optional[Callable]): Creates the `Transport` that talks to the device, to connect in a
@@ -58,7 +59,7 @@ class IDotMatrixClient:
                                             `KeyboardInterrupt`, SIGTERM ends the program. Turn it off if the
                                             application handles these signals itself (f.e. Home Assistant).
         Raises:
-            ValueError: If `max_ble_packet_size` is given and not a positive number.
+            ValueError: If `max_ble_packet_size` is negative.
         """
         self._connection_manager = ConnectionManager(
             address=mac_address,
