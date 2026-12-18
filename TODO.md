@@ -106,6 +106,7 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [ ] Check behind an ESPHome Bluetooth proxy whether writing every upload packet with response (like the app) ends the upload timeouts and the reboots on the first upload after a reconnect (0.2.2, pacing only, did not). Measure the upload time with BlueZ too
 - [ ] Look at the effect styles 1, 2 and 6 on a device, and the stripe width of the diagonal right rainbow (0, 3, 4 and 5 are known); the TUI preview of those is a guess, and the width of the diagonal stripes is too (the vertical ones are 4 pixels wide)
 - [ ] Countdown: `pause` and `resume` send the time of the last `start` now, like the app (mode 2 and 3 with the set minutes and seconds). Try on a display that pause and resume still work, and whether the time matters (before, 0, 0 was sent)
+- [ ] Drawing: `set_pixels` splits more than 255 pixels into several commands. Try a list of more than 255 pixels on a display, and whether one command takes more than 255 pixels
 - [ ] The mirroring modes of the drawing (`GraffitiModule`, byte after the command: 1 to 4 in the app, 0 = no mirroring): find out what each one does and support them
 - [ ] Ask the display for its location, like the app: the app encrypts the request with AES in a native library (`csh.tiro.cc.aes`), the key and mode are not known, so the library has no method for it
 - [x] Send a GIF of the cloud gallery itself with `upload_gif_data`: #24105 and #23998 played on the 64x64 like in a

@@ -54,6 +54,10 @@ Known quirks:
 - The 24x48 only runs in landscape: it comes with a stand for that, and the firmware draws 48 wide and 24 high. All
   built-in clock styles, the countdown and all seven effects work on it (**verified** by its owner). The chronograph,
   fullscreen color, alarm and drawing were not tried on it.
+- Drawing, `<length(2)> 05 01 00 <r> <g> <b> <x> <y> ...`: one command holds at most 255 pixels
+  (`MAX_PIXEL_LIST_LENGTH`, "trial and error" in the original library: **claim**). `GraffitiModule.set_pixels` splits a
+  longer list into several commands of at most 255 pixels, sent one after another, as the pixel editor of the terminal
+  UI did by itself before. A list of more than 255 pixels in one call of `set_pixels` was not tried on a display.
 - Countdown, `07 00 08 80 <mode> <minutes> <seconds>`: the official app (`CountDownActivity.onViewClicked`) sends mode 1
   with the set minutes and seconds to start, mode 2 with the same minutes and seconds to pause, and mode 3 with them
   when its start button is pressed after a pause (resume). Its reset button sends mode 0 with 0, 0 and clears the set

@@ -58,27 +58,31 @@ class GraffitiModule(IDotMatrixModule):
             xys: list[tuple[int, int]]
     ):
         """
-        Set multiple pixels on the device to the given color, with one command.
+        Set multiple pixels on the device to the given color.
+
+        One command holds at most 255 pixels (`MAX_PIXEL_LIST_LENGTH`). A longer list is split into several commands
+        of at most 255 pixels each, sent one after another in the order of the list.
 
         Args:
             color (Tuple[int, int, int] | int | str): The color, in any form `parse_color_rgb` takes: a tuple
                 (r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.
-            xys (list of tuples): List of coordinates on the screen as tuples of two integers (x, y), at most 255
-                (`MAX_PIXEL_LIST_LENGTH`). Split a longer list into several calls.
+            xys (list of tuples): List of coordinates on the screen as tuples of two integers (x, y).
 
         Raises:
-            ValueError: If the color is not valid, there are more than 255 coordinates, or a pixel is outside the
-                screen (outside 0 to 255 while the screen size is not known).
+            ValueError: If the color is not valid, or a pixel is outside the screen (outside 0 to 255 while the screen
+                size is not known). The whole list is checked first: nothing is sent then.
         """
         color = color_utils.parse_color_rgb(color)
         self._check_coordinates(xys)
-        data = self._create_payload(
-            r=color[0], g=color[1], b=color[2],
-            xys=xys
-        )
+        # an empty list still sends one command without pixels, as before the list was split
+        for start in range(0, max(len(xys), 1), MAX_PIXEL_LIST_LENGTH):
+            data = self._create_payload(
+                r=color[0], g=color[1], b=color[2],
+                xys=xys[start:start + MAX_PIXEL_LIST_LENGTH]
+            )
 
-        # using response=True here works better than trying to time the sleep
-        await self._send_bytes(data=data, response=True)
+            # using response=True here works better than trying to time the sleep
+            await self._send_bytes(data=data, response=True)
 
     def _check_coordinates(self, xys: list[tuple[int, int]]) -> None:
         """Raises a ValueError for a coordinate outside the screen, or outside a byte if the screen size is unknown."""
