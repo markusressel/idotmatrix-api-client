@@ -54,10 +54,10 @@ The library uses bleak, which talks to the Bluetooth stack of the operating syst
 
 The display needs no pairing. It is found by its name, which starts with `IDM-`.
 
-!!! note "Watching folders with inotify needs Linux"
-    watchdog itself works on Linux, macOS and Windows. The digital picture frame watches folders with inotify by
-    default, which only exists on Linux. On macOS and Windows, pass `observer_type=FileObserverType.POLLING`, see
-    [Folders](../guides/picture-frame.md#folders).
+!!! note "Watching folders"
+    watchdog works on Linux, macOS and Windows. The digital picture frame watches a folder with inotify where it can,
+    which only exists on Linux, and checks the folder regularly instead on macOS and Windows and on network shares,
+    see [Folders](../guides/picture-frame.md#folders).
 
 To control the display through another Bluetooth stack, like the one of Home Assistant with its Bluetooth proxies, see
 [Home Assistant and other Bluetooth stacks](../guides/bluetooth-stacks.md).

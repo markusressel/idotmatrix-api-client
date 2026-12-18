@@ -133,10 +133,35 @@ again in the next round after its file was changed (see [What is shown](#what-is
 removed from the list; a file that cannot be shown for another reason (e.g. one that is still being copied) is skipped,
 logged, and tried again in the next round.
 
-The watcher is inotify by default, which reports changes at once. Inotify only exists on Linux: on macOS and Windows,
-`watch_folder` with it raises an `ImportError`. `observer_type=FileObserverType.POLLING` (from
-`idotmatrix.apps.digital_picture_frame`) checks the folder regularly instead. It works on every system, and also on
-network shares, where inotify sees nothing.
+A folder is watched in one of two ways:
+
+- inotify: Linux tells the frame about each change at once. It only exists on Linux, and it only sees the changes made
+  on this machine: on a network share or a FUSE file system (e.g. sshfs or rclone), a file that another machine adds is
+  not noticed.
+- polling: the frame looks at the folder regularly and compares it with what it saw before. This works on every
+  system and file system.
+
+`observer_type` (a `FileObserverType` from `idotmatrix.apps.digital_picture_frame`) picks the way. Its default,
+`FileObserverType.AUTO`, picks one for each folder:
+
+- polling on macOS and Windows, which have no inotify.
+- polling for a folder on a network or FUSE file system: nfs, cifs (SMB), 9p, virtiofs, ceph, glusterfs, afs and the
+  like, and every `fuse.*` type. The frame finds the type in the mount table of Linux (`/proc/self/mountinfo`), after
+  following symlinks. When it cannot find it, it takes inotify.
+- polling when inotify fails to start, e.g. because the limit of inotify watches of the system is reached. This is
+  logged as a warning.
+- inotify everywhere else.
+
+The log says at info level which way each folder got and why, e.g.
+`Watching folder /mnt/nas/photos with polling: its file system is nfs4, where inotify misses changes made elsewhere`.
+
+Choose a way yourself when the automatic choice is wrong for a folder:
+
+- `observer_type=FileObserverType.POLLING` for a folder whose changes inotify misses although the frame does not know
+  it, e.g. a file system that is shared in a way the frame does not recognize.
+- `observer_type=FileObserverType.INOTIFY` for a network share that only this machine changes: inotify reports the
+  changes at once and does not read the folder over the network again and again. It raises an `ImportError` on macOS
+  and Windows, and an `OSError` when inotify fails to start.
 
 The watchers run in threads of their own and hand each change to the event loop, so the list only changes between two
 steps of the slideshow. `stop_slideshow()` stops the watchers; to watch the folders again, call `watch_folder` again.

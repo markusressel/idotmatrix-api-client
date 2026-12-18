@@ -15,6 +15,7 @@ from watchdog.observers.polling import PollingObserver
 from idotmatrix.client import IDotMatrixClient
 from idotmatrix.connection_manager import ConnectionListener
 from idotmatrix.util import conversion
+from idotmatrix.util import file_watch
 from idotmatrix.util.file_watch import ImageFileEventHandler
 from idotmatrix.util.image_utils import ResizeMode
 
@@ -62,6 +63,15 @@ HEARTBEAT_INTERVAL_SECONDS = 60
 
 
 class FileObserverType(Enum):
+    """
+    How the picture frame watches a folder for changes.
+
+    - AUTO: inotify where it works, polling where it does not (see `DigitalPictureFrame.watch_folder`).
+    - INOTIFY: inotify, which reports changes at once. Linux only, and it misses changes that other machines make on
+      network and FUSE file systems.
+    - POLLING: looks at the folder regularly. Works on every system and file system.
+    """
+    AUTO = "auto"
     INOTIFY = "inotify"
     POLLING = "polling"
 
@@ -159,7 +169,7 @@ class DigitalPictureFrame:
         self,
         folders: List[PathLike | str],
         recursive: bool = False,
-        observer_type: FileObserverType = FileObserverType.INOTIFY
+        observer_type: FileObserverType = FileObserverType.AUTO
     ):
         """
         Adds the given folders to the watchlist and displays any image or GIF in them in the slideshow.
@@ -167,8 +177,8 @@ class DigitalPictureFrame:
         Args:
             folders (List[PathLike | str]): The folders to watch.
             recursive (bool): Whether to watch subdirectories recursively. Defaults to False.
-            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY,
-                which exists on Linux only; use FileObserverType.POLLING on other systems.
+            observer_type (FileObserverType): How to watch each folder, see `watch_folder`. Defaults to
+                FileObserverType.AUTO, which picks inotify or polling for each folder.
         Raises:
             ImportError: If observer_type is FileObserverType.INOTIFY on a system without inotify (macOS, Windows).
         """
@@ -183,7 +193,7 @@ class DigitalPictureFrame:
         self,
         folder: PathLike | str,
         recursive: bool = False,
-        observer_type: FileObserverType = FileObserverType.INOTIFY
+        observer_type: FileObserverType = FileObserverType.AUTO
     ):
         """
         Adds the given folder to the watchlist and displays any image or GIF in them in the slideshow.
@@ -191,10 +201,15 @@ class DigitalPictureFrame:
         Args:
             folder (PathLike | str): The folder to watch.
             recursive (bool): Whether to watch subdirectories recursively. Defaults to False.
-            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY,
-                which exists on Linux only; use FileObserverType.POLLING on other systems.
+            observer_type (FileObserverType): How to watch the folder. Defaults to FileObserverType.AUTO, which
+                uses inotify, and polling instead where inotify cannot work: on systems without inotify (macOS,
+                Windows), for a folder on a network or FUSE file system (e.g. nfs, cifs, sshfs), where inotify misses
+                changes made elsewhere, and when inotify fails to start (e.g. its watch limit is reached). The log
+                says which one the folder got and why. FileObserverType.INOTIFY and FileObserverType.POLLING use that
+                one without asking.
         Raises:
             ImportError: If observer_type is FileObserverType.INOTIFY on a system without inotify (macOS, Windows).
+            OSError: If the folder cannot be watched, e.g. it does not exist.
         """
         if not isinstance(folder, (PathLike, str)):
             raise ValueError("Folder must be of type PathLike or str.")
@@ -489,14 +504,14 @@ class DigitalPictureFrame:
         self,
         folder: Path,
         recursive: bool = False,
-        observer_type: FileObserverType = FileObserverType.INOTIFY,
+        observer_type: FileObserverType = FileObserverType.AUTO,
     ):
         """
         Adds a folder to the watchlist and sets up file observers to monitor changes in the folder.
         Args:
             folder (Path): The folder to watch.
             recursive (bool): Whether to watch subdirectories recursively. Defaults to False.
-            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.INOTIFY.
+            observer_type (FileObserverType): The type of file observer to use. Defaults to FileObserverType.AUTO.
         """
         self.file_regex = re.compile(rf"^.*({'|'.join(SUPPORTED_FILE_EXTENSIONS)})$", re.IGNORECASE)
 
@@ -551,16 +566,10 @@ class DigitalPictureFrame:
 
             return call
 
-        for directory in source_directories:
-            if observer_type == FileObserverType.INOTIFY:
-                # imported here: inotify only exists on Linux, the import fails on macOS and Windows
-                from watchdog.observers.inotify import InotifyObserver
-                observer = InotifyObserver()
-            elif observer_type == FileObserverType.POLLING:
-                observer = PollingObserver()
-            else:
-                raise ValueError(f"Unexpected file observer type {observer_type}")
+        if not isinstance(observer_type, FileObserverType):
+            raise ValueError(f"Unexpected file observer type {observer_type}")
 
+        for directory in source_directories:
             def on_file_moved(old, new):
                 if old in self.images:
                     self.remove_image(old)
@@ -574,11 +583,60 @@ class DigitalPictureFrame:
                 on_moved=in_event_loop(on_file_moved),
             )
 
-            observer.schedule(event_handler, str(directory), recursive=recursive)
-            observer.start()
-            observers.append(observer)
+            observers.append(self._start_observer(observer_type, directory, event_handler, recursive))
 
         return observers
+
+    def _start_observer(
+        self,
+        observer_type: FileObserverType,
+        directory: Path,
+        event_handler: ImageFileEventHandler,
+        recursive: bool,
+    ) -> FilesystemObserver:
+        def start(observer: FilesystemObserver) -> FilesystemObserver:
+            observer.schedule(event_handler, str(directory), recursive=recursive)
+            observer.start()
+            return observer
+
+        if observer_type == FileObserverType.POLLING:
+            return start(PollingObserver())
+        if observer_type == FileObserverType.INOTIFY:
+            # imported here: inotify only exists on Linux, the import fails on macOS and Windows
+            from watchdog.observers.inotify import InotifyObserver
+            return start(InotifyObserver())
+
+        inotify_observer, reason = self._choose_observer(directory)
+        if inotify_observer is None:
+            self.logging.info(f"Watching folder {directory} with polling: {reason}")
+            return start(PollingObserver())
+        try:
+            observer = start(inotify_observer())
+        except (FileNotFoundError, NotADirectoryError, PermissionError):
+            # polling cannot watch such a folder either
+            raise
+        except OSError as ex:
+            self.logging.warning(f"Watching folder {directory} with polling: inotify failed to start ({ex})")
+            return start(PollingObserver())
+        self.logging.info(f"Watching folder {directory} with inotify: {reason}")
+        return observer
+
+    @staticmethod
+    def _choose_observer(directory: Path) -> tuple[type[FilesystemObserver] | None, str]:
+        """
+        The inotify observer class for a folder, or None where polling has to be used instead, and why.
+        """
+        try:
+            # imported here: inotify only exists on Linux, the import fails on macOS and Windows
+            from watchdog.observers.inotify import InotifyObserver
+        except ImportError:
+            return None, "inotify does not exist on this system"
+        fs_type = file_watch.file_system_type(directory)
+        if fs_type is None:
+            return InotifyObserver, "the file system type is unknown"
+        if file_watch.inotify_misses_changes(fs_type):
+            return None, f"its file system is {fs_type}, where inotify misses changes made elsewhere"
+        return InotifyObserver, f"its file system is {fs_type}"
 
     @staticmethod
     async def _is_animated(file_path: str) -> bool:

@@ -1,4 +1,5 @@
 import asyncio
+import errno
 import importlib
 import os
 import sys
@@ -10,6 +11,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from PIL import Image
 from watchdog.events import FileCreatedEvent, FileDeletedEvent, FileMovedEvent
+from watchdog.observers.inotify import InotifyObserver
+from watchdog.observers.polling import PollingObserver
 
 import idotmatrix.apps
 from idotmatrix.apps.digital_picture_frame import DigitalPictureFrame, FileObserverType, PictureFrameGif, PictureFrameImage
@@ -613,6 +616,92 @@ class TestSlideshow(DigitalPictureFrameTestBase):
         self.assertTrue(self.frame.is_slideshow_running())
 
 
+class TestObserverChoice(DigitalPictureFrameTestBase):
+    """The default watcher (FileObserverType.AUTO) is chosen per folder."""
+
+    def _mountinfo(self, fs_type: str) -> str:
+        return (
+            "22 1 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw\n"
+            f"40 22 0:35 / {self.root.resolve()} rw,relatime shared:20 - {fs_type} server:/share rw\n"
+        )
+
+    def _watch(self, mountinfo: str | None, observer_type: FileObserverType | None = None):
+        kwargs = {} if observer_type is None else {"observer_type": observer_type}
+        with patch("idotmatrix.util.file_watch._read_mountinfo", return_value=mountinfo):
+            with self.assertLogs("idotmatrix.apps.digital_picture_frame", level="INFO") as logs:
+                self.frame.watch_folder(self.root, **kwargs)
+        self.assertEqual(1, len(self.frame._filesystem_observers))
+        return self.frame._filesystem_observers[0], "\n".join(logs.output)
+
+    def test_default_is_auto(self):
+        import inspect
+        for method in (DigitalPictureFrame.watch_folder, DigitalPictureFrame.watch_folders):
+            self.assertEqual(FileObserverType.AUTO, inspect.signature(method).parameters["observer_type"].default)
+
+    def test_local_folder_gets_inotify(self):
+        # GIVEN a folder on a local file system
+        # WHEN it is watched with the default watcher
+        observer, log = self._watch(self._mountinfo("ext4"))
+
+        # THEN it gets inotify, and the log says so
+        self.assertIsInstance(observer, InotifyObserver)
+        self.assertIn("inotify", log)
+
+    def test_network_folders_get_polling(self):
+        for fs_type in ("nfs4", "cifs", "fuse.sshfs", "9p"):
+            with self.subTest(fs_type):
+                self._stop_observers()
+                self.frame._filesystem_observers.clear()
+                # GIVEN a folder on a network or FUSE file system
+                # WHEN it is watched with the default watcher
+                observer, log = self._watch(self._mountinfo(fs_type))
+
+                # THEN it gets polling, and the log says why
+                self.assertIsInstance(observer, PollingObserver)
+                self.assertIn(fs_type, log)
+
+    def test_unknown_file_system_gets_inotify(self):
+        # GIVEN a system where the file system of the folder cannot be found out
+        # WHEN it is watched with the default watcher
+        observer, _ = self._watch(None)
+
+        # THEN it gets inotify
+        self.assertIsInstance(observer, InotifyObserver)
+
+    def test_explicit_inotify_stays_inotify_on_a_network_folder(self):
+        observer, _ = self._watch(self._mountinfo("nfs"), FileObserverType.INOTIFY)
+        self.assertIsInstance(observer, InotifyObserver)
+
+    def test_explicit_polling_stays_polling_on_a_local_folder(self):
+        observer, _ = self._watch(self._mountinfo("ext4"), FileObserverType.POLLING)
+        self.assertIsInstance(observer, PollingObserver)
+
+    def test_inotify_that_fails_to_start_falls_back_to_polling(self):
+        # GIVEN a system where the inotify watch limit is reached
+        error = OSError(errno.ENOSPC, "inotify watch limit reached")
+        with patch.object(InotifyObserver, "start", side_effect=error):
+            # WHEN a local folder is watched with the default watcher
+            observer, log = self._watch(self._mountinfo("ext4"))
+
+        # THEN it gets polling, with a warning
+        self.assertIsInstance(observer, PollingObserver)
+        self.assertTrue(observer.is_alive())
+        self.assertRegex(log, r"WARNING:.*inotify watch limit reached")
+
+    def test_explicit_inotify_that_fails_to_start_raises(self):
+        error = OSError(errno.EMFILE, "inotify instance limit reached")
+        with patch.object(InotifyObserver, "start", side_effect=error):
+            with self.assertRaises(OSError):
+                self.frame.watch_folder(self.root, observer_type=FileObserverType.INOTIFY)
+
+    def test_missing_folder_raises_with_the_default_watcher(self):
+        # GIVEN a folder that does not exist
+        # WHEN it is watched with the default watcher
+        # THEN it raises, instead of falling back to polling, which cannot watch it either
+        with self.assertRaises(FileNotFoundError):
+            self.frame.watch_folder(self.root / "missing")
+
+
 class TestWithoutInotify(TestBase):
     """macOS and Windows have no inotify: importing watchdog's inotify observer fails there."""
 
@@ -658,3 +747,19 @@ class TestWithoutInotify(TestBase):
             # THEN the missing inotify raises
             with self.assertRaises(ImportError):
                 frame.watch_folder(folder, observer_type=module.FileObserverType.INOTIFY)
+
+    async def test_default_watcher_polls(self):
+        # GIVEN a system without inotify and a picture frame on it
+        module = self._import_without_inotify()
+        frame = module.DigitalPictureFrame(device_client=_client())
+        with TemporaryDirectory() as folder:
+            # WHEN a folder is watched with the default watcher
+            with self.assertLogs("idotmatrix.apps.digital_picture_frame", level="INFO") as logs:
+                frame.watch_folder(folder)
+
+            # THEN it gets polling, and the log says why
+            self.assertEqual([PollingObserver], [type(observer) for observer in frame._filesystem_observers])
+            self.assertIn("inotify", "\n".join(logs.output))
+            for observer in frame._filesystem_observers:
+                observer.stop()
+                observer.join(timeout=2)

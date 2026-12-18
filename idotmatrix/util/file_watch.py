@@ -1,3 +1,4 @@
+import os
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -57,3 +58,76 @@ class ImageFileEventHandler(FileSystemEventHandler):
         # (dest_path is only set for moved events)
         paths = [event.src_path, event.dest_path] if event.event_type == EVENT_TYPE_MOVED else [event.src_path]
         return any(self._file_filter.match(str(path)) for path in paths)
+
+
+MOUNTINFO_PATH = "/proc/self/mountinfo"
+
+# file systems whose files can be changed by other machines: inotify only reports the changes made through this
+# machine's kernel, so it misses those (FUSE file systems are matched by their "fuse." prefix as well)
+NETWORK_FILE_SYSTEMS = frozenset({
+    "nfs", "nfs4", "cifs", "smb3", "smbfs", "9p", "virtiofs", "ceph", "glusterfs", "afs", "ncpfs", "coda", "lustre",
+    "gpfs", "fuse", "sshfs",
+})
+
+
+def inotify_misses_changes(fs_type: str) -> bool:
+    """
+    Whether inotify misses changes on a file system of this type: network and FUSE file systems, whose files can be
+    changed elsewhere (another machine, the FUSE process) without this kernel noticing.
+
+    Args:
+        fs_type (str): The file system type as /proc/self/mountinfo writes it, e.g. "nfs4" or "fuse.sshfs".
+    """
+    return fs_type in NETWORK_FILE_SYSTEMS or fs_type.startswith("fuse.")
+
+
+def _read_mountinfo() -> str | None:
+    try:
+        with open(MOUNTINFO_PATH, encoding="utf-8", errors="surrogateescape") as file:
+            return file.read()
+    except OSError:
+        # not Linux, or /proc is not mounted
+        return None
+
+
+def _unescape_mountinfo(field: str) -> str:
+    # the kernel writes space, tab, newline and backslash in paths as octal escapes, f.e. "\040" for a space
+    return re.sub(r"\\([0-7]{3})", lambda match: chr(int(match.group(1), 8)), field)
+
+
+def file_system_type(path: os.PathLike | str, mountinfo: str | None = None) -> str | None:
+    """
+    The type of the file system a path is on, from the mount table of /proc/self/mountinfo (Linux only).
+
+    Symlinks in the path are resolved first. The mount point that holds the path and is the longest wins; of several
+    mounts on the same mount point, the last one, which hides the others.
+
+    Args:
+        path (os.PathLike | str): The file or folder, which does not have to exist.
+        mountinfo (str | None): The content of the mount table; read from /proc/self/mountinfo when None.
+    Returns:
+        The file system type, e.g. "ext4", "nfs4" or "fuse.sshfs", or None when it cannot be found out.
+    """
+    if mountinfo is None:
+        mountinfo = _read_mountinfo()
+        if mountinfo is None:
+            return None
+
+    resolved = str(Path(path).resolve())
+    best_mount_point = None
+    best_type = None
+    for line in mountinfo.splitlines():
+        fields = line.split(" ")
+        # "id parent major:minor root mount_point options [optional fields...] - type source super_options"
+        try:
+            separator = fields.index("-", 6)
+            mount_point = _unescape_mountinfo(fields[4])
+            fs_type = fields[separator + 1]
+        except (ValueError, IndexError):
+            continue
+        if mount_point != "/" and resolved != mount_point and not resolved.startswith(mount_point + "/"):
+            continue
+        if best_mount_point is None or len(mount_point) >= len(best_mount_point):
+            best_mount_point = mount_point
+            best_type = fs_type
+    return best_type
