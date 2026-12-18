@@ -30,7 +30,8 @@ await client.music_sync.set_mic_type(type=1, sensitivity=50)
 page of the official app.
 
 - `type` chooses the scene, starting at 1. On a 64x64 the types 1 to 5 each showed a different scene: a figure, a
-  heart, two frog-like faces, and more. How many scenes exist, and what a number above 5 does, is not known. The
+  heart, two frog-like faces, and more. The official app offers 4 of them (1 to 4), as pictures without names, so
+  the scenes are numbers and have no names. How many scenes exist, and what a number above 5 does, is not known. The
   client accepts 1 to 255 and raises a `ValueError` for other numbers.
 - `sensitivity` is how strongly the microphone reacts, from 0 to 100. The default is 50, like in the official app.
   Other values raise a `ValueError`.

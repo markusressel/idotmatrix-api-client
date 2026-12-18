@@ -19,7 +19,7 @@ class MusicSyncModule(IDotMatrixModule):
         to sound and knocks. There is no command to leave the mode, show something else (f.e. the clock) instead.
 
         Args:
-            type (int): The scene, 1 to 255 (the app uses 1 to 5).
+            type (int): The scene, 1 to 255. The app offers 4 scenes (1 to 4), as pictures without names.
             sensitivity (int): How sensitive the microphone is, 0 to 100. Defaults to 50, like the app.
 
         Raises:

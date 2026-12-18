@@ -431,6 +431,10 @@ Two different mechanisms exist in the official app.
 1. **Microphone of the device** (**verified** on the 64x64): `06 00 0b 80 <mode> <sensitivity>` with the mode starting
    at 1 and the sensitivity from 0 to 100 (the app default is 50). The device then reacts to sound and knocks on its
    own, no audio is sent. Modes 1 to 5 each show a different scene (a figure, a heart, two frog-like faces, ...).
+   The app (**app**, `MicrophoneActivity`) offers 4 scenes for the microphone of the device on every screen size
+   (`rhyImgRes16x16_LedMic`, `rhyImgResMic8x32`) and sends their position in its list plus 1, so modes 1 to 4. It
+   shows them as pictures without names, so the scenes have no official names; which picture belongs to which mode
+   was not compared.
    `MusicSyncModule.set_mic_type` sends it. The library used to send it without the sensitivity and with a wrong length
    byte, which is why it never worked.
 2. **Microphone of the phone** (**app**): the app records sound, and about every 60 ms it sends the device the
