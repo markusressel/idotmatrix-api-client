@@ -1971,8 +1971,8 @@ times, so the display has to switch by its own clock: set the time after it was 
 <li><code>eco_brightness</code>: the brightness during that time, 10 by default. The client accepts 0 to 255.</li>
 </ul>
 <p>Other values raise a <code>ValueError</code>. The eco mode was not tried on a display for this documentation: whether
-<code>eco_brightness</code> is a percentage like <code>set_brightness</code> (the range of the client allows more than 100), and whether 0
-switches the eco mode off, as the description of <code>set_mode</code> in the code says, is not known.</p>
+<code>eco_brightness</code> is a percentage like <code>set_brightness</code> (the range of the client allows more than 100), and what 0
+does, is not known.</p>
 <h2 id="device-info">Device info<a class="headerlink" href="#device-info" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
@@ -2028,26 +2028,24 @@ access to the display.</p>
 </div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">common</span><span class="o">.</span><span class="n">set_password</span><span class="p">(</span><span class="mi">123456</span><span class="p">)</span>
 </span></code></pre></div>
-<p><code>set_password</code> takes the password as a number of 6 digits, from 0 to 999999. The client does not check the range. What
+<p><code>set_password</code> takes the password as a number of 6 digits, from 0 to 999999. Other numbers raise a <code>ValueError</code>. What
 happens on the display afterwards was not tried:</p>
 <ul>
 <li>According to the official app, it asks for the password when the display reports <code>password_protected</code>, and sends
   the password to unlock it. The library does not do that.</li>
-<li>According to the description of <code>set_password</code> in the code, resetting the display removes the password. That was not tried either, and
-  <a href="#reset-the-display"><code>reset()</code></a> may not be the reset it means.</li>
+<li>An older description of <code>set_password</code> in the code said that resetting the display removes the password. Nobody
+  tried that, and it did not say which reset it meant: <a href="#reset-the-display"><code>reset()</code></a> may not be it.</li>
 </ul>
 <h2 id="commands-that-are-not-understood">Commands that are not understood<a class="headerlink" href="#commands-that-are-not-understood" title="Permanent link">&para;</a></h2>
-<p>Three methods send commands whose effect nobody knows yet. They exist because they were found in the official app or
+<p>Two methods send commands whose effect nobody knows yet. They exist because they were found in the official app or
 in <a href="https://github.com/derkalle4/python3-idotmatrix-library">python3-idotmatrix-library</a>, the project this one was
 forked from:</p>
 <ul>
 <li><code>client.common.set_speed(speed)</code>: the display does not answer it, and the official app does not use it.</li>
 <li><code>client.common.set_joint(mode)</code>: the display does not answer it either.</li>
-<li><code>client.system.get_device_location()</code>: the official app encrypts this request in a way that is not known, so what
-  the method sends cannot work.</li>
 </ul>
 <p>They are listed in the <a href="../../reference/api/modules/#idotmatrix.modules.common.CommonModule">API reference</a> with the
-other methods of <code>CommonModule</code> and <code>SystemModule</code>.</p>
+other methods of <code>CommonModule</code>.</p>
 
 
 

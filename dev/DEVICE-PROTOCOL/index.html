@@ -2207,8 +2207,9 @@ EarMaster/home-assistant-idotmatrix#6).</p>
 <code>idotmatrix/modules/</code>, each module documents the source of its bytes. Writes are always sent to <code>fa02</code>.</p>
 <p>Known quirks:</p>
 <ul>
-<li><code>reset()</code> writes <code>04 00 03 80</code> and <code>05 00 04 80 50</code>. The display goes back to its defaults and replays the boot
-  animation. (<strong>verified</strong>) Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
+<li><code>reset()</code> writes <code>04 00 03 80</code> (checked against the code and <code>test_reset</code>). The display goes back to its defaults and
+  replays the boot animation. (<strong>verified</strong>) Until commit 604326f it also wrote <code>05 00 04 80 50</code>, which is the
+  brightness command with 80 %. Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
   <a href="#alarm-and-buzzer">Alarm and buzzer</a>. There is no command that just beeps. (<strong>claim</strong>, issue #51)</li>
 <li>Brightness below 5 % is not accepted. (<strong>claim</strong>)</li>
 <li>The device does not resize anything it is sent. Data for a larger screen is cropped to the top-left corner, so
@@ -2773,13 +2774,17 @@ mode because the bytes of a bitmap can contain anything, and the device then sho
 <li><strong>Microphone of the device</strong> (<strong>verified</strong> on the 64x64): <code>06 00 0b 80 &lt;mode&gt; &lt;sensitivity&gt;</code> with the mode starting
    at 1 and the sensitivity from 0 to 100 (the app default is 50). The device then reacts to sound and knocks on its
    own, no audio is sent. Modes 1 to 5 each show a different scene (a figure, a heart, two frog-like faces, ...).
+   The app (<strong>app</strong>, <code>MicrophoneActivity</code>) offers 4 scenes for the microphone of the device on every screen size
+   (<code>rhyImgRes16x16_LedMic</code>, <code>rhyImgResMic8x32</code>) and sends their position in its list plus 1, so modes 1 to 4. It
+   shows them as pictures without names, so the scenes have no official names; which picture belongs to which mode
+   was not compared.
    <code>MusicSyncModule.set_mic_type</code> sends it. The library used to send it without the sensitivity and with a wrong length
    byte, which is why it never worked.</li>
 <li><strong>Microphone of the phone</strong> (<strong>app</strong>): the app records sound, and about every 60 ms it sends the device the
    loudness as <code>06 00 00 02 &lt;level 1-7&gt; &lt;variant&gt;</code> (the "image" scenes), or an array of 28 frequency levels for the
    bar scenes (<code>VisualizerUtil.getSendWave</code>). Sent once, <code>06 00 00 02 &lt;level&gt; 01</code> just shows a still frame of the animation
    (<strong>verified</strong>: 1 shows a sitting figure, 2 a frog-like face). <code>send_image_rythm</code> sends one such packet. The bar scenes are
-   not implemented.</li>
+   not implemented, and the library has no method that streams the sound of the computer.</li>
 </ol>
 <p>Effect styles (looked at on a 64x64): <code>GRADIENT_HORIZONTAL_RAINBOW</code> (0) draws smooth horizontal stripes that move down,
 <code>VERTICAL_RAINBOW</code> (3) hard vertical stripes (4 pixels wide) that move to the right, <code>DIAGONAL_RIGHT_RAINBOW</code> (4) hard stripes without
@@ -2818,8 +2823,11 @@ with 5 frames.)</p>
 we may use to hammer the server. Scripts should pause between requests.</p>
 <h2 id="not-understood-yet">Not understood yet<a class="headerlink" href="#not-understood-yet" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>set_joint</code> (<code>05 00 0c 80 &lt;mode&gt;</code>), <code>set_mic_type</code> (<code>06 00 0b 80 &lt;type&gt;</code>): not used by the app.</li>
-<li><code>get_device_location</code> needs an AES step that the app does in a native library (<code>csh.tiro.cc.aes</code>).</li>
+<li><code>set_joint</code> (<code>05 00 0c 80 &lt;mode&gt;</code>): not used by the app. (<code>set_mic_type</code> is understood, see
+  <a href="#music-sync">Music sync</a>.)</li>
+<li>The location request needs an AES step that the app does in a native library (<code>csh.tiro.cc.aes</code>), whose key and
+  mode are not known (<strong>app</strong>). The plain request was taken over from the original library as <code>06 4c 4f 43 41 54 45</code>
+  (<code>\x06LOCATE</code>) padded with zeros to 16 bytes (<strong>claim</strong>). The library has no method for it.</li>
 <li>The password flow: <code>set_password</code> exists (<code>08 00 04 02 01 &lt;3 bytes&gt;</code>). A protected device is unlocked with a verify
   command according to the app (see Device info), nobody tried it.</li>
 <li>Firmware update (OTA) over <code>ae00</code>: encrypted, not a goal for now.</li>

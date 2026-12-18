@@ -2077,17 +2077,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#idotmatrix.modules.music_sync.MusicSyncModule.send_rhythm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;send_rhythm
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#idotmatrix.modules.music_sync.MusicSyncModule.stop_rythm" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2170,17 +2159,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;delete_device_data
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#idotmatrix.modules.system.SystemModule.get_device_location" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_device_location
       </span>
     </span>
   </a>
@@ -3378,17 +3356,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#idotmatrix.modules.music_sync.MusicSyncModule.send_rhythm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;send_rhythm
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#idotmatrix.modules.music_sync.MusicSyncModule.stop_rythm" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3471,17 +3438,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;delete_device_data
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#idotmatrix.modules.system.SystemModule.get_device_location" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_device_location
       </span>
     </span>
   </a>
@@ -3791,7 +3747,10 @@ module are next to it, import them from the module of the code, for example <cod
 
     <div class="doc doc-contents ">
 
-        <p>Uploads a file processed and makes sure everything is correct before uploading to the device.</p>
+        <p>Converts a file to the size of the screen and sends its pixels in the DIY (drawing) mode.</p>
+<p>This does not switch the mode: the device only takes the upload after <code>set_mode(ImageMode.EnableDIY)</code>, and
+shows nothing else until <code>set_mode(ImageMode.DisableDIY)</code> (tried on a 64x64). For pictures use
+<code>show_image_file</code> instead, it needs no mode.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -4314,11 +4273,65 @@ Args:
 
     <div class="doc doc-contents ">
 
-        <p>Uploads pixel data to the iDotMatrix device.
-Args:
-    pixel_colors (List[Tuple[int, int, int]]): List of tuples representing RGB pixel values.
-        Each tuple should contain three integers (R, G, B) in the range 0-255.
-        One for each pixel of the screen (width * height), row by row.</p>
+        <p>Sends one color for every pixel of the screen in the DIY (drawing) mode.</p>
+<p>This does not switch the mode: the device only takes the upload after <code>set_mode(ImageMode.EnableDIY)</code>, and
+shows nothing else until <code>set_mode(ImageMode.DisableDIY)</code> (tried on a 64x64). For pictures use
+<code>show_image_pixeldata</code> instead, it needs no mode.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>pixel_colors</code>
+            </td>
+            <td>
+                  <code><span title="typing.List">List</span>[<span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One color for each pixel of the screen
+(width * height), row by row, each in any form <code>parse_color_rgb</code> takes.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the number of colors is not width * height, or a color is not valid.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -5928,20 +5941,40 @@ Args:
     font_path (Optional[str]): Path to the font file. Defaults to None, which uses a default font.
     text_mode (TextMode | int): Mode for displaying text. Defaults to TextMode.MARQUEE.
     speed (int): Speed of the text display in percent like the slider of the Android App, which goes from 5 to
-        100 (the app starts at 50 and sends the value as it is). Not checked here, the device was not tried with
-        values outside of that range. Defaults to 95.
+        100 (the app starts at 50 and sends the value as it is). 0 to 255 are accepted, the device was not
+        tried with values outside of 5 to 100. Defaults to 95.
     text_color_mode (TextColorMode | int): Color mode for the text. Defaults to TextColorMode.WHITE.
     text_color (Optional[Tuple[int, int, int] | int | str]): Color of the text, in any form <code>parse_color_rgb</code>
         of <code>idotmatrix.util.color_utils</code> takes. Defaults to None, which is white; required with
-        TextColorMode.RGB.
+        TextColorMode.RGB. It is sent in the other modes too; their names suggest that the device ignores it
+        there, which nobody tried.
     text_bg_color (Optional[Tuple[int, int, int] | int | str]): Color of the background, in the same forms.
-        Defaults to None, which sends no background (black).
-Raises:
-    ValueError: If text_color is None and text_color_mode is RGB.
-Raises:
-    TypeError: If text_mode or text_color_mode is not an instance of TextMode or TextColorMode.
-Raises:
-    ValueError: If text_color is None when text_color_mode is RGB.</p>
+        Defaults to None, which sends no background (black).</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>text_color</code> is None while <code>text_color_mode</code> is RGB, if <code>speed</code>, <code>text_mode</code> or
+<code>text_color_mode</code> is not between 0 and 255, or if the text has more characters than fit in one packet
+(963 in the 16x32 cell, 3275 in the compact 8x16 cell).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -6126,11 +6159,12 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
                 <code>style</code>
             </td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><a class="autorefs autorefs-internal" title="            ClockStyle (idotmatrix.modules.clock.ClockStyle)" href="./#idotmatrix.modules.clock.ClockStyle">ClockStyle</a> | <span title="int">int</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Style of the clock.</p>
+                <p>Style of the clock, a <code>ClockStyle</code> or its number 0 to 7. Defaults to
+<code>ClockStyle.RGBSwipeOutline</code>.</p>
               </div>
             </td>
             <td>
@@ -6174,16 +6208,39 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
                 <code>color</code>
             </td>
             <td>
-                  <code><span title="tuple">tuple</span></code>
+                  <code>Optional[<span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Color of the clock, in any form <code>parse_color_rgb</code> of <code>idotmatrix.util.color_utils</code>
-takes. Defaults to None, which is white (255, 255, 255).</p>
+                <p>Color of the clock, in any form <code>parse_color_rgb</code> of
+<code>idotmatrix.util.color_utils</code> takes. Defaults to None, which is white (255, 255, 255).</p>
               </div>
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the style is not 0 to 7, or a part of the color is not between 0 and 255.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -6483,7 +6540,8 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
 
     <div class="doc doc-contents ">
 
-        <p>Restarts the countdown with the given minutes and seconds.</p>
+        <p>Sends the "restart" command of the countdown with 0 minutes and 0 seconds. The time that <code>start</code> was given is
+not sent again. Whether the device then starts from the time of the last <code>start</code> was not tested.</p>
 
 
     </div>
@@ -7078,7 +7136,7 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Set screen brightness. Range 5-100 (%).</p>
+        <p>Sets the brightness of the screen.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -7101,11 +7159,34 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Set the brightness in percent.</p>
+                <p>Brightness in percent, 5 to 100.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>brightness_percent</code> is not between 5 and 100.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -7156,11 +7237,34 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Set the speed.</p>
+                <p>Set the speed, 0 to 255.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>speed</code> is not between 0 and 255.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -7330,11 +7434,34 @@ password. The device only tells that as the answer to the set time command, so t
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Set the joint mode.</p>
+                <p>Set the joint mode, 0 to 255.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>mode</code> is not between 0 and 255.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -7362,7 +7489,9 @@ password. The device only tells that as the answer to the set time command, so t
 
     <div class="doc doc-contents ">
 
-        <p>Setting password: 6 digits in range 000000..999999. Reset device to clear.</p>
+        <p>Protects the device with a password of 6 digits, 000000 to 999999. The library has no command to unlock a
+protected device, and how to remove the password again is not known: an older version of this description said
+that a reset clears it, which nobody tried. Do not call it unless you are prepared to lose access to the device.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -7385,11 +7514,34 @@ password. The device only tells that as the answer to the set time command, so t
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Password.</p>
+                <p>The password as a number, 0 to 999999 (123456 for 123456, 42 for 000042).</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the password is not between 0 and 999999.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -7502,6 +7654,8 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
         <p>Sets the eco-mode settings of the device.
 eco-mode lowers the brightness of the display to the given amount
 between the given start and end time.</p>
+<p>Not tried on a device: whether <code>eco_brightness</code> is a percentage like <code>CommonModule.set_brightness</code> (which
+takes 5 to 100) and what 0 does are not known.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -7520,11 +7674,11 @@ between the given start and end time.</p>
                 <code>enabled</code>
             </td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><span title="bool">bool</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>whether to enable the eco-mode feature or not</p>
+                <p>True switches the eco-mode on, False off. Defaults to True.</p>
               </div>
             </td>
             <td>
@@ -7540,7 +7694,7 @@ between the given start and end time.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>hour to start eco-mode</p>
+                <p>hour to start eco-mode, 0 to 23</p>
               </div>
             </td>
             <td>
@@ -7556,7 +7710,7 @@ between the given start and end time.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>minute to start eco-mode</p>
+                <p>minute to start eco-mode, 0 to 59</p>
               </div>
             </td>
             <td>
@@ -7572,7 +7726,7 @@ between the given start and end time.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>hour to end eco-mode</p>
+                <p>hour to end eco-mode, 0 to 23</p>
               </div>
             </td>
             <td>
@@ -7588,7 +7742,7 @@ between the given start and end time.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>minute to end eco-mode</p>
+                <p>minute to end eco-mode, 0 to 59</p>
               </div>
             </td>
             <td>
@@ -7604,11 +7758,34 @@ between the given start and end time.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>the brightness of the screen when in eco-mode. Set to 0 to disable eco-mode.</p>
+                <p>the brightness of the screen when in eco-mode, 0 to 255. Its unit is not known.</p>
               </div>
             </td>
             <td>
                   <code>10</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If a value is outside its range.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -7686,9 +7863,62 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Sets the fullscreen color of the screen of the device.
-Args:
-    color (tuple or str): Color in RGB format as a tuple of three integers (r, g, b) or a string in hex format (#RRGGBB or 0xRRGGBB).</p>
+        <p>Sets the fullscreen color of the screen of the device.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>color</code>
+            </td>
+            <td>
+                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The color, in any form <code>parse_color_rgb</code> takes: a tuple
+(r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the color is not valid.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -7780,11 +8010,11 @@ Args:
                 <code>style</code>
             </td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><a class="autorefs autorefs-internal" title="            EffectStyle (idotmatrix.modules.effect.EffectStyle)" href="./#idotmatrix.modules.effect.EffectStyle">EffectStyle</a> | <span title="int">int</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Style of the effect 0-6.</p>
+                <p>Style of the effect, an <code>EffectStyle</code> or its number 0 to 6.</p>
               </div>
             </td>
             <td>
@@ -7796,15 +8026,38 @@ Args:
                 <code>colors</code>
             </td>
             <td>
-                  <code><span title="list">list</span>[<span title="tuple">tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>]]</code>
+                  <code><span title="typing.List">List</span>[<span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>list of red, green, blue tuples 2-7.</p>
+                <p>2 to 7 colors, each in any form <code>parse_color_rgb</code> takes.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the style is not 0 to 6, or there are fewer than 2 or more than 7 colors.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -7882,7 +8135,7 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
 
 
 <a href="#idotmatrix.modules.graffiti.GraffitiModule" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">GraffitiModule</span><span class="p">(</span><span class="n">connection_manager</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConnectionManager (idotmatrix.connection_manager.ConnectionManager)" href="../connection/#idotmatrix.connection_manager.ConnectionManager">ConnectionManager</a></span><span class="p">)</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">GraffitiModule</span><span class="p">(</span><span class="n">connection_manager</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ConnectionManager (idotmatrix.connection_manager.ConnectionManager)" href="../connection/#idotmatrix.connection_manager.ConnectionManager">ConnectionManager</a></span><span class="p">,</span> <span class="n">screen_size</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            ScreenSize (idotmatrix.screensize.ScreenSize)" href="../client/#idotmatrix.screensize.ScreenSize">ScreenSize</a></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
@@ -7892,6 +8145,55 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
 
 
         <p>This class contains the Graffiti controls for the iDotMatrix device.</p>
+
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>connection_manager</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ConnectionManager (idotmatrix.connection_manager.ConnectionManager)" href="../connection/#idotmatrix.connection_manager.ConnectionManager">ConnectionManager</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The connection to the device.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>screen_size</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<a class="autorefs autorefs-internal" title="            ScreenSize (idotmatrix.screensize.ScreenSize)" href="../client/#idotmatrix.screensize.ScreenSize">ScreenSize</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The size of the screen. Coordinates outside of it are refused. Without
+it, coordinates are only checked to fit in a byte (0 to 255).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
 
@@ -7950,11 +8252,12 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
                 <code>color</code>
             </td>
             <td>
-                  <code><span title="tuple">tuple</span> or <span title="str">str</span></code>
+                  <code>Tuple[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Color in RGB format as a tuple of three integers (r, g, b) or a string in hex format (#RRGGBB or 0xRRGGBB).</p>
+                <p>The color, in any form <code>parse_color_rgb</code> takes: a tuple
+(r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.</p>
               </div>
             </td>
             <td>
@@ -7970,11 +8273,35 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Coordinates on the screen as a tuple of two integers (x, y).</p>
+                <p>Coordinates on the screen as a tuple of two integers (x, y), (0, 0) is the top left corner.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the color is not valid, or the pixel is outside the screen (outside 0 to 255 while the
+screen size is not known).</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -8002,7 +8329,7 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
 
     <div class="doc doc-contents ">
 
-        <p>Set multiple pixels on the device to the given color</p>
+        <p>Set multiple pixels on the device to the given color, with one command.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -8021,11 +8348,12 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
                 <code>color</code>
             </td>
             <td>
-                  <code><span title="tuple">tuple</span> or <span title="str">str</span></code>
+                  <code>Tuple[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Color in RGB format as a tuple of three integers (r, g, b) or a string in hex format (#RRGGBB or 0xRRGGBB).</p>
+                <p>The color, in any form <code>parse_color_rgb</code> takes: a tuple
+(r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.</p>
               </div>
             </td>
             <td>
@@ -8041,11 +8369,36 @@ DIAGONAL_RIGHT_RAINBOW (4) is hard stripes (from the top left to the bottom righ
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of coordinates on the screen as tuples of two integers (x, y).</p>
+                <p>List of coordinates on the screen as tuples of two integers (x, y), at most 255
+(<code>MAX_PIXEL_LIST_LENGTH</code>). Split a longer list into several calls.</p>
               </div>
             </td>
             <td>
                 <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the color is not valid, there are more than 255 coordinates, or a pixel is outside the
+screen (outside 0 to 255 while the screen size is not known).</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -8147,7 +8500,7 @@ to sound and knocks. There is no command to leave the mode, show something else 
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The scene, starting at 1.</p>
+                <p>The scene, 1 to 255. The app offers 4 scenes (1 to 4), as pictures without names.</p>
               </div>
             </td>
             <td>
@@ -8168,6 +8521,29 @@ to sound and knocks. There is no command to leave the mode, show something else 
             </td>
             <td>
                   <code>50</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>type</code> is not between 1 and 255 or <code>sensitivity</code> not between 0 and 100.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -8221,7 +8597,8 @@ changing values. Sent once it just shows a still frame. To let the device react 
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The loudness, 1 to 7 in the App. Larger values were tested up to 10 and show other frames.</p>
+                <p>The loudness, 1 to 7 in the App. Larger values were tested up to 10 and show other frames.
+0 to 255 are accepted.</p>
               </div>
             </td>
             <td>
@@ -8232,73 +8609,23 @@ changing values. Sent once it just shows a still frame. To let the device react 
     </table>
 
 
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="idotmatrix.modules.music_sync.MusicSyncModule.send_rhythm" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">send_rhythm</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-async"><code>async</code></small>
-  </span>
-
-<a href="#idotmatrix.modules.music_sync.MusicSyncModule.send_rhythm" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">send_rhythm</span><span class="p">(</span><span class="n">mode</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n">byteArray</span><span class="p">:</span> <span class="n"><span title="bytearray">bytearray</span></span><span class="p">)</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Used to send synchronized Microphone sound data to the device and visualizing it. Is handled in MicrophoneActivity.java of the
-iDotMatrix Android App. Will not be implemented here because there are no plans to support the computer microphone. The device
-has an integrated microphone which is able to react to sound.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
+<p><span class="doc-section-title">Raises:</span></p>
     <table>
       <thead>
         <tr>
-          <th>Name</th>
           <th>Type</th>
           <th>Description</th>
-          <th>Default</th>
         </tr>
       </thead>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                <code>mode</code>
-            </td>
-            <td>
-                  <code><span title="int">int</span></code>
+                  <code><span title="ValueError">ValueError</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>mode of the rhythm.</p>
+                <p>If <code>value1</code> is not between 0 and 255.</p>
               </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>byteArray</code>
-            </td>
-            <td>
-                  <code><span title="bytearray">bytearray</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>actual microphone sound data for the visualization.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
             </td>
           </tr>
       </tbody>
@@ -8902,30 +9229,6 @@ the ones it was set with to be safe. Untested.</p>
         <p>Deletes the pictures and animations in all 12 slots of the device. Nothing else is deleted or reset: this is
 the same command as <code>MaterialsModule.clear()</code> without arguments and <code>GifModule.clear_storage()</code>.
 <code>MaterialsModule</code> of the same client learns that all slots are empty.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="idotmatrix.modules.system.SystemModule.get_device_location" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">get_device_location</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-async"><code>async</code></small>
-  </span>
-
-<a href="#idotmatrix.modules.system.SystemModule.get_device_location" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_device_location</span><span class="p">()</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Gets the device location (untested yet). Missing some AES encryption stuff of iDotMatrix to work.</p>
 
 
     </div>

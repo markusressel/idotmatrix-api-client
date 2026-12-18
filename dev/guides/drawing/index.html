@@ -1819,9 +1819,9 @@ the last line leaves the DIY mode again.</p>
   pixels: more raise a <code>ValueError</code>. Split a longer list, and send one command per color.</li>
 <li><code>color</code> takes any of the <a href="../colors-and-effects/#color-formats">color formats</a>.</li>
 </ul>
-<p>The client does not check the coordinates against the screen size. A coordinate above 255 or below 0 raises a
-<code>ValueError</code> while the command is built, and what the display does with a coordinate outside of its screen is not
-known. The pixels were not tried on the 24x48.</p>
+<p>A coordinate outside the screen raises a <code>ValueError</code> that names the size of the screen, and nothing is sent. While
+the client does not know the screen size yet, it only refuses coordinates above 255 or below 0. The pixels were not
+tried on the 24x48.</p>
 <p>There is no command that clears the drawing: paint the pixels black, as the pixel editor of the terminal UI does.</p>
 <p>Whether the display needs the DIY mode for these pixels is not known: the script
 <a href="https://github.com/markusressel/idotmatrix-api-client/blob/main/examples/example.py">example.py</a> sends pixels

@@ -2037,7 +2037,7 @@ first text, so that the client asks the display (see <a href="../../how-it-works
 </div>
 <h2 id="long-texts">Long texts<a class="headerlink" href="#long-texts" title="Permanent link">&para;</a></h2>
 <p>A text of one command may hold at most 963 characters in full cells, or 3275 in compact cells. A longer text raises
-an <code>OverflowError</code>.</p>
+a <code>ValueError</code> that says how many characters fit, and nothing is sent.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The bundled fonts and their licenses: <a href="../../reference/fonts/">Fonts</a>.</li>
