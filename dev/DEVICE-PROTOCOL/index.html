@@ -2221,6 +2221,16 @@ EarMaster/home-assistant-idotmatrix#6).</p>
 <li>The 24x48 only runs in landscape: it comes with a stand for that, and the firmware draws 48 wide and 24 high. All
   built-in clock styles, the countdown and all seven effects work on it (<strong>verified</strong> by its owner). The chronograph,
   fullscreen color, alarm and drawing were not tried on it.</li>
+<li>Drawing, <code>&lt;length(2)&gt; 05 01 00 &lt;r&gt; &lt;g&gt; &lt;b&gt; &lt;x&gt; &lt;y&gt; ...</code>: one command holds at most 255 pixels
+  (<code>MAX_PIXEL_LIST_LENGTH</code>, "trial and error" in the original library: <strong>claim</strong>). <code>GraffitiModule.set_pixels</code> splits a
+  longer list into several commands of at most 255 pixels, sent one after another, as the pixel editor of the terminal
+  UI did by itself before. A list of more than 255 pixels in one call of <code>set_pixels</code> was not tried on a display.</li>
+<li>Countdown, <code>07 00 08 80 &lt;mode&gt; &lt;minutes&gt; &lt;seconds&gt;</code>: the official app (<code>CountDownActivity.onViewClicked</code>) sends mode 1
+  with the set minutes and seconds to start, mode 2 with the same minutes and seconds to pause, and mode 3 with them
+  when its start button is pressed after a pause (resume). Its reset button sends mode 0 with 0, 0 and clears the set
+  time. (<strong>app</strong>) <code>CountdownModule</code> does the same since it remembers the time of the last <code>start</code>; before, it sent
+  0, 0 with pause and resume. Whether the display needs the time with pause and resume, or ignores it, was not tried
+  on a display.</li>
 </ul>
 <h2 id="acknowledgements-on-fa03">Acknowledgements on <code>fa03</code><a class="headerlink" href="#acknowledgements-on-fa03" title="Permanent link">&para;</a></h2>
 <h3 id="during-uploads-verified-on-the-64x64">During uploads (<strong>verified</strong> on the 64x64)<a class="headerlink" href="#during-uploads-verified-on-the-64x64" title="Permanent link">&para;</a></h3>

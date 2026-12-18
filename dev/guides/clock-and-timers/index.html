@@ -1961,7 +1961,7 @@ command:</p>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">countdown</span><span class="o">.</span><span class="n">pause</span><span class="p">()</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">countdown</span><span class="o">.</span><span class="n">restart</span><span class="p">()</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">countdown</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">countdown</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
 </span></code></pre></div>
@@ -1970,11 +1970,13 @@ the longest countdown is 59:59. Other values raise a <code>ValueError</code>.</p
 <p>The other methods take no arguments:</p>
 <ul>
 <li><code>pause()</code> pauses the countdown.</li>
-<li><code>restart()</code> sends the "restart" command with 0 minutes and 0 seconds. The client does not remember the time that
-  <code>start</code> was given, so it does not send it again. Whether the display then starts from the time of the last <code>start</code>
-  is not tested.</li>
+<li><code>resume()</code> continues a paused countdown. <code>restart()</code> does the same: despite its name, the official app sends this
+  command when its start button is pressed after a pause.</li>
 <li><code>stop()</code> switches the countdown off. What the display shows after that was not recorded.</li>
 </ul>
+<p>The client remembers the time of the last <code>start</code> (5:30 in the example) and sends it with <code>pause()</code> and <code>resume()</code>,
+as the official app does. <code>stop()</code> makes it forget the time. Without a <code>start</code> before, <code>pause()</code> and <code>resume()</code> send
+0 minutes and 0 seconds.</p>
 <p>The countdown works on the 24x48 (tried by its owner), and the 64x64 accepts its commands.</p>
 <h2 id="chronograph">Chronograph<a class="headerlink" href="#chronograph" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">chronograph</span><span class="o">.</span><span class="n">start_from_zero</span><span class="p">()</span>

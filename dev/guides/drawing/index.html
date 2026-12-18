@@ -1815,13 +1815,13 @@ the last line leaves the DIY mode again.</p>
 <ul>
 <li><code>xy</code> is a tuple of the column (<code>x</code>, counted from the left) and the row (<code>y</code>, counted from the top), both starting at</li>
 <li>On the 24x48, <code>x</code> goes up to 47 and <code>y</code> up to 23.</li>
-<li><code>set_pixels</code> paints every coordinate of <code>xys</code> in the same color, with one command. A command holds at most 255
-  pixels: more raise a <code>ValueError</code>. Split a longer list, and send one command per color.</li>
+<li><code>set_pixels</code> paints every coordinate of <code>xys</code> in the same color. A command holds at most 255 pixels, so a longer
+  list is sent as several commands, one after another. For several colors, call it once per color.</li>
 <li><code>color</code> takes any of the <a href="../colors-and-effects/#color-formats">color formats</a>.</li>
 </ul>
-<p>A coordinate outside the screen raises a <code>ValueError</code> that names the size of the screen, and nothing is sent. While
-the client does not know the screen size yet, it only refuses coordinates above 255 or below 0. The pixels were not
-tried on the 24x48.</p>
+<p>A coordinate outside the screen raises a <code>ValueError</code> that names the size of the screen, and nothing is sent, not even
+the pixels before it in the list. While the client does not know the screen size yet, it only refuses coordinates
+above 255 or below 0. The pixels were not tried on the 24x48.</p>
 <p>There is no command that clears the drawing: paint the pixels black, as the pixel editor of the terminal UI does.</p>
 <p>Whether the display needs the DIY mode for these pixels is not known: the script
 <a href="https://github.com/markusressel/idotmatrix-api-client/blob/main/examples/example.py">example.py</a> sends pixels

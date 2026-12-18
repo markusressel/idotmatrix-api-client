@@ -1654,6 +1654,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#idotmatrix.modules.countdown.CountdownModule.resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resume
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2927,6 +2938,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;restart
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idotmatrix.modules.countdown.CountdownModule.resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resume
       </span>
     </span>
   </a>
@@ -6387,6 +6409,40 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
 
 
         <p>This class contains the management of the Countdown of the iDotMatrix device.</p>
+<p>The module remembers the time of the last <code>start</code> and sends it again with <code>pause</code> and <code>restart</code>, as the official
+app does. <code>stop</code> forgets it.</p>
+
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>connection_manager</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            ConnectionManager (idotmatrix.connection_manager.ConnectionManager)" href="../connection/#idotmatrix.connection_manager.ConnectionManager">ConnectionManager</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The connection to the device.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
 
@@ -6426,7 +6482,7 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
 
     <div class="doc doc-contents ">
 
-        <p>Disables the countdown.</p>
+        <p>Disables the countdown, and forgets the time of the last <code>start</code>.</p>
 
 
     </div>
@@ -6450,7 +6506,8 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
 
     <div class="doc doc-contents ">
 
-        <p>Starts the countdown with the given minutes and seconds.</p>
+        <p>Starts the countdown with the given minutes and seconds. The module remembers the time for <code>pause</code> and
+<code>restart</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -6473,7 +6530,7 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
             </td>
             <td>
               <div class="doc-md-description">
-                <p>minutes to count down from</p>
+                <p>minutes to count down from, 0 to 59</p>
               </div>
             </td>
             <td>
@@ -6489,11 +6546,34 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
             </td>
             <td>
               <div class="doc-md-description">
-                <p>seconds to count down from</p>
+                <p>seconds to count down from, 0 to 59</p>
               </div>
             </td>
             <td>
                   <code>0</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>minutes</code> or <code>seconds</code> is not between 0 and 59. The time of the last <code>start</code> is kept then.</p>
+              </div>
             </td>
           </tr>
       </tbody>
@@ -6521,7 +6601,8 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
 
     <div class="doc doc-contents ">
 
-        <p>Pauses the countdown.</p>
+        <p>Pauses the countdown. Sends the time of the last <code>start</code> with it, as the official app does, or 0 minutes and
+0 seconds if there was no <code>start</code> since the module was created or since the last <code>stop</code>.</p>
 
 
     </div>
@@ -6545,8 +6626,33 @@ It is inside the source code of BleProtocolN.java, but not referenced anywhere.<
 
     <div class="doc doc-contents ">
 
-        <p>Sends the "restart" command of the countdown with 0 minutes and 0 seconds. The time that <code>start</code> was given is
-not sent again. Whether the device then starts from the time of the last <code>start</code> was not tested.</p>
+        <p>Resumes a paused countdown. Despite its name, this is what the official app sends when its start button is
+pressed after a pause. Sends the time of the last <code>start</code> with it, as the app does, or 0 minutes and
+0 seconds if there was no <code>start</code> since the module was created or since the last <code>stop</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="idotmatrix.modules.countdown.CountdownModule.resume" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">resume</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#idotmatrix.modules.countdown.CountdownModule.resume" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">resume</span><span class="p">()</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Resumes a paused countdown, the same as <code>restart</code>.</p>
 
 
     </div>
@@ -8334,7 +8440,9 @@ screen size is not known).</p>
 
     <div class="doc doc-contents ">
 
-        <p>Set multiple pixels on the device to the given color, with one command.</p>
+        <p>Set multiple pixels on the device to the given color.</p>
+<p>One command holds at most 255 pixels (<code>MAX_PIXEL_LIST_LENGTH</code>). A longer list is split into several commands
+of at most 255 pixels each, sent one after another in the order of the list.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -8374,8 +8482,7 @@ screen size is not known).</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of coordinates on the screen as tuples of two integers (x, y), at most 255
-(<code>MAX_PIXEL_LIST_LENGTH</code>). Split a longer list into several calls.</p>
+                <p>List of coordinates on the screen as tuples of two integers (x, y).</p>
               </div>
             </td>
             <td>
@@ -8401,8 +8508,8 @@ screen size is not known).</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the color is not valid, there are more than 255 coordinates, or a pixel is outside the
-screen (outside 0 to 255 while the screen size is not known).</p>
+                <p>If the color is not valid, or a pixel is outside the screen (outside 0 to 255 while the screen
+size is not known). The whole list is checked first: nothing is sent then.</p>
               </div>
             </td>
           </tr>
