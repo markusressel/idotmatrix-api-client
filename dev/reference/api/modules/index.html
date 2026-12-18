@@ -3859,12 +3859,13 @@ high detail (like photos) but good for pixel-art or other content with high cont
                 <code>background_color</code>
             </td>
             <td>
-                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>]</code>
+                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>RGB color for the background, which is only visible if the input
-image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).</p>
+                <p>The color of the parts of the screen the file does
+not cover (with ResizeMode.FIT) and of transparent pixels, in any form <code>parse_color_rgb</code> of
+<code>idotmatrix.util.color_utils</code> takes. Defaults to black (0, 0, 0).</p>
               </div>
             </td>
             <td>
@@ -3891,7 +3892,7 @@ image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).</p>
   </span>
 
 <a href="#idotmatrix.modules.image.ImageModule.show_image_file" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">show_image_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">resize_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ResizeMode (idotmatrix.util.image_utils.ResizeMode)" href="../util/#idotmatrix.util.image_utils.ResizeMode">ResizeMode</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.util.image_utils.ResizeMode.FIT">FIT</span></span><span class="p">,</span> <span class="n">palletize</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">background_color</span><span class="p">:</span> <span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">png</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">slot</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">display_time</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.util.device_material.DEFAULT_DISPLAY_TIME_SECONDS">DEFAULT_DISPLAY_TIME_SECONDS</span></span><span class="p">,</span> <span class="n">colors</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">256</span><span class="p">,</span> <span class="n">overlay</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextOverlay
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">show_image_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">resize_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ResizeMode (idotmatrix.util.image_utils.ResizeMode)" href="../util/#idotmatrix.util.image_utils.ResizeMode">ResizeMode</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.util.image_utils.ResizeMode.FIT">FIT</span></span><span class="p">,</span> <span class="n">palletize</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">background_color</span><span class="p">:</span> <span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">png</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">slot</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">display_time</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.util.device_material.DEFAULT_DISPLAY_TIME_SECONDS">DEFAULT_DISPLAY_TIME_SECONDS</span></span><span class="p">,</span> <span class="n">colors</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="mi">256</span><span class="p">,</span> <span class="n">overlay</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextOverlay
 
 
   
@@ -3972,12 +3973,13 @@ high detail (like photos) but good for pixel-art or other content with high cont
                 <code>background_color</code>
             </td>
             <td>
-                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>]</code>
+                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>RGB color for the background, which is only visible if the input
-image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).</p>
+                <p>The color of the parts of the screen the file does
+not cover (with ResizeMode.FIT) and of transparent pixels, in any form <code>parse_color_rgb</code> of
+<code>idotmatrix.util.color_utils</code> takes. Defaults to black (0, 0, 0).</p>
               </div>
             </td>
             <td>
@@ -3995,8 +3997,9 @@ image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).</p>
               <div class="doc-md-description">
                 <p>If True, the image is sent as a PNG file instead of raw RGB data. That is smaller (about 25-45%
 for photos, more for pixel-art, and a palette PNG with <code>palletize</code>), which saves a little upload time,
-and it avoids a stray dark red pixel in the top row that the device draws after a raw upload. Tested
-on a 64x64 device only, the official app sends raw RGB. Defaults to True.</p>
+and it avoids a stray dark red pixel in the top row that the 64x64 device draws after a raw upload.
+Tried on the 64x64 and the 24x48 devices, not yet on the 16x16 and the 32x32; the official app sends
+raw RGB. Defaults to True.</p>
               </div>
             </td>
             <td>
@@ -4041,13 +4044,15 @@ shown right away. The device cycles through the stored items by itself, see <cod
                 <code>colors</code>
             </td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The number of colors of the palette (2 to 256) that <code>palletize</code> reduces the image to. The
+                <p>The number of colors of the palette (2 to 256) that <code>palletize</code> reduces the image
+to, or "auto", which keeps 256 for a picture (it chooses for an animation, see <code>GifModule</code>). The
 raw upload has the same size either way, with <code>png</code> fewer colors make it smaller. Less than 256 reduces
-the colors even if <code>palletize</code> is off.</p>
+the colors even if <code>palletize</code> is off; the image is then still scaled smoothly, only <code>palletize</code> scales
+it pixel by pixel.</p>
               </div>
             </td>
             <td>
@@ -4112,7 +4117,7 @@ is transferred, see <code>GifModule.upload_gif_file</code>.</p>
   </span>
 
 <a href="#idotmatrix.modules.image.ImageModule.convert_image_file" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">convert_image_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">resize_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ResizeMode (idotmatrix.util.image_utils.ResizeMode)" href="../util/#idotmatrix.util.image_utils.ResizeMode">ResizeMode</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.util.image_utils.ResizeMode.FIT">FIT</span></span><span class="p">,</span> <span class="n">palletize</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">background_color</span><span class="p">:</span> <span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">png</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">colors</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">256</span><span class="p">,</span> <span class="n">overlay</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextOverlay
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">convert_image_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">:</span> <span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">resize_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            ResizeMode (idotmatrix.util.image_utils.ResizeMode)" href="../util/#idotmatrix.util.image_utils.ResizeMode">ResizeMode</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.util.image_utils.ResizeMode.FIT">FIT</span></span><span class="p">,</span> <span class="n">palletize</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">background_color</span><span class="p">:</span> <span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">png</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">colors</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="mi">256</span><span class="p">,</span> <span class="n">overlay</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextOverlay
 
 
   
@@ -4595,8 +4600,9 @@ The result tells how many bytes would be transferred and about how long that tak
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether to convert the image to a color palette. Usually bad for images with
-high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.</p>
+                <p>Has no effect on an animation: every frame of a GIF has a palette, so the frames are
+reduced to at most <code>colors</code> colors either way. It is kept so that calls that pass it keep working.
+Defaults to True.</p>
               </div>
             </td>
             <td>
@@ -4608,11 +4614,13 @@ high detail (like photos) but good for pixel-art or other content with high cont
                 <code>background_color</code>
             </td>
             <td>
-                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>]</code>
+                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>RGB color to fill transparent pixels. Defaults to black (0, 0, 0).</p>
+                <p>The color of the parts of the screen the file does
+not cover (with ResizeMode.FIT) and of transparent pixels, in any form <code>parse_color_rgb</code> of
+<code>idotmatrix.util.color_utils</code> takes. Defaults to black (0, 0, 0).</p>
               </div>
             </td>
             <td>
@@ -4628,8 +4636,9 @@ high detail (like photos) but good for pixel-art or other content with high cont
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Duration of each frame in milliseconds. If not provided, every
-frame keeps the duration it has in the GIF file (100 ms if it has none).</p>
+                <p>Duration of each frame in milliseconds, from 20 to 655350. A
+GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
+duration it has in the file (100 ms if it has none or one of 10 ms or less).</p>
               </div>
             </td>
             <td>
@@ -4648,7 +4657,7 @@ frame keeps the duration it has in the GIF file (100 ms if it has none).</p>
                 <p>The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
 upload smaller and
 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
-rougher colors. Less than 256 reduces the colors even if <code>palletize</code> is off.</p>
+rougher colors.</p>
               </div>
             </td>
             <td>
@@ -4821,8 +4830,9 @@ the upload takes, convert it with <code>convert_gif_file</code> and send the res
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Whether to convert the image to a color palette. Usually bad for images with
-high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.</p>
+                <p>Has no effect on an animation: every frame of a GIF has a palette, so the frames are
+reduced to at most <code>colors</code> colors either way. It is kept so that calls that pass it keep working.
+Defaults to True.</p>
               </div>
             </td>
             <td>
@@ -4834,11 +4844,13 @@ high detail (like photos) but good for pixel-art or other content with high cont
                 <code>background_color</code>
             </td>
             <td>
-                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>]</code>
+                  <code><span title="typing.Tuple">Tuple</span>[<span title="int">int</span>, <span title="int">int</span>, <span title="int">int</span>] | <span title="int">int</span> | <span title="str">str</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>RGB color to fill transparent pixels. Defaults to black (0, 0, 0).</p>
+                <p>The color of the parts of the screen the file does
+not cover (with ResizeMode.FIT) and of transparent pixels, in any form <code>parse_color_rgb</code> of
+<code>idotmatrix.util.color_utils</code> takes. Defaults to black (0, 0, 0).</p>
               </div>
             </td>
             <td>
@@ -4854,7 +4866,9 @@ high detail (like photos) but good for pixel-art or other content with high cont
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).</p>
+                <p>Duration of each frame in milliseconds, from 20 to 655350. A
+GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
+duration it has in the file (100 ms if it has none or one of 10 ms or less).</p>
               </div>
             </td>
             <td>
@@ -4906,7 +4920,7 @@ right away. The device cycles through the stored items by itself, see <code>Mate
                 <p>The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
 upload smaller and
 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
-rougher colors. Less than 256 reduces the colors even if <code>palletize</code> is off.</p>
+rougher colors.</p>
               </div>
             </td>
             <td>
@@ -5011,6 +5025,8 @@ conversion, which can take a few seconds for a long animation.</p>
           </tr>
       </tbody>
     </table>
+        <p>Raises:
+    ValueError: If an argument is not valid.</p>
 
 
     </div>
@@ -5553,7 +5569,8 @@ slots, which are overwritten, no delete is needed. A transfer of an item the dev
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Reduce the colors to a palette. The default is on for GIFs and off for images.</p>
+                <p>Pictures only: reduce the colors to a palette, off by default (see
+<code>ImageModule.show_image_file</code>). Animations get a palette either way, see <code>GifModule.upload_gif_file</code>.</p>
               </div>
             </td>
             <td>
@@ -5898,7 +5915,7 @@ only shows the compact 8x16 cell, so the text is drawn in it.</p>
   </span>
 
 <a href="#idotmatrix.modules.text.TextModule.show_text" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">show_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">font_size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">font_path</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">text_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextMode (idotmatrix.modules.text.TextMode)" href="./#idotmatrix.modules.text.TextMode">TextMode</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.modules.text.TextMode.MARQUEE">MARQUEE</span></span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">95</span><span class="p">,</span> <span class="n">text_color_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextColorMode (idotmatrix.modules.text.TextColorMode)" href="./#idotmatrix.modules.text.TextColorMode">TextColorMode</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.modules.text.TextColorMode.WHITE">WHITE</span></span><span class="p">,</span> <span class="n">text_color</span><span class="p">:</span> <span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">text_bg_color</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">show_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">font_size</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">font_path</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">text_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextMode (idotmatrix.modules.text.TextMode)" href="./#idotmatrix.modules.text.TextMode">TextMode</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.modules.text.TextMode.MARQUEE">MARQUEE</span></span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">95</span><span class="p">,</span> <span class="n">text_color_mode</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            TextColorMode (idotmatrix.modules.text.TextColorMode)" href="./#idotmatrix.modules.text.TextColorMode">TextColorMode</a></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.modules.text.TextColorMode.WHITE">WHITE</span></span><span class="p">,</span> <span class="n">text_color</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">text_bg_color</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Tuple">Tuple</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">,</span> <span class="n"><span title="int">int</span></span><span class="p">]</span> <span class="o">|</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5914,8 +5931,11 @@ Args:
         100 (the app starts at 50 and sends the value as it is). Not checked here, the device was not tried with
         values outside of that range. Defaults to 95.
     text_color_mode (TextColorMode | int): Color mode for the text. Defaults to TextColorMode.WHITE.
-    text_color (Tuple[int, int, int]): RGB color for the text. Defaults to None, which uses white.
-    text_bg_color (Optional[Tuple[int, int, int]]): RGB color for the background. Defaults to None, which uses black.
+    text_color (Optional[Tuple[int, int, int] | int | str]): Color of the text, in any form <code>parse_color_rgb</code>
+        of <code>idotmatrix.util.color_utils</code> takes. Defaults to None, which is white; required with
+        TextColorMode.RGB.
+    text_bg_color (Optional[Tuple[int, int, int] | int | str]): Color of the background, in the same forms.
+        Defaults to None, which sends no background (black).
 Raises:
     ValueError: If text_color is None and text_color_mode is RGB.
 Raises:
@@ -6158,7 +6178,8 @@ Based on the BleProtocolN.java file of the iDotMatrix Android App.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Color of the clock in RGB format. Defaults to (255, 255, 255).</p>
+                <p>Color of the clock, in any form <code>parse_color_rgb</code> of <code>idotmatrix.util.color_utils</code>
+takes. Defaults to None, which is white (255, 255, 255).</p>
               </div>
             </td>
             <td>
@@ -8557,7 +8578,9 @@ if the device knows the time, which it loses when it is powered off. Defaults to
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The color of transparent pixels. Defaults to black.</p>
+                <p>The color of the parts of the screen the picture does
+not cover (with ResizeMode.FIT) and of transparent pixels, in any form <code>parse_color_rgb</code> of
+<code>idotmatrix.util.color_utils</code> takes. Defaults to black (0, 0, 0).</p>
               </div>
             </td>
             <td>

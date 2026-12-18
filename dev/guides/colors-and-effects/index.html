@@ -1860,17 +1860,22 @@ always sends the same speed value. How each style uses the colors that are given
 <li>A tuple of three integers, red, green and blue, each from 0 to 255. A list (<code>[255, 128, 0]</code>) or floats are not
   accepted.</li>
 <li>An integer from 0 to 16777215 (<code>0xFFFFFF</code>), as in <code>0xRRGGBB</code>. <code>True</code> and <code>False</code> are not accepted.</li>
-<li>A string <code>#RRGGBB</code>, <code>#RGB</code> (each digit doubled, so <code>#f80</code> is <code>#ff8800</code>) or <code>0xRRGGBB</code>, in upper or lower case. The
-  <code>0x</code> itself has to be lower case, and <code>0x</code> takes no short form.</li>
+<li>A string <code>#RRGGBB</code>, <code>#RGB</code> (each digit doubled, so <code>#f80</code> is <code>#ff8800</code>) or <code>0xRRGGBB</code> (also <code>0X</code>), in upper or
+  lower case. <code>0x</code> takes no short form: <code>"0xf80"</code> raises a <code>ValueError</code>, because as a number it would be <code>0x000f80</code>.</li>
 <li>Any other string is read by Pillow (<code>PIL.ImageColor.getrgb</code>): one of the 148 color names of CSS (<code>"red"</code>,
   <code>"darkblue"</code>, upper or lower case), or a function like <code>"rgb(255, 128, 0)"</code>, <code>"rgb(100%, 50%, 0%)"</code>,
   <code>"hsl(120, 100%, 50%)"</code> or <code>"hsv(120, 100%, 100%)"</code>. <code>"rgba(255, 128, 0, 255)"</code> is accepted, the alpha is dropped.
-  Spaces around the string are not allowed. Pillow does not check the numbers of <code>rgb()</code> and <code>rgba()</code>:
-  <code>"rgb(300, 0, 0)"</code> passes the parser as <code>(300, 0, 0)</code>, and what happens then depends on the method (the full screen
-  color raises a <code>ValueError</code>, an effect sends 300 - 256 = 44).</li>
+  Spaces around the string are not allowed. Each number of <code>rgb()</code> and <code>rgba()</code> has to be from 0 to 255:
+  <code>"rgb(300, 0, 0)"</code> raises a <code>ValueError</code>.</li>
 </ul>
-<p>Anything else raises a <code>ValueError</code> before something is sent. The display has no transparency: every pixel has a color,
-black is off.</p>
+<p>Anything else raises a <code>ValueError</code> before something is sent, <code>None</code> too. Only three arguments take <code>None</code>, as their
+default:</p>
+<ul>
+<li><code>color</code> of <code>client.clock.show</code>: white.</li>
+<li><code>text_color</code> of <code>client.text.show_text</code>: white. With <code>TextColorMode.RGB</code> it is required.</li>
+<li><code>text_bg_color</code> of <code>client.text.show_text</code>: no background, the text is on black.</li>
+</ul>
+<p>The display has no transparency: every pixel has a color, black is off.</p>
 <p>The parser is <code>idotmatrix.util.color_utils.parse_color_rgb</code>, see the
 <a href="../../reference/api/util/#idotmatrix.util.color_utils.parse_color_rgb">API reference</a>.</p>
 

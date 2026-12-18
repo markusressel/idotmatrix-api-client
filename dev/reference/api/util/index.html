@@ -2696,7 +2696,7 @@ well under a second.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Reduce it to a palette. None takes the default of the method: yes for an animation, no for a picture.</p>
+                <p>Pictures only: reduce it to a palette, None means no. An animation gets a palette either way.</p>
               </div>
             </td>
             <td>
@@ -2781,7 +2781,7 @@ well under a second.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Animations only: one duration for every frame.</p>
+                <p>Animations only: one duration for every frame, from 20 to 655350 ms.</p>
               </div>
             </td>
             <td>
@@ -3264,11 +3264,44 @@ a 64 pixel wide screen, a longer text is cut.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Parses a color input and returns it as an RGB tuple.
-Args:
-    color (tuple, int, str): Color in RGB format as a tuple of three integers (r, g, b),
-                             an integer (0 to 16777215), or a string in hex format (#RRGGBB or 0xRRGGBB)
-                             or a named color.</p>
+        <p>Parses a color input and returns it as an RGB tuple.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>color</code>
+            </td>
+            <td>
+                  <code>(<span title="tuple">tuple</span>, <span title="int">int</span>, <span title="str">str</span>)</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A tuple of three integers (r, g, b) from 0 to 255, an integer from 0 to 16777215
+(0xRRGGBB), or a string: hex (#RRGGBB, #RGB or 0xRRGGBB), a CSS color name ("orange") or a CSS function
+that Pillow reads, like "rgb(255, 128, 0)" or "hsl(120, 100%, 50%)" (the alpha of rgba() is dropped).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+        <p>Returns:
+    The color as (r, g, b).
+Raises:
+    ValueError: If the color is None or not one of these, or a number of it is out of range.</p>
 
 
     </div>

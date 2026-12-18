@@ -1754,8 +1754,7 @@ only if asked to), and turns it into the format that is sent:</p>
 <ul>
 <li>A picture (one frame, e.g. a JPEG or PNG) becomes a PNG of the size of the screen.</li>
 <li>An animation (several frames, a GIF, an animated PNG or WEBP) becomes a GIF of the size of the screen. The frames
-  of a GIF keep their durations; those of an animated PNG or WEBP are shown for 100 ms each, see
-  <a href="../configuration/conversion/#duration_per_frame_in_ms"><code>duration_per_frame_in_ms</code></a>.</li>
+  keep their durations, see <a href="../configuration/conversion/#duration_per_frame_in_ms"><code>duration_per_frame_in_ms</code></a>.</li>
 </ul>
 <p>Sending the result is the upload. You can convert a file without a display, to see what would be sent:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScreenSize</span>

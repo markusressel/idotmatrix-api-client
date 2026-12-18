@@ -1986,11 +1986,6 @@ how to send it:</p>
 <li><code>upload_gif_file</code> takes all frames, also of animated PNG and WebP files. A still picture becomes a GIF with one
   frame.</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">Animated PNG and WebP files play at 100 ms per frame</p>
-<p>Their durations are not taken over, which is a bug: every frame is shown for 100 ms. See
-<a href="../../configuration/conversion/#duration_per_frame_in_ms"><code>duration_per_frame_in_ms</code></a> for another speed.</p>
-</div>
 <p>To send each file the right way, ask <code>is_animated</code> first. It counts a GIF, PNG or WebP file with more than one frame as
 an animation. Every other file counts as a picture, also an animated AVIF or a TIFF with several pages: their first
 frame is shown. <code>is_animated</code> opens the file, which blocks (for a GIF it reads all frames), so call it in a thread:</p>

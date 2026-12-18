@@ -2071,9 +2071,9 @@ inside an <code>async def</code> function, see <a href="../../getting-started/fi
 that fit the file, the others are ignored. <code>store</code> converts an animation like <code>upload_gif_file</code> and a picture like
 <code>show_image_file</code>. <code>set_alarm</code> converts its picture like <code>upload_gif_file</code> with the defaults, also when it is a still
 picture.</p>
-<p>A method that sends checks <code>slot</code> and <code>display_time</code> first, and the conversion checks <code>colors</code>, <code>max_size_kb</code> and
-<code>background_color</code>. An invalid value raises a <code>ValueError</code> before anything is sent. <code>store</code> checks <code>slots</code>,
-<code>display_time</code> and all conversion options first, before it empties a slot: see
+<p>A method that sends checks <code>slot</code> and <code>display_time</code> first, and the conversion checks <code>colors</code>, <code>max_size_kb</code>,
+<code>duration_per_frame_in_ms</code> and <code>background_color</code>. An invalid value raises a <code>ValueError</code> before anything is sent.
+<code>store</code> checks <code>slots</code>, <code>display_time</code> and all conversion options first, before it empties a slot: see
 <a href="../../guides/slots/#when-a-call-fails">When a call fails</a>.</p>
 <h3 id="resize_mode">resize_mode<a class="headerlink" href="#resize_mode" title="Permanent link">&para;</a></h3>
 <p>How a file whose size differs from the screen is fitted to it, a <code>ResizeMode</code> from <code>idotmatrix.util.image_utils</code>:</p>
@@ -2087,8 +2087,8 @@ picture.</p>
 <p>Default: <code>ResizeMode.FIT</code> in every method.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"panorama.jpg"</span><span class="p">,</span> <span class="n">resize_mode</span><span class="o">=</span><span class="n">ResizeMode</span><span class="o">.</span><span class="n">FILL</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Pictures are scaled with a smooth filter (Lanczos), which suits photos. With <a href="#palletize"><code>palletize</code></a> or fewer than
-256 <a href="#colors"><code>colors</code></a>, they are scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
+<p>Pictures are scaled with a smooth filter (Lanczos), which suits photos. With <a href="#palletize"><code>palletize</code></a>, they are
+scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
 Animations are always scaled pixel by pixel; their frames are only scaled if their size differs from the screen.</p>
 <p><code>DigitalPictureFrame(client, resize_mode=...)</code> uses one mode for all its files.</p>
 <h3 id="background_color">background_color<a class="headerlink" href="#background_color" title="Permanent link">&para;</a></h3>
@@ -2114,9 +2114,11 @@ transparent pixels: the display has no transparency.</p>
   screen took 4.6 to 4.8 KB instead of 6.6 to 10 KB. A picture of smooth gradients can get larger. As raw pixels it
   has the same size either way.</li>
 </ul>
-<p>Fewer than 256 <a href="#colors"><code>colors</code></a> turn it on for a picture, whatever you pass.</p>
-<p>For an animation it currently changes nothing, whatever its default: every frame of a GIF needs a palette, so the
-frames are reduced to <a href="#colors"><code>colors</code></a> colors with <code>palletize=False</code> too. This is a bug.</p>
+<p>Fewer than 256 <a href="#colors"><code>colors</code></a> reduce the colors of a picture to a palette and send it as a PNG with a palette
+without <code>palletize</code> too. Only <code>palletize</code> scales it pixel by pixel, so a photo with <code>colors=64</code> stays smooth.</p>
+<p>For an animation it changes nothing, whatever its default: every frame of a GIF has a palette of at most 256
+colors, so the frames are reduced to <a href="#colors"><code>colors</code></a> colors with <code>palletize=False</code> too. The animation methods
+take it so that calls that pass it keep working.</p>
 <h3 id="colors">colors<a class="headerlink" href="#colors" title="Permanent link">&para;</a></h3>
 <p>The number of colors of the palette, from 2 to 256, or <code>"auto"</code> for animations.</p>
 <p>Default: <code>256</code> in every method that takes it.</p>
@@ -2129,9 +2131,9 @@ uses few colors anyway, like pixel art, does not get smaller.</p>
 <p><code>"auto"</code> tries palettes of 256, 128, 64, 32 and 16 colors, each one for every frame and one shared by all frames, and
 takes the smallest GIF whose colors stay within <a href="#max_color_error"><code>max_color_error</code></a> of the GIF with 256 colors. If
 none does, it takes the one closest to that. <a href="#shared_palette"><code>shared_palette</code></a> is ignored then, <code>"auto"</code> chooses it.</p>
-<p>For a picture, fewer than 256 colors turn on <a href="#palletize"><code>palletize</code></a>. Sent as a PNG, the picture gets smaller; sent
-as raw pixels (<a href="#png"><code>png=False</code></a>), it keeps its size. <code>client.image.show_image_file</code> and <code>convert_image_file</code> do not
-take <code>"auto"</code> (it raises a <code>ValueError</code>); <code>store</code> and <code>convert_file</code> use 256 colors for a picture then.</p>
+<p>For a picture, fewer than 256 colors reduce its colors like <a href="#palletize"><code>palletize</code></a> does, but it is still scaled
+smoothly. Sent as a PNG, the picture gets smaller; sent as raw pixels (<a href="#png"><code>png=False</code></a>), it keeps its size. With
+<code>"auto"</code>, a picture keeps 256 colors, in every method that takes <code>colors</code>.</p>
 <h3 id="png">png<a class="headerlink" href="#png" title="Permanent link">&para;</a></h3>
 <p>Whether a picture is sent as a PNG file (<code>True</code>) or as its raw pixels, 3 bytes for each (<code>False</code>). Animations are
 always sent as GIFs.</p>
@@ -2182,17 +2184,13 @@ about 3 is nearly lossless. A higher value gives a smaller GIF. It changes nothi
 <div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">upload_gif_file</span><span class="p">(</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="n">duration_per_frame_in_ms</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 </span></code></pre></div>
 <p>A GIF stores the duration of a frame in steps of 10 ms. With <code>None</code>, each frame keeps the duration it has in the
-file, with these exceptions:</p>
-<ul>
-<li>A frame without a duration, or with one of 10 ms or less, is shown for 100 ms, like browsers do.</li>
-<li>Every frame of an animated PNG or WEBP is shown for 100 ms too, whatever the file says: the library only takes
-  durations that Pillow reads as whole numbers, and it reads those of these formats as decimals or not at all. This
-  is a bug.</li>
-</ul>
-<p>A value you give is currently not checked, which is a bug: 0 and negative values are accepted. It is rounded down to
-the steps of 10 ms: 25 becomes 20 ms, 16 becomes 10 ms, and less than 10 becomes 0 ms. Give 20 or more: what the
-display does with frames of 0 or 10 ms has not been tried, and a frame of 10 ms counts as "10 ms or less" when the
-converted GIF is converted again (e.g. when you save it as a file and send that file later), and then gets 100 ms.</p>
+file, also in an animated PNG or WebP file. A frame without a duration, or with one of 10 ms or less, is shown for
+100 ms, like browsers do.</p>
+<p>A value you give has to be a whole number from 20 to 655350, else it raises a <code>ValueError</code>. It is rounded down to
+the steps of 10 ms: 25 becomes 20 ms. 20 ms is the shortest duration because a frame of 10 ms or less counts as
+"without a duration" when the converted GIF is converted again (e.g. when you save it as a file and send that file
+later), and browsers show it for 100 ms. For the same reason, a frame of an animated PNG or WebP file that is shorter
+than 20 ms (e.g. 16 ms, 60 frames per second) gets 20 ms.</p>
 <p>The digital picture frame takes it for each animation:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix.apps.digital_picture_frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">DigitalPictureFrame</span><span class="p">,</span> <span class="n">PictureFrameGif</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
