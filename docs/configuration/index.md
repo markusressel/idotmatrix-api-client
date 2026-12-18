@@ -30,7 +30,7 @@ await client.connect()
 
 The examples on this page run inside an `async def` function, like the script of
 [First steps](../getting-started/first-steps.md); the client is created there too. Every option is optional. Without
-any, the client connects to the first display it finds and asks it for its screen size. The options of converting
+any, the client connects to the nearest display it finds and asks it for its screen size. The options of converting
 pictures and animations are on [Conversion](conversion.md), those of the terminal UI on [Terminal UI](terminal-ui.md).
 
 ## Arguments of IDotMatrixClient
@@ -50,7 +50,8 @@ When it is `None`, `connect` asks the display for it after connecting (`detect_s
 of the display to the time of the computer. A display that does not answer, or reports a screen type the library does
 not support, makes `connect` raise a `RuntimeError`, while the connection stays open. Only `connect` asks: a command
 that connects by itself does not. You can call `await client.detect_screen_size()` yourself, or set
-`client.screen_size` later.
+`client.screen_size` later. Either way the new size counts for every module from then on, also for one you used
+before.
 
 The client does not check a size you give against the display. A wrong size makes pictures too small or cut off. What
 needs the size is in [Screen size](../how-it-works.md#screen-size).
@@ -67,16 +68,12 @@ client = IDotMatrixClient(mac_address="AA:BB:CC:DD:EE:FF")
 ```
 
 Without an address, `connect` searches for about 5 seconds for displays whose advertised name starts with `IDM-` and
-connects to the first one it finds (not the nearest one). It raises an `AssertionError` if there is none. A command
-that finds no connection searches the same way. How to find the address is in
-[First steps](../getting-started/first-steps.md#connect).
+connects to the one with the strongest signal, usually the nearest. It raises a `DeviceNotFoundError` (a
+`RuntimeError`, from `idotmatrix.connection_manager`) if there is none. A command that finds no connection searches
+the same way. How to find the address is in [First steps](../getting-started/first-steps.md#connect).
 
-!!! note
-    Without an address, every call of `connect` currently searches again, also when the client is connected already.
-    If the search finds the same display, nothing else happens. If it finds another display first, the client
-    connects to that one, and the first connection stays open, unused. This is a bug. The client keeps the address
-    that the search found for its commands and reconnects, but `client.mac_address` stays `None`. Give the address
-    in a program that calls `connect` more than once.
+The client searches only once: it keeps the address of the display it found in `client.mac_address`, and later
+calls of `connect`, commands and reconnects use it.
 
 ### ble_device
 
@@ -103,7 +100,7 @@ The largest number of bytes the client writes at once without response, which al
 Over Bluetooth, a write "with response" is confirmed by the display before the next one, a write "without response"
 is not.
 
-Default: `None`, the size is detected on every connect.
+Default: `None`, the size is detected on every connect. 0 does the same.
 
 ```python
 client = IDotMatrixClient(max_ble_packet_size=100)
@@ -112,7 +109,8 @@ client = IDotMatrixClient(max_ble_packet_size=100)
 When the computer and the display connect, they agree on the largest packet they exchange, the MTU. By default the
 client asks bleak how many bytes fit into one write without response on that connection. If bleak reports 20 bytes or
 less (its value before the two agreed), the client takes the MTU minus 3 bytes (the header of the packet) if bleak
-knows an MTU above 23, and else 514 bytes. `max_ble_packet_size` replaces this detected size.
+knows an MTU above 23, and else 514 bytes. `max_ble_packet_size` replaces this detected size. A negative number
+raises a `ValueError` when the client is created.
 
 Where the size is used:
 
@@ -166,28 +164,28 @@ Default: `True`.
 client = IDotMatrixClient(install_signal_handlers=False)
 ```
 
-!!! warning "With the default, Ctrl+C may not stop your program"
-    Where the handlers are added (see below), they replace the handlers of asyncio and of your application for these
-    signals, and they do not stop the program: ++ctrl+c++ only closes the connection, or does nothing at all. This is
-    a bug. In your own programs, pass `False` and close the connection in a `finally` block, as in
-    [First steps](../getting-started/first-steps.md#ctrlc). Pass `False` also in applications that handle the
-    signals themselves, like Home Assistant.
+With the default, ++ctrl+c++ (`SIGINT`) and `SIGTERM` first close the connection, then they work as they would
+without the client:
 
-What the handlers do depends on where the client is created:
+- ++ctrl+c++ cancels `main`, and `asyncio.run` raises `KeyboardInterrupt`, so `finally` blocks run.
+- `SIGTERM` ends the program.
 
-- Inside a running event loop (in `async def main()`): the handlers are added to that loop. ++ctrl+c++ and `SIGTERM`
-  call `disconnect`, and the program goes on; the next command connects again.
-- Before an event loop runs, with Python 3.12 or 3.13: the handlers are added to an event loop that asyncio creates
-  for it (with a `DeprecationWarning`), not to the one `asyncio.run` starts later. ++ctrl+c++ and `SIGTERM` then do
-  nothing at all.
-- Before an event loop runs with Python 3.14, and always on Windows: no handlers are added, the signals work as
-  usual.
+If closing takes longer than 5 seconds, or a second signal comes in meanwhile, the signal is passed on without
+waiting. With several clients, all of them close their connection.
 
-Each client adds its handlers again, so with several clients only the last one closes its connection.
+The handlers are added to the event loop that runs when the client is created, or on its first `connect` if it was
+created before `asyncio.run`. On Windows asyncio has no signal handlers, so none are added and the signals work as
+usual. Pass `False` in applications that handle the signals themselves, like Home Assistant or a program that stops
+a [slideshow](../guides/picture-frame.md) on them: a handler of the application that is added to the loop later
+replaces the one of the client.
 
-With `False`, ++ctrl+c++ cancels `main` as usual in asyncio. An upload that is running then finishes the chunk of 4096
-bytes it is sending (see [Conversion and upload](../how-it-works.md#conversion-and-upload)), so that the display is
-not left waiting for the rest of it, and the `finally` block closes the connection.
+The connection is closed at once, also in the middle of an upload, without finishing the chunk of 4096 bytes that is
+being sent (see [Conversion and upload](../how-it-works.md#conversion-and-upload)).
+
+With `False`, ++ctrl+c++ cancels `main` as usual in asyncio, without closing the connection first: close it in a
+`finally` block, as in [First steps](../getting-started/first-steps.md#ctrlc). An upload that is running then
+finishes the chunk of 4096 bytes it is sending, so that the display is not left waiting for the rest of it, and the
+`finally` block closes the connection.
 
 ## Methods
 
@@ -211,7 +209,7 @@ auto reconnect was turned on with `set_auto_reconnect(True)`, the next `connect`
 work again; otherwise it stays off.
 
 The client reconnects to the same display. Without an address, the first connection searches, and the reconnect uses
-the address that search found (see the note of [`mac_address`](#mac_address)).
+the address that search found (see [`mac_address`](#mac_address)).
 
 ### set_heartbeat
 
@@ -234,9 +232,7 @@ Anything the display sends counts as a sign of life, like the acknowledgement of
 display that answers commands regularly is not checked. A value of 0 or less raises a `ValueError`. You can call it
 before or after `connect`; the check runs only while the client is connected.
 
-The answer to the read itself currently does not count as a sign of life: once the display was silent for the given
-time, the client reads its name again and again, one read after the other without a pause, until the display sends
-something else or the connection is closed. This is a bug.
+The answer to the read counts as a sign of life too: a display that stays silent is read once per interval.
 
 ### add_connection_listener
 
@@ -258,9 +254,10 @@ async def on_disconnected():
 client.add_connection_listener(ConnectionListener(on_connected=on_connected, on_disconnected=on_disconnected))
 ```
 
-Both functions have to be `async` and take no arguments. Pass `None` for one you don't need:
-`ConnectionListener(on_connected=on_connected, on_disconnected=None)`. They run as tasks of their own, so the client
-does not wait for them, and an error in them does not reach your code.
+Both functions take no arguments. Pass `None` for one you don't need:
+`ConnectionListener(on_connected=on_connected, on_disconnected=None)`. An `async` function runs as a task of its own,
+so the client does not wait for it, and an error in it does not reach your code. A plain function (without `async`)
+is called right away and must return quickly; an error it raises is logged.
 
 - `on_connected` is called after every new connection: the first `connect`, a command that connected by itself, and
   each reconnect. Not when `connect` finds the client connected already.

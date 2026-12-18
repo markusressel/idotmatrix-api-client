@@ -117,7 +117,8 @@ The client talks to the display over Bluetooth Low Energy, with [bleak](https://
 Linux, macOS and Windows. The display needs no pairing.
 
 Each display advertises a name that starts with `IDM-`, like `IDM-1A2B3C`. Without an address the client looks for a
-name like that and connects to the first display it finds. With an address it connects to that display:
+name like that and connects to the one with the strongest signal, usually the nearest. With an address it connects to
+that display:
 
 ```python
 client = IDotMatrixClient(mac_address="AA:BB:CC:DD:EE:FF")
@@ -131,10 +132,8 @@ or by searching. `connect` is still the better start, because it also asks the d
 The connection is kept open until you call `disconnect` or the display goes away. By default the client does not
 reconnect on its own and does not check whether a silent display is still there: turn that on with
 [`set_auto_reconnect`](configuration/index.md#set_auto_reconnect) and
-[`set_heartbeat`](configuration/index.md#set_heartbeat) for a program that runs for days. The heartbeat currently has
-a bug: once the display was silent for a while, it asks the display again and again without a pause, see
-[`set_heartbeat`](configuration/index.md#set_heartbeat). The [digital picture frame](guides/picture-frame.md) turns
-both on. Everything about the connection is on
+[`set_heartbeat`](configuration/index.md#set_heartbeat) for a program that runs for days. The
+[digital picture frame](guides/picture-frame.md) turns both on. Everything about the connection is on
 [Configuration](configuration/index.md).
 
 ## Screen size
@@ -163,12 +162,11 @@ The display only tells its size in its answer to the command that sets its clock
 display to the time of your computer. A display that does not answer, or has a screen that the library does not
 support, makes `connect` raise a `RuntimeError`.
 
-What needs the size: pictures and animations (`client.image`, `client.gif`), the slots (`client.materials`) and the
-alarms (`client.alarm`), whose picture is an animation. Using one of them before the size is known raises a
-`RuntimeError`, so call `connect` first. Text (`client.text`) and the scoreboard (`client.scoreboard`) raise no error
-without it, but they adapt only once the size is known. Until then text is drawn as for a large screen: the 16x16
-and the 24x48 are too low for characters of 16 x 32 pixels (see
-[How text is drawn](reference/fonts.md#how-text-is-drawn)), the 24x48 then shows nothing, and a 16x16 is reported to
-crash (see [Text](guides/text.md)). Without the size, the scoreboard allows counts up to 999, but the 24x48 shows
-only up to 99 correctly.
-Everything else, like the clock or the brightness, does not depend on the size.
+What needs the size: pictures and animations (`client.image`, `client.gif`), the slots (`client.materials`) and
+`set_alarm` (`client.alarm`), whose picture is an animation. Using one of them before the size is known raises a
+`RuntimeError`, so call `connect` first; `disable_alarm` works without it. Text (`client.text`) and the scoreboard
+(`client.scoreboard`) raise no error without it, but they adapt only once the size is known. Until then text is drawn
+as for a large screen: the 16x16 and the 24x48 are too low for characters of 16 x 32 pixels (see [How text is
+drawn](reference/fonts.md#how-text-is-drawn)), the 24x48 then shows nothing, and a 16x16 is reported to crash (see
+[Text](guides/text.md)). Without the size, the scoreboard allows counts up to 999, but the 24x48 shows only up to 99
+correctly. Everything else, like the clock or the brightness, does not depend on the size.

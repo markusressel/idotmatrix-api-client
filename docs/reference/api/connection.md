@@ -13,6 +13,8 @@ to one display: replace it to connect through another Bluetooth stack, see
 
 ::: idotmatrix.connection_manager.CommandRejectedError
 
+::: idotmatrix.connection_manager.DeviceNotFoundError
+
 ::: idotmatrix.transport.Transport
 
 ::: idotmatrix.transport.BleakTransport

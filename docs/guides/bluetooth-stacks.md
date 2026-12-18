@@ -142,13 +142,10 @@ If the read fails or takes longer, the client closes the connection, tells the
 [connection listeners](../configuration/index.md#add_connection_listener), drops the transport, creates a new one with
 the factory, and connects again if [`set_auto_reconnect`](../configuration/index.md#set_auto_reconnect) is on.
 
-!!! warning "The heartbeat has a bug"
-    The answer to the read does not count as a sign of life: once the display was silent for the given time, the
-    client reads its name again and again without a pause, until the display sends something else (see
-    [`set_heartbeat`](../configuration/index.md#set_heartbeat)). A display that shows a picture or the clock sends
-    nothing by itself, so an idle connection with the heartbeat on ends up in this loop.
+If the read is answered, the client waits the given time again before the next read: a display that shows a picture
+or the clock sends nothing by itself, so an idle connection is read about once per interval.
 
-The heartbeat is off by default. ha-idotmatrix turns it on while it keeps the connection open, so it has the bug too.
+The heartbeat is off by default. ha-idotmatrix turns it on while it keeps the connection open.
 
 ## Next steps
 

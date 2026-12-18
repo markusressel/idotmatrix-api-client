@@ -56,7 +56,7 @@ What the parts do:
 - `stop_slideshow()` stops it, shows the clock (without the date) and closes the connection.
 
 The slideshow has no signal handling of its own: the program decides how it ends, and calls `stop_slideshow()`.
-`install_signal_handlers=False` keeps the client from taking over Ctrl+C, see
+`install_signal_handlers=False` leaves Ctrl+C and SIGTERM to the handlers of the script, see
 [`install_signal_handlers`](../configuration/index.md#install_signal_handlers). The script
 [`examples/example_digital_picture_frame.py`](https://github.com/markusressel/idotmatrix-api-client/blob/main/examples/example_digital_picture_frame.py)
 does the same with handlers of its own.
@@ -162,14 +162,6 @@ The frame is made to run for days. When it is created, it turns on
 [heartbeat](../configuration/index.md#set_heartbeat) of 60 s on the client: a display that was switched off or went out
 of range is noticed within about a minute, and the client tries to connect again: first after 5 s, then the wait doubles with
 each failed try (10 s, 20 s, 40 s) up to 60 s, and stays at 60 s.
-
-!!! warning "The heartbeat has a bug"
-    Once the display was silent for 60 s, the heartbeat reads its name again and again without a pause, until the
-    display sends something (see [`set_heartbeat`](../configuration/index.md#set_heartbeat)). The display answers each
-    upload, so this happens when nothing is uploaded for 60 s: with an `interval_seconds` of about 60 or more (as in
-    the example above), with a single item, with no items, or while the slideshow is paused. The frame turns the heartbeat
-    on by itself; to avoid the loop, call `client.set_heartbeat(None)` after creating the frame, and lose the early
-    detection of a dead connection.
 
 - While the connection is lost, the slideshow pauses. When it is back, the slideshow goes on with the next item, and
   sends it even if it is the one that was shown before.

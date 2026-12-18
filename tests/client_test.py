@@ -1,7 +1,7 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from idotmatrix.client import IDotMatrixClient
-from idotmatrix.connection_manager import ConnectionListener
+from idotmatrix.connection_manager import ConnectionListener, ConnectionManager
 from idotmatrix.modules.alarm import AlarmModule
 from idotmatrix.modules.chronograph import ChronographModule
 from idotmatrix.modules.clock import ClockModule
@@ -19,6 +19,7 @@ from idotmatrix.modules.system import SystemModule
 from idotmatrix.modules.text import TextModule
 from idotmatrix.screensize import ScreenSize
 from tests import TestBase
+from tests.fake_transport import FakeTransport
 
 ADDRESS = "00:11:22:33:44:55"
 
@@ -39,6 +40,7 @@ class TestIDotMatrixClient(TestBase):
         self.manager_cls = patcher.start()
         self.addCleanup(patcher.stop)
         self.manager = self.manager_cls.return_value
+        self.manager.address = None
         for name in ("connect_by_address", "connect_by_discovery", "disconnect"):
             setattr(self.manager, name, AsyncMock())
         self.manager.send_bytes = AsyncMock()
@@ -131,6 +133,57 @@ class TestIDotMatrixClient(TestBase):
         self.assertIs(client.gif, client.alarm._gif)
         self.assertEqual(ScreenSize.SIZE_16x16, client.text.screen_size)
         self.assertEqual(ScreenSize.SIZE_16x16, client.scoreboard.screen_size)
+
+    def test_a_changed_screen_size_reaches_every_sized_module(self):
+        # GIVEN a client whose sized modules were already used
+        client = IDotMatrixClient(screen_size=ScreenSize.SIZE_16x16)
+        gif, image, materials, alarm = client.gif, client.image, client.materials, client.alarm
+
+        # WHEN the screen size is changed
+        client.screen_size = ScreenSize.SIZE_64x64
+
+        # THEN all of them use the new size
+        self.assertEqual(ScreenSize.SIZE_64x64, client.gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, client.image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, materials._gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, materials._image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_64x64, alarm._gif.screen_size)
+        self.assertIs(gif, client.gif)
+        self.assertIs(image, client.image)
+
+    async def test_a_detected_screen_size_reaches_every_sized_module(self):
+        # GIVEN a client whose sized modules were used with a size that turns out wrong
+        self._device_answers(screen_type=6)
+        client = IDotMatrixClient(screen_size=ScreenSize.SIZE_16x16, mac_address=ADDRESS)
+        materials, alarm = client.materials, client.alarm
+
+        # WHEN the size is detected
+        await client.detect_screen_size()
+
+        # THEN all of them use the detected size
+        self.assertEqual(ScreenSize.SIZE_24x48, client.gif.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, client.image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, materials._image.screen_size)
+        self.assertEqual(ScreenSize.SIZE_24x48, alarm._gif.screen_size)
+
+    async def test_alarm_works_without_a_screen_size(self):
+        # GIVEN a client that does not know the screen size yet
+        client = IDotMatrixClient(mac_address=ADDRESS)
+
+        # WHEN an alarm is disabled, which sends no picture
+        await client.alarm.disable_alarm(slot=0, hour=7, minute=0)
+
+        # THEN it is sent
+        self.manager.send_bytes.assert_awaited()
+
+    async def test_alarm_with_a_picture_needs_the_screen_size(self):
+        # GIVEN a client that does not know the screen size yet
+        client = IDotMatrixClient(mac_address=ADDRESS)
+
+        # WHEN an alarm with a picture is set
+        # THEN it says what is missing
+        with self.assertRaisesRegex(RuntimeError, "screen size is not known"):
+            await client.alarm.set_alarm(slot=0, hour=7, minute=0, file_path=self._test_data_folder / "nope.gif")
 
     async def test_text_and_scoreboard_get_the_screen_size_once_it_is_detected(self):
         # GIVEN
@@ -249,3 +302,50 @@ class TestIDotMatrixClient(TestBase):
         client.set_auto_reconnect(True)
         self.manager.add_connection_listener.assert_called_once_with(listener)
         self.manager.set_auto_reconnect.assert_called_once_with(auto_reconnect=True)
+
+
+class TestIDotMatrixClientOnAFakeDisplay(TestBase):
+    """The client with a real `ConnectionManager` on simulated displays."""
+
+    def setUp(self):
+        self.transports = {}
+
+        def factory(address, on_disconnected):
+            transport = FakeTransport(address=address, on_disconnected=on_disconnected)
+            self.transports.setdefault(address, []).append(transport)
+            return transport
+
+        self.factory = factory
+        patcher = patch.object(ConnectionManager, "discover_devices", AsyncMock(return_value=[ADDRESS]))
+        self.discover_devices = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def create(self, **kwargs):
+        return IDotMatrixClient(
+            screen_size=ScreenSize.SIZE_32x32, transport_factory=self.factory, install_signal_handlers=False, **kwargs)
+
+    async def test_connect_without_address_searches_only_once(self):
+        # GIVEN a client without an address
+        client = self.create()
+
+        # WHEN it connects twice
+        await client.connect()
+        await client.connect()
+
+        # THEN it searched once and knows the address of the display it found
+        self.discover_devices.assert_awaited_once()
+        self.assertEqual(ADDRESS, client.mac_address)
+        self.assertEqual(1, len(self.transports[ADDRESS]))
+        self.transports[ADDRESS][0].connect.assert_awaited_once()
+
+    async def test_connect_after_a_command_searched_does_not_search_again(self):
+        # GIVEN a client without an address whose first command connected by searching
+        client = self.create()
+        await client._connection_manager.connect()  # what a command does when it finds no connection
+
+        # WHEN it connects
+        await client.connect()
+
+        # THEN it uses the display that was found
+        self.discover_devices.assert_awaited_once()
+        self.assertEqual(ADDRESS, client.mac_address)

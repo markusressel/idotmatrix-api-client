@@ -1,6 +1,12 @@
 import asyncio
+import os
+import signal
+import subprocess
+import sys
+import textwrap
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from idotmatrix.connection_manager import ConnectionListener, ConnectionManager
@@ -174,6 +180,39 @@ class TestConnectionManager(TestBase):
 
         on_connected.assert_awaited_once()
 
+    async def test_plain_function_listeners_are_called(self):
+        # GIVEN a listener with plain (not async) functions
+        under_test = self.create(address=ADDRESS)
+        calls = []
+        under_test.add_connection_listener(ConnectionListener(
+            on_connected=lambda: calls.append("connected"),
+            on_disconnected=lambda: calls.append("disconnected"),
+        ))
+
+        # WHEN connecting and losing the connection
+        await under_test.connect()
+        self.transport.lose_connection()
+        await asyncio.sleep(0)
+
+        # THEN connect() works and both functions are called
+        self.assertEqual(["connected", "disconnected"], calls)
+
+    async def test_a_failing_listener_does_not_break_connect(self):
+        # GIVEN a listener whose plain function raises
+        under_test = self.create(address=ADDRESS)
+
+        def on_connected():
+            raise RuntimeError("broken listener")
+
+        under_test.add_connection_listener(ConnectionListener(on_connected=on_connected, on_disconnected=None))
+
+        # WHEN connecting
+        with self.assertLogs("idotmatrix.connection_manager", level="ERROR"):
+            await under_test.connect()
+
+        # THEN the client is connected, the error is only logged
+        self.assertTrue(under_test.is_connected())
+
     async def test_connect_when_already_connected_does_not_notify_again(self):
         under_test = self.create(address=ADDRESS)
         on_connected = AsyncMock()
@@ -208,6 +247,36 @@ class TestConnectionManager(TestBase):
         under_test.discover_devices = AsyncMock(return_value=[])
 
         with self.assertRaises(AssertionError):
+            await under_test.connect_by_discovery()
+
+    async def test_connect_by_discovery_closes_the_connection_to_another_display(self):
+        # GIVEN a manager connected to one display
+        transports = []
+
+        def factory(address, on_disconnected):
+            transport = FakeTransport(address=address, on_disconnected=on_disconnected)
+            transports.append(transport)
+            return transport
+
+        under_test = ConnectionManager(address=ADDRESS, transport_factory=factory)
+        await under_test.connect()
+        under_test.discover_devices = AsyncMock(return_value=["AA:BB:CC:DD:EE:FF"])
+
+        # WHEN a search finds another display
+        await under_test.connect_by_discovery()
+
+        # THEN the first connection is closed, not left open
+        self.assertEqual(["AA:BB:CC:DD:EE:FF"], [t.address for t in transports if t.is_connected])
+        transports[0].disconnect.assert_awaited_once()
+
+    async def test_connect_by_discovery_without_devices_raises_a_runtime_error(self):
+        # GIVEN no display in range
+        under_test = self.create()
+        under_test.discover_devices = AsyncMock(return_value=[])
+
+        # WHEN connecting by discovery
+        # THEN a normal exception is raised (that is still an AssertionError for older code)
+        with self.assertRaises(RuntimeError):
             await under_test.connect_by_discovery()
 
     async def test_connect_by_address(self):
@@ -321,6 +390,18 @@ class TestConnectionManager(TestBase):
         await under_test.connect()
 
         self.assertEqual(b"ok", await under_test.read())
+
+    async def test_read_without_a_transport_connects_first(self):
+        # GIVEN a manager without an address, so without a transport yet
+        under_test = self.create()
+        under_test.discover_devices = AsyncMock(return_value=[ADDRESS])
+
+        # WHEN reading
+        data = await under_test.read()
+
+        # THEN it connects first, like the other methods do
+        self.assertEqual(b"ok", data)
+        self.assertTrue(under_test.is_connected())
 
     async def test_on_disconnected_notifies_listeners(self):
         under_test = self.create(address=ADDRESS)
@@ -439,6 +520,21 @@ class TestConnectionManager(TestBase):
         with patch("idotmatrix.connection_manager.BleakScanner.discover", new=AsyncMock(return_value=found)):
             self.assertEqual(["AA"], await ConnectionManager.discover_devices())
 
+    async def test_discover_devices_lists_the_strongest_signal_first(self):
+        # GIVEN three displays, the nearest (strongest signal) found last
+        from bleak import AdvertisementData
+        found = {
+            address: (MagicMock(address=address), MagicMock(spec=AdvertisementData, local_name=f"IDM-{address}", rssi=rssi))
+            for address, rssi in (("AA", -90), ("BB", -70), ("CC", -40))
+        }
+
+        # WHEN searching
+        with patch("idotmatrix.connection_manager.BleakScanner.discover", new=AsyncMock(return_value=found)):
+            devices = await ConnectionManager.discover_devices()
+
+        # THEN the strongest comes first, so connect_by_discovery takes the nearest display
+        self.assertEqual(["CC", "BB", "AA"], devices)
+
 
 class TestConnectionManagerConstruction(unittest.TestCase):
 
@@ -476,3 +572,124 @@ class TestSignalHandlers(unittest.IsolatedAsyncioTestCase):
                 transport_factory=lambda address, on_disconnected: FakeTransport(), install_signal_handlers=False)
 
         add_signal_handler.assert_not_called()
+
+
+# A program that connects a client to a simulated display and waits, then gets a signal from the test.
+SIGNAL_PROGRAM = textwrap.dedent("""
+    import asyncio
+    import sys
+
+    from idotmatrix.client import IDotMatrixClient
+    from idotmatrix.screensize import ScreenSize
+
+
+    class Transport:
+        def __init__(self, address, on_disconnected):
+            self.is_connected = False
+
+        async def connect(self):
+            self.is_connected = True
+
+        async def disconnect(self):
+            self.is_connected = False
+            print("disconnected", flush=True)
+
+        async def start_notify(self, callback):
+            pass
+
+        async def write(self, data, response):
+            pass
+
+        async def max_write_without_response_size(self):
+            return 514
+
+
+    def create(count):
+        return [IDotMatrixClient(screen_size=ScreenSize.SIZE_32x32, mac_address=f"00:11:22:33:44:5{i}",
+                                 transport_factory=Transport) for i in range(count)]
+
+
+    async def main(clients):
+        clients = clients or create(int(sys.argv[2]))
+        for client in clients:
+            await client.connect()
+        print("ready", flush=True)
+        try:
+            await asyncio.sleep(30)
+        except asyncio.CancelledError:
+            print("cancelled", flush=True)
+            raise
+        print("still running", flush=True)
+
+
+    asyncio.run(main(create(int(sys.argv[2])) if sys.argv[1] == "before" else None))
+""")
+
+
+@unittest.skipIf(sys.platform == "win32", "asyncio has no signal handlers on Windows")
+class TestSignalsStopTheProgram(unittest.TestCase):
+    """The default `install_signal_handlers=True` closes the connection, then the signal works as without it."""
+
+    def run_program(self, signum: int, created: str = "inside", clients: int = 1) -> tuple[int, list[str]]:
+        root = Path(__file__).resolve().parent.parent
+        env = dict(os.environ, PYTHONPATH=str(root))
+        process = subprocess.Popen(
+            [sys.executable, "-c", SIGNAL_PROGRAM, created, str(clients)], cwd=root, env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", process.stdout.readline().strip())
+            process.send_signal(signum)
+            try:
+                out, err = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                out, err = process.communicate()
+                self.fail(f"the program did not stop on {signal.Signals(signum).name}: {out!r} {err[-500:]!r}")
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+        return process.returncode, out.split(), err
+
+    def test_ctrl_c_closes_the_connection_and_raises_keyboard_interrupt(self):
+        # GIVEN a program that created its client inside asyncio.run
+        # WHEN it gets SIGINT (Ctrl+C)
+        returncode, out, err = self.run_program(signal.SIGINT)
+
+        # THEN the connection is closed, then main is cancelled and the program ends with KeyboardInterrupt
+        self.assertEqual(["disconnected", "cancelled"], out)
+        self.assertIn("KeyboardInterrupt", err)
+        self.assertNotEqual(0, returncode)
+
+    def test_ctrl_c_also_works_for_a_client_created_before_the_event_loop(self):
+        # GIVEN a program that created its client before asyncio.run
+        # WHEN it gets SIGINT (Ctrl+C)
+        returncode, out, err = self.run_program(signal.SIGINT, created="before")
+
+        # THEN the connection is closed and the program ends with KeyboardInterrupt
+        self.assertEqual(["disconnected", "cancelled"], out)
+        self.assertIn("KeyboardInterrupt", err)
+
+    def test_sigterm_closes_the_connection_and_ends_the_program(self):
+        # GIVEN a running program
+        # WHEN it gets SIGTERM
+        returncode, out, err = self.run_program(signal.SIGTERM)
+
+        # THEN the connection is closed and the program ends as SIGTERM ends it without a handler
+        self.assertEqual(["disconnected"], out)
+        self.assertEqual(-signal.SIGTERM, returncode)
+
+    def test_sigterm_also_works_for_a_client_created_before_the_event_loop(self):
+        returncode, out, err = self.run_program(signal.SIGTERM, created="before")
+
+        self.assertEqual(["disconnected"], out)
+        self.assertEqual(-signal.SIGTERM, returncode)
+
+    def test_every_client_closes_its_connection(self):
+        # GIVEN a program with three clients
+        # WHEN it gets SIGINT
+        returncode, out, err = self.run_program(signal.SIGINT, clients=3)
+
+        # THEN all three connections are closed
+        self.assertEqual(3, out.count("disconnected"))
+        self.assertEqual("cancelled", out[-1])

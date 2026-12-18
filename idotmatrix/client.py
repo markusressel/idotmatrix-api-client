@@ -49,12 +49,17 @@ class IDotMatrixClient:
                                          the client will attempt to discover devices.
             max_ble_packet_size (Optional[int]): Overrides the detected maximum size of a single BLE write.
                                                  Only needed if the BLE stack misreports the negotiated MTU.
+                                                 None or 0 detects it on connect.
             ble_device (Optional[BLEDevice]): The device to connect to, as found by a scanner. Instead of `mac_address`,
                                               f.e. for the scanner of Home Assistant. See `ConnectionManager.set_device`.
             transport_factory (Optional[Callable]): Creates the `Transport` that talks to the device, to connect in a
                                                     different way than `bleak` does by default. See `ConnectionManager`.
-            install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM. Turn it off if the
+            install_signal_handlers (bool): Whether to close the connection on SIGINT (Ctrl+C) and SIGTERM. The signal
+                                            then works as without it: on Ctrl+C `asyncio.run` raises
+                                            `KeyboardInterrupt`, SIGTERM ends the program. Turn it off if the
                                             application handles these signals itself (f.e. Home Assistant).
+        Raises:
+            ValueError: If `max_ble_packet_size` is negative.
         """
         self._connection_manager = ConnectionManager(
             address=mac_address,
@@ -70,6 +75,9 @@ class IDotMatrixClient:
         # created again when the screen size becomes known, see `text` and `scoreboard`
         self._text: Optional[TextModule] = None
         self._scoreboard: Optional[ScoreboardModule] = None
+        # created once and told about a new screen size, because `materials` and `alarm` use them too
+        self._gif: Optional[GifModule] = None
+        self._image: Optional[ImageModule] = None
         self.mac_address = mac_address
 
     @property
@@ -93,13 +101,33 @@ class IDotMatrixClient:
 
     @screen_size.setter
     def screen_size(self, screen_size: ScreenSize) -> None:
+        self._set_screen_size(screen_size)
+
+    def _set_screen_size(self, screen_size: Optional[ScreenSize]) -> None:
+        """Uses the size from now on, also in the modules that were created with the old one."""
         self._screen_size = screen_size
+        for module in (self._gif, self._image):
+            if module is not None:
+                module.screen_size = screen_size
+
+    def _gif_module(self) -> GifModule:
+        """The GIF module, also while the screen size is not known (its `screen_size` is None then)."""
+        if self._gif is None:
+            self._gif = GifModule(connection_manager=self._connection_manager, screen_size=self._screen_size)
+        return self._gif
+
+    def _image_module(self) -> ImageModule:
+        """The image module, also while the screen size is not known (its `screen_size` is None then)."""
+        if self._image is None:
+            self._image = ImageModule(connection_manager=self._connection_manager, screen_size=self._screen_size)
+        return self._image
 
     @cached_property
     def alarm(self) -> AlarmModule:
+        """Works without a known screen size, only an alarm with a picture needs it."""
         return AlarmModule(
             connection_manager=self._connection_manager,
-            gif=self.gif,
+            gif=self._gif_module(),
             common=self.common,
         )
 
@@ -145,12 +173,14 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
         )
 
-    @cached_property
+    @property
     def gif(self) -> GifModule:
-        return GifModule(
-            connection_manager=self._connection_manager,
-            screen_size=self.screen_size
-        )
+        """
+        Raises:
+            RuntimeError: If the screen size is not known yet.
+        """
+        _ = self.screen_size  # raises if the size is not known
+        return self._gif_module()
 
     @cached_property
     def graffiti(self) -> GraffitiModule:
@@ -158,15 +188,21 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
         )
 
-    @cached_property
+    @property
     def image(self) -> ImageModule:
-        return ImageModule(
-            connection_manager=self._connection_manager,
-            screen_size=self.screen_size
-        )
+        """
+        Raises:
+            RuntimeError: If the screen size is not known yet.
+        """
+        _ = self.screen_size  # raises if the size is not known
+        return self._image_module()
 
     @cached_property
     def materials(self) -> MaterialsModule:
+        """
+        Raises:
+            RuntimeError: If the screen size is not known yet.
+        """
         return MaterialsModule(
             connection_manager=self._connection_manager,
             gif=self.gif,
@@ -207,15 +243,30 @@ class IDotMatrixClient:
 
     async def connect(self):
         """
-        Connect to the IDotMatrix device.
+        Connects to the device.
+
+        With a `ble_device` it connects to that device, with a `mac_address` to that address. Without either, it
+        searches for devices for about 5 seconds the first time and connects to the one with the strongest signal;
+        its address is kept in `mac_address`, so later calls do not search again. If the screen size was not given,
+        it then asks the device for it, which also sets the time of the device (see `detect_screen_size`). If the
+        client is connected already, nothing is sent again, except for the question about the screen size if that is
+        still not known.
+
+        Raises:
+            DeviceNotFoundError: If the search finds no device (a `RuntimeError`, also an `AssertionError`).
+            RuntimeError: If the device does not tell the size of its screen, or has one that is not supported.
         """
+        if not self.mac_address and not self._uses_ble_device:
+            # a command may have connected by searching already
+            self.mac_address = self._connection_manager.address
         if self._uses_ble_device:
             # connecting by address would replace the BLEDevice
             await self._connection_manager.connect()
         elif self.mac_address:
             await self._connection_manager.connect_by_address(self.mac_address)
         else:
-            await self._connection_manager.connect_by_discovery()
+            # the address of the display that was found is kept, so the next connect does not search again
+            self.mac_address = await self._connection_manager.connect_by_discovery()
 
         if self._screen_size is None:
             await self.detect_screen_size()
@@ -236,7 +287,7 @@ class IDotMatrixClient:
         if info.screen_size is None:
             raise RuntimeError(
                 f"The screen type {info.screen_type} of the device is not supported, firmware {info.firmware_version}.")
-        self._screen_size = info.screen_size
+        self._set_screen_size(info.screen_size)
         return info.screen_size
 
     def set_ble_device(self, ble_device: BLEDevice) -> None:
@@ -286,7 +337,10 @@ class IDotMatrixClient:
         connection_listener: ConnectionListener,
     ):
         """
-        Add listeners for connection events.
+        Adds a listener that is told when the client connected and when the connection ended. Its `on_connected` is
+        called after every new connection (also a reconnect), its `on_disconnected` when the connection was lost or
+        closed. Both are functions without arguments, or None; async ones run as tasks of their own, see
+        `ConnectionListener`.
 
         Args:
             connection_listener (ConnectionListener): The listener to be added.

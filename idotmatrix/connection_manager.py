@@ -1,6 +1,9 @@
 import asyncio
+import inspect
 import logging
+import signal
 import time
+import weakref
 from asyncio import Task
 from collections.abc import Callable
 from typing import List, Optional, Awaitable, Any
@@ -17,14 +20,19 @@ from .util.upload_ack import UploadStatus, parse_upload_notification
 class ConnectionListener:
     def __init__(
         self,
-        on_connected: Optional[Callable[[], Awaitable[Any]]],
-        on_disconnected: Optional[Callable[[], Awaitable[Any]]],
+        on_connected: Optional[Callable[[], Awaitable[Any] | Any]],
+        on_disconnected: Optional[Callable[[], Awaitable[Any] | Any]],
     ):
         """
         Initializes the ConnectionListener with optional callbacks for connection events.
+
+        The callbacks are attributes of the listener: functions without arguments, or None. An async function runs as
+        a task of its own, so the client does not wait for it. A plain function is called right away and must not
+        block; an error it raises is logged.
+
         Args:
-            on_connected (Optional[Callable[None, Awaitable[Any]]]): Async callback function to be called when connected.
-            on_disconnected (Optional[Callable[None, Awaitable[Any]]]): Async callback function to be called when disconnected.
+            on_connected (Optional[Callable[[], Awaitable[Any] | Any]]): Called after every new connection.
+            on_disconnected (Optional[Callable[[], Awaitable[Any] | Any]]): Called when the connection was lost or closed.
         """
         self.on_connected = on_connected
         self.on_disconnected = on_disconnected
@@ -54,6 +62,13 @@ class CommandRejectedError(Exception):
     """The device rejected the arguments of a command."""
 
 
+class DeviceNotFoundError(RuntimeError, AssertionError):
+    """
+    No iDotMatrix device was found by the search. It is a `RuntimeError`; it is also an `AssertionError`, which was
+    raised before, so code that catches that keeps working.
+    """
+
+
 class ConnectionManager:
     logging = logging.getLogger(__name__)
 
@@ -70,14 +85,20 @@ class ConnectionManager:
             address (Optional[str]): The Bluetooth address (MAC) of the iDotMatrix device, f.e. "00:11:22:33:44:55".
             If no address is provided, the instance can be used to discover devices and set the address later.
             max_ble_packet_size (Optional[int]): Overrides the maximum payload size of a single write-without-response.
-            Only needed if the BLE stack misreports the negotiated MTU. By default, it is detected on connect.
+            Only needed if the BLE stack misreports the negotiated MTU. By default (None or 0), it is detected on connect.
             transport_factory (Optional[Callable[[str | BLEDevice, Callable[[], None]], Transport]]): Creates the
             `Transport` for an address (or a `BLEDevice`, see `set_device`). It gets a callback that has to be called when
             the connection was lost. By default, a `BleakTransport` is used. Use it to connect in a different way, f.e. with
             the client that Home Assistant provides, or to test code against a fake device.
-            install_signal_handlers (bool): Whether to close the connection on SIGINT and SIGTERM, which replaces the
-            handlers of these signals of the event loop. Turn it off if the application handles them itself.
+            install_signal_handlers (bool): Whether to close the connection on SIGINT (Ctrl+C) and SIGTERM. The signal
+            then works as without it: on SIGINT `asyncio.run` cancels the main task and raises `KeyboardInterrupt`,
+            SIGTERM ends the program. The handlers are added to the running event loop, when the manager is created
+            or on the first `connect`. Turn it off if the application handles these signals itself.
+        Raises:
+            ValueError: If `max_ble_packet_size` is negative.
         """
+        if max_ble_packet_size is not None and max_ble_packet_size < 0:
+            raise ValueError(f"max_ble_packet_size must not be negative (0 means detect it), got {max_ble_packet_size}.")
         self._max_ble_packet_size_override = max_ble_packet_size
         self.address: Optional[str] = None
         self._transport_factory = transport_factory or BleakTransport
@@ -108,8 +129,8 @@ class ConnectionManager:
 
         self._connection_listeners: List[ConnectionListener] = []
 
-        if install_signal_handlers:
-            self._setup_signal_handlers()
+        self._install_signal_handlers = install_signal_handlers
+        self._setup_signal_handlers()
 
     @staticmethod
     async def discover_devices() -> List[str]:
@@ -117,20 +138,22 @@ class ConnectionManager:
         Discovers iDotMatrix Bluetooth devices.
         Scans for devices with names starting with the defined BLUETOOTH_DEVICE_NAME.
         Returns:
-            List[str]: A list of Bluetooth addresses (MAC) of discovered iDotMatrix devices.
+            List[str]: A list of Bluetooth addresses (MAC) of discovered iDotMatrix devices, the strongest signal
+                (usually the nearest device) first.
         """
         ConnectionManager.logging.info("scanning for iDotMatrix bluetooth devices...")
         devices = await BleakScanner.discover(return_adv=True)
-        filtered_devices: List[str] = []
+        filtered_devices: List[tuple[str, int]] = []
         for key, (device, adv) in devices.items():
             if (
                 isinstance(adv, AdvertisementData)
                 and adv.local_name
                 and str(adv.local_name).startswith(BLUETOOTH_DEVICE_NAME)
             ):
-                ConnectionManager.logging.info(f"found device {key} with name {adv.local_name}")
-                filtered_devices.append(device.address)
-        return filtered_devices
+                ConnectionManager.logging.info(f"found device {key} with name {adv.local_name} (RSSI {adv.rssi})")
+                filtered_devices.append((device.address, adv.rssi))
+        filtered_devices.sort(key=lambda found: found[1], reverse=True)
+        return [address for address, _rssi in filtered_devices]
 
     def set_address(self, address: str) -> None:
         """
@@ -194,21 +217,24 @@ class ConnectionManager:
 
     async def connect_by_discovery(self) -> str:
         """
-        Connects to the first discovered iDotMatrix device.
-        If no devices are found, an error message is logged.
+        Searches for iDotMatrix devices for about 5 seconds and connects to the one with the strongest signal (usually
+        the nearest one).
         Returns:
             str: The address of the connected device
         Raises:
-            AssertionError: If no iDotMatrix devices are found during discovery.
+            DeviceNotFoundError: If no iDotMatrix devices are found during discovery.
         """
         devices = await self.discover_devices()
         if devices:
             device = devices[0]
+            if device != self.address and self.is_connected():
+                # the transport of the other display is replaced, so its connection has to be closed first
+                await self.disconnect()
             # connect to first device
             self.set_address(device)
             await self.connect()
             return device
-        raise AssertionError(
+        raise DeviceNotFoundError(
             "No iDotMatrix devices found. Please ensure the device is powered on, in range, and not connected to another device.")
 
     async def connect(self) -> None:
@@ -218,6 +244,7 @@ class ConnectionManager:
         Raises:
             ValueError: If the device address is not set.
         """
+        self._setup_signal_handlers()
         if not self.address:
             # discovery calls connect() again, so it must run before the (non-reentrant) lock is taken
             self.logging.warning("device address is not set, trying to connect by discovery...")
@@ -615,7 +642,12 @@ class ConnectionManager:
         return await self._transport.max_write_without_response_size()
 
     async def read(self) -> bytes:
-        if not self._transport.is_connected:
+        """
+        Reads the read characteristic of the device (`Transport.read`), and connects first if needed.
+        Returns:
+            bytes: The data.
+        """
+        if not self.is_connected():
             await self.connect()
         data = await self._transport.read()
         self.logging.info("data received")
@@ -625,7 +657,7 @@ class ConnectionManager:
         """
         Adds a connection listener to the ConnectionManager.
         Args:
-            listener (ConnectionListener): The listener to be added. It should implement the on_connected and on_disconnected methods.
+            listener (ConnectionListener): The listener to be added, see `ConnectionListener` for its functions.
         """
         self._connection_listeners.append(listener)
 
@@ -634,8 +666,22 @@ class ConnectionManager:
         Notifies all registered connection listeners that the device has been connected.
         """
         for listener in self._connection_listeners:
-            if listener.on_connected:
-                asyncio.ensure_future(listener.on_connected())
+            self._call_listener(listener.on_connected)
+
+    def _call_listener(self, callback: Optional[Callable[[], Any]]) -> None:
+        """
+        Calls a function of a connection listener. An async function runs as a task of its own, so the caller does
+        not wait for it; a plain function is called right away. An error of a plain function is only logged.
+        """
+        if callback is None:
+            return
+        try:
+            result = callback()
+        except Exception:
+            self.logging.exception("a connection listener failed")
+            return
+        if inspect.isawaitable(result):
+            asyncio.ensure_future(result)
 
     def _on_disconnected(self):
         """
@@ -657,8 +703,7 @@ class ConnectionManager:
         self._connected = False
         self._stop_heartbeat()
         for listener in self._connection_listeners:
-            if listener.on_disconnected:
-                asyncio.ensure_future(listener.on_disconnected())
+            self._call_listener(listener.on_disconnected)
 
         if self._auto_reconnect and self._is_auto_reconnect_active:
             self.logging.info("auto-reconnect is enabled, trying to reconnect...")
@@ -709,6 +754,8 @@ class ConnectionManager:
                 self.logging.warning(f"the device does not answer, closing the connection to {self.address}")
                 await self._close_dead_link()
                 return
+            # the answer proves that the device is alive, so it is not asked again before the next interval
+            self._last_activity = time.monotonic()
 
     async def _device_answers(self) -> bool:
         try:
@@ -761,32 +808,88 @@ class ConnectionManager:
         self._auto_reconnect = auto_reconnect
         self._is_auto_reconnect_active = True
 
-    def _setup_signal_handlers(self):
+    def _setup_signal_handlers(self) -> None:
         """
-        Sets up signal handlers for graceful shutdown.
-        This is useful to ensure that the connection is properly closed when the application is terminated.
+        Makes the running event loop close the connection on SIGINT and SIGTERM, see `_SignalCloser`. Called when the
+        manager is created and on every connect, because a manager created before `asyncio.run` has no loop yet.
         """
-        import signal
-        async def async_signal_handler():
-            """
-            Handles the signal to stop the slideshow gracefully.
-            """
-            await self.disconnect()
-
-        def signal_handler(signum):
-            signame = signal.Signals(signum).name
-            logging.info(f'Signal handler called with signal {signame} ({signum})')
-            asyncio.ensure_future(async_signal_handler())
-
+        if not self._install_signal_handlers:
+            return
         try:
-            loop = asyncio.get_event_loop()
-            loop.add_signal_handler(signal.SIGINT, lambda: signal_handler(signal.SIGINT))
-            loop.add_signal_handler(signal.SIGTERM, lambda: signal_handler(signal.SIGTERM))
-        except (NotImplementedError, RuntimeError) as e:
-            # NotImplementedError: add_signal_handler() isn't supported on
-            # Windows, by any event loop (Proactor or Selector).
-            # RuntimeError: no running event loop yet (e.g. ConnectionManager
-            # constructed at plain module import time, before an event loop
-            # has started).
-            logging.debug(f"signal handlers are not supported in this context, skipping: {e}")
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        closer = _signal_closers.get(loop)
+        if closer is None:
+            closer = _SignalCloser(loop)
+            _signal_closers[loop] = closer
+            closer.install()
+        closer.managers.add(self)
 
+
+# how long the connections may take to close on SIGINT or SIGTERM before the signal is handed on anyway
+SIGNAL_DISCONNECT_TIMEOUT_SECONDS = 5
+
+
+class _SignalCloser:
+    """
+    Closes the connections of all managers of one event loop on SIGINT and SIGTERM, then hands the signal to the
+    handler that was there before, so the program stops as it would without this: on SIGINT (Ctrl+C) `asyncio.run`
+    cancels the main task and raises `KeyboardInterrupt`, SIGTERM ends the program. A second signal while the
+    connections are closing is handed on at once.
+    """
+    logging = logging.getLogger(__name__)
+
+    def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
+        self._loop = loop
+        self.managers: "weakref.WeakSet[ConnectionManager]" = weakref.WeakSet()
+        self._previous: dict[int, Any] = {}
+        self._closing: Optional[Task] = None
+
+    def install(self) -> None:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            previous = signal.getsignal(signum)
+            try:
+                self._loop.add_signal_handler(signum, self._on_signal, signum)
+            except (NotImplementedError, RuntimeError, ValueError) as e:
+                # NotImplementedError: event loops on Windows have no signal handlers.
+                # RuntimeError, ValueError: not in the main thread.
+                self.logging.debug(f"signal handlers are not supported in this context, skipping: {e}")
+                return
+            self._previous[signum] = previous
+
+    def _on_signal(self, signum: int) -> None:
+        self.logging.info(f"received {signal.Signals(signum).name}, closing the connections")
+        if self._closing is not None:
+            self._hand_over(signum)
+            return
+        self._closing = self._loop.create_task(self._close_and_hand_over(signum))
+
+    async def _close_and_hand_over(self, signum: int) -> None:
+        try:
+            async with asyncio.timeout(SIGNAL_DISCONNECT_TIMEOUT_SECONDS):
+                results = await asyncio.gather(
+                    *(manager.disconnect() for manager in list(self.managers)), return_exceptions=True)
+            for result in results:
+                if isinstance(result, Exception):
+                    self.logging.warning(f"could not close a connection: {result}")
+        except TimeoutError:
+            self.logging.warning(
+                f"the connections did not close within {SIGNAL_DISCONNECT_TIMEOUT_SECONDS} seconds, stopping anyway")
+        finally:
+            self._hand_over(signum)
+
+    def _hand_over(self, signum: int) -> None:
+        """Puts the previous handlers back and raises the signal again, for them."""
+        if _signal_closers.get(self._loop) is self:
+            del _signal_closers[self._loop]
+        for handled, previous in self._previous.items():
+            self._loop.remove_signal_handler(handled)
+            if previous is not None:
+                signal.signal(handled, previous)
+        self._previous = {}
+        signal.raise_signal(signum)
+
+
+# the `_SignalCloser` of each event loop
+_signal_closers: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, _SignalCloser]" = weakref.WeakKeyDictionary()
