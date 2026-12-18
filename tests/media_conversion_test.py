@@ -235,6 +235,36 @@ class TestConversionOfVariedMedia(TestBase):
 
         self.assertEqual((255, 0, 0), tuple(pixels[0:3]))
 
+    def test_pictures_with_a_palette_are_scaled_smoothly_without_palletize(self):
+        # Pillow scales a picture of mode "P" or "1" pixel by pixel, whatever filter is asked for
+        for path in (self._image("palette"), self._image("transparent_palette"), self._image("bilevel"),
+                     self._gif("single_frame")):
+            for screen in (ScreenSize.SIZE_16x16, ScreenSize.SIZE_24x48):
+                with self.subTest(picture=path.name, screen=screen.name):
+                    # GIVEN the same picture as RGBA, which Pillow scales smoothly
+                    rgba = Path(self._tmp.name) / f"rgba_{path.stem}_{path.suffix[1:]}.png"
+                    with Image.open(path) as source:
+                        source.convert("RGBA").save(rgba)
+                    expected = convert_file(rgba, screen, png=False, background_color=(40, 40, 40)).data
+
+                    # WHEN the picture is converted without palletize
+                    converted = convert_file(path, screen, png=False, background_color=(40, 40, 40)).data
+
+                    # THEN it is scaled smoothly as well
+                    self.assertEqual(expected, converted)
+
+    def test_a_palette_picture_gets_colors_in_between_without_palletize(self):
+        # GIVEN a picture of four colors, scaled from 64 to 16 pixels
+        file = self._image("palette")
+
+        # WHEN
+        smooth = convert_file(file, ScreenSize.SIZE_16x16, png=False).data
+        pixel_by_pixel = convert_file(file, ScreenSize.SIZE_16x16, png=False, palletize=True).data
+
+        # THEN the smooth one mixes the colors, palletize keeps the four of the picture
+        self.assertGreater(len(Image.frombytes("RGB", (16, 16), smooth).getcolors(maxcolors=4096)), 4)
+        self.assertLessEqual(len(Image.frombytes("RGB", (16, 16), pixel_by_pixel).getcolors(maxcolors=4096)), 4)
+
 
 def _frames(data: bytes) -> list[Image.Image]:
     """The frames of a GIF as the display shows them, in RGB."""

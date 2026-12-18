@@ -176,6 +176,33 @@ def _grayscale_png(path: Path) -> Path:
     return path
 
 
+def _four_colors(size: int = 64) -> Image.Image:
+    """A picture with a palette of four colors in stripes of 4 pixels, like pixel art saved as a palette PNG."""
+    image = Image.new("P", (size, size))
+    image.putpalette([255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 0] + [0] * (252 * 3))
+    for x in range(size):
+        for y in range(size):
+            image.putpixel((x, y), (x // 4 + y // 4) % 4)
+    return image
+
+
+def _palette_png(path: Path) -> Path:
+    _four_colors().save(path)
+    return path
+
+
+def _transparent_palette_png(path: Path) -> Path:
+    """A palette PNG whose first color (red) is transparent."""
+    _four_colors().save(path, transparency=0)
+    return path
+
+
+def _bilevel_png(path: Path) -> Path:
+    """Black and white only, one bit for each pixel (mode "1")."""
+    Image.linear_gradient("L").convert("1").save(path)
+    return path
+
+
 GIFS: dict[str, Callable[[Path], Path]] = {
     "noisy": _noisy_gif,
     "flat": _flat_gif,
@@ -203,4 +230,7 @@ IMAGES: dict[str, Callable[[Path], Path]] = {
     "tiny": _tiny_png,
     "huge_jpg": _huge_jpg,
     "grayscale": _grayscale_png,
+    "palette": _palette_png,
+    "transparent_palette": _transparent_palette_png,
+    "bilevel": _bilevel_png,
 }
