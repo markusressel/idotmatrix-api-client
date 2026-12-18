@@ -5143,7 +5143,8 @@ The <code>data</code> of the result of <code>convert_gif_file</code> always fits
     <div class="doc doc-contents ">
 
         <p>Deletes all materials that are stored on the device. This is the command the official app
-sends when the user deletes the materials on the device (verified on a 64x64, see <code>MaterialsModule.clear</code>).</p>
+sends when the user deletes the materials on the device (verified on a 64x64, see <code>MaterialsModule.clear</code>).
+<code>MaterialsModule</code> of the same client learns that all slots are empty.</p>
 <p>Uploading a GIF the device already has is fast, because the device skips the transfer.</p>
 
 
@@ -5352,7 +5353,10 @@ Java usually deals with it as unsigned when converting to bytes.</p>
 cycles through them by itself, in the order of the slots, so after the upload no Bluetooth traffic is needed and the
 animation is not interrupted by an upload, which takes seconds for a GIF. Based on <code>DeviceMaterialChildFragment</code> of
 the official app, which deletes the slots and then sends its items one after another.</p>
-<p>The module remembers what it stored in which slot (as long as it lives), so storing again only transfers what is new.</p>
+<p>The module remembers what it stored in which slot (as long as it lives), so storing again only transfers what is new.
+The other modules of the client that write or delete slots (<code>GifModule</code> and <code>ImageModule</code> with a <code>slot</code>,
+<code>GifModule.clear_storage</code>, <code>SystemModule.delete_device_data</code>) share this memory and update it. What the official
+app or another program does to the slots is not known, see <code>verify</code> of <code>store</code>.</p>
 
 
 
@@ -5678,7 +5682,8 @@ slot destroys the item that is in it.</p>
             <td>
               <div class="doc-md-description">
                 <p>Do not trust what this module remembers about the slots, send all files again (which takes about
-0.8 s for each item the device holds). Use it if something else (the app) may have changed the slots.</p>
+0.8 s for each item the device holds) and delete all allowed slots that get no file (with
+<code>clear_unused</code>). Use it if something else (the app) may have changed the slots.</p>
               </div>
             </td>
             <td>
@@ -5696,7 +5701,8 @@ slot destroys the item that is in it.</p>
               <div class="doc-md-description">
                 <p>Called with (file number, number of files, chunks sent, chunks in total) while the files are
 transferred, the file number counting from 1. A file that is in its slot already is reported once as
-(n, count, 1, 1). Not called while a file is converted, which can take a few seconds for a GIF.</p>
+(n, count, 1, 1). Not called while a file is converted, which can take a few seconds for a GIF. An
+error in it is logged, <code>store</code> goes on.</p>
               </div>
             </td>
             <td>
@@ -5745,7 +5751,8 @@ transferred, the file number counting from 1. A file that is in its slot already
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If there are more files than slots, or a slot or the display time is invalid.</p>
+                <p>If there are more files than slots, or a slot, the display time or another option is invalid.
+Nothing is deleted or sent then.</p>
               </div>
             </td>
           </tr>
@@ -8869,7 +8876,9 @@ the ones it was set with to be safe. Untested.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Deletes the device data and resets it to defaults.</p>
+        <p>Deletes the pictures and animations in all 12 slots of the device. Nothing else is deleted or reset: this is
+the same command as <code>MaterialsModule.clear()</code> without arguments and <code>GifModule.clear_storage()</code>.
+<code>MaterialsModule</code> of the same client learns that all slots are empty.</p>
 
 
     </div>

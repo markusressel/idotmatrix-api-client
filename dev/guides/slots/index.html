@@ -1989,18 +1989,15 @@ them in the order of the list:</p>
 <p>This can send files again that were stored already: writing a slot replaces the item in it, so moving an item means
 sending it again (fast, see above).</p>
 <h2 id="when-something-else-changed-the-slots">When something else changed the slots<a class="headerlink" href="#when-something-else-changed-the-slots" title="Permanent link">&para;</a></h2>
-<p><code>client.materials</code> only knows what it stored itself. When the official app, another program, or another call changed
-the slots, pass <code>verify=True</code>: <code>store</code> then does not trust its memory of which file is in which slot, and sends every file
-again, into the allowed slots in the order of the slot numbers. Items the display holds already are fast (see
-<a href="#what-is-sent-again">What is sent again</a>).</p>
-<p><code>verify=True</code> still trusts one part of the memory, which is a bug: a slot that <code>client.materials</code> emptied itself (with
-<code>clear</code> or an earlier <code>store</code>) is still believed empty. If that slot gets no file, it is not deleted, even when
-something else filled it since, and that item keeps cycling. Delete such slots with <code>client.materials.clear(...)</code>
-first.</p>
+<p><code>client.materials</code> knows what it stored itself, and what the other calls of the same client did to the slots (see
+<a href="#store-a-single-file">Store a single file</a> and <a href="#delete-slots">Delete slots</a>). When the official app or another
+program changed the slots, pass <code>verify=True</code>: <code>store</code> then does not trust its memory of which file is in which slot,
+and sends every file again, into the allowed slots in the order of the slot numbers. Items the display holds already
+are fast (see <a href="#what-is-sent-again">What is sent again</a>).</p>
+<p>The allowed slots that get no file are deleted too (with <code>clear_unused</code>, the default), also those that
+<code>client.materials</code> believes empty, because something else may have filled them since.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">store</span><span class="p">([</span><span class="s2">"a.gif"</span><span class="p">,</span> <span class="s2">"b.png"</span><span class="p">],</span> <span class="n">slots</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">verify</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
-<p>This is also needed after the calls below that write or delete slots without <code>client.materials</code>, because they do not
-tell it.</p>
 <h2 id="store-a-single-file">Store a single file<a class="headerlink" href="#store-a-single-file" title="Permanent link">&para;</a></h2>
 <p><code>show_image_file</code> and <code>upload_gif_file</code> store a file in a slot instead of showing it, when you pass <code>slot</code>:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">slot</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">display_time</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
@@ -2008,9 +2005,9 @@ tell it.</p>
 </span></code></pre></div>
 <p><code>show_image_data</code> and <code>upload_gif_data</code> take <code>slot</code> and <code>display_time</code> as well, see
 <a href="../../configuration/conversion/#slot"><code>slot</code></a> and <a href="../../configuration/conversion/#display_time"><code>display_time</code></a>. Such a
-file replaces what is in the slot. <code>client.materials</code> does not learn about it, so pass <code>verify=True</code> to the next
-<code>store</code> that uses this slot. If <code>client.materials</code> had emptied that slot before and the next <code>store</code> gives it no file,
-<code>verify=True</code> is not enough (the bug above): the file stays and keeps cycling.</p>
+file replaces what is in the slot. <code>client.materials</code> learns that the slot holds something it does not know: the next
+<code>store</code> that uses this slot sends its file into it again, or deletes the slot if it gets no file (with
+<code>clear_unused</code>).</p>
 <p>Storing the same item in two slots makes the display show it twice in the cycle. Whether the display switches to the
 cycle at once after such an upload, or keeps showing what it showed, was not recorded.</p>
 <h2 id="follow-the-progress">Follow the progress<a class="headerlink" href="#follow-the-progress" title="Permanent link">&para;</a></h2>
@@ -2035,20 +2032,16 @@ and what an error in it does, is described at <a href="../../configuration/conve
 <p><code>clear</code> deletes the given slots (all of them without an argument) and leaves the others alone. It also remembers
 that these slots are empty now: the files that were in them no longer count as stored, so the next <code>store</code> sends
 them again instead of skipping them.</p>
-<p><code>client.gif.clear_storage()</code> and <code>client.system.delete_device_data()</code> delete all 12 slots too, but do not tell
-<code>client.materials</code>; use <code>clear</code> instead, see <a href="../screen/#delete-the-slots">Delete the slots</a>.</p>
+<p><code>client.gif.clear_storage()</code> and <code>client.system.delete_device_data()</code> delete all 12 slots too, and
+<code>client.materials</code> learns about it the same way, see <a href="../screen/#delete-the-slots">Delete the slots</a>.</p>
 <p><code>store</code> with an empty list of files does nothing and deletes nothing.</p>
 <h2 id="when-a-call-fails">When a call fails<a class="headerlink" href="#when-a-call-fails" title="Permanent link">&para;</a></h2>
-<p><code>store</code> checks <code>slots</code>, <code>display_time</code> and <code>colors</code> first and raises a <code>ValueError</code> before anything is sent. The rest
-happens in this order: each file is read (a missing file raises here, before anything is sent), the unused slots are
-deleted, then the files are sent one after another. An error of an upload stops <code>store</code> there: the files before it are
-stored, the slot of the failed one is unknown to <code>client.materials</code> (the next <code>store</code> sends it again), the files after
-it are not sent.</p>
-<p>An invalid <a href="../../configuration/conversion/#max_size_kb"><code>max_size_kb</code></a> or
-<a href="../../configuration/conversion/#background_color"><code>background_color</code></a> is not checked up front, which is a bug: the
-<code>ValueError</code> comes when the first file that uses it is converted, after the unused slots were deleted. For
-<code>max_size_kb</code> that is the first animation, so the files before it are sent already; with pictures only, an invalid
-<code>max_size_kb</code> is ignored.</p>
+<p><code>store</code> checks <code>slots</code>, <code>display_time</code>, <code>colors</code>, <a href="../../configuration/conversion/#max_size_kb"><code>max_size_kb</code></a> and
+<a href="../../configuration/conversion/#background_color"><code>background_color</code></a> first and raises a <code>ValueError</code> before anything
+is sent, also when no file uses the option (<code>max_size_kb</code> with pictures only). The rest happens in this order: each
+file is read (a missing file raises here, before anything is sent), the unused slots are deleted, then the files are
+sent one after another. An error of an upload stops <code>store</code> there: the files before it are stored, the slot of the
+failed one is unknown to <code>client.materials</code> (the next <code>store</code> sends it again), the files after it are not sent.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li>What the display does with slots, in short: <a href="../../how-it-works/#slots">Slots in How it works</a>.</li>

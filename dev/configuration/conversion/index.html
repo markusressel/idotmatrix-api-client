@@ -2073,7 +2073,7 @@ that fit the file, the others are ignored. <code>store</code> converts an animat
 picture.</p>
 <p>A method that sends checks <code>slot</code> and <code>display_time</code> first, and the conversion checks <code>colors</code>, <code>max_size_kb</code> and
 <code>background_color</code>. An invalid value raises a <code>ValueError</code> before anything is sent. <code>store</code> checks <code>slots</code>,
-<code>display_time</code> and <code>colors</code> first, but <code>background_color</code> and <code>max_size_kb</code> only later, after it emptied slots: see
+<code>display_time</code> and all conversion options first, before it empties a slot: see
 <a href="../../guides/slots/#when-a-call-fails">When a call fails</a>.</p>
 <h3 id="resize_mode">resize_mode<a class="headerlink" href="#resize_mode" title="Permanent link">&para;</a></h3>
 <p>How a file whose size differs from the screen is fitted to it, a <code>ResizeMode</code> from <code>idotmatrix.util.image_utils</code>:</p>
@@ -2304,7 +2304,7 @@ of that file. A file that is in its slot already is reported once as <code>(n, f
 </span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"file </span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">files</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">done</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> chunks"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>The function runs in the event loop, so it must be quick and must not block. An error in it is logged and the upload
-goes on (except in the call of <code>store</code> for a file that is in its slot already: that error stops <code>store</code>).</p>
+goes on.</p>
 
 
 

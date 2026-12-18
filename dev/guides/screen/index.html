@@ -2014,12 +2014,11 @@ They cannot be restored, only uploaded again.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">delete_device_data</span><span class="p">()</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">gif</span><span class="o">.</span><span class="n">clear_storage</span><span class="p">()</span>
 </span></code></pre></div>
-<p>Despite its name and its description in the code, <code>client.system.delete_device_data()</code> does not reset any setting: it
+<p>Despite its name, <code>client.system.delete_device_data()</code> does not reset any setting: it
 sends the command that deletes slots 0 to 11. <code>client.gif.clear_storage()</code> sends the same command, and so does
 <code>client.materials.clear()</code> without arguments.</p>
-<p>Prefer <code>client.materials.clear()</code>. The other two do not tell <code>client.materials</code>, which still believes the deleted
-items are stored: a following <code>store</code> of the same files skips them and leaves those slots empty. After them, pass
-<code>verify=True</code> to the next <code>store</code>. See <a href="../slots/">Slots</a>.</p>
+<p>All three tell <code>client.materials</code> that the slots are empty, so a following <code>store</code> sends its files again. See
+<a href="../slots/">Slots</a>.</p>
 <h2 id="password">Password<a class="headerlink" href="#password" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Can lock you out of the display</p>
