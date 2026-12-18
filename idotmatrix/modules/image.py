@@ -12,6 +12,7 @@ from PIL import Image as PILImage, ImageOps
 
 from idotmatrix.connection_manager import ConnectionManager
 from idotmatrix.modules import IDotMatrixModule
+from idotmatrix.modules.gif import AUTO_COLORS
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import image_utils, color_utils
 from idotmatrix.util.device_material import (
@@ -80,8 +81,9 @@ class ImageModule(IDotMatrixModule):
             resize_mode (image_utils.ResizeMode): The mode to use for resizing the image (ResizeMode.FIT, ResizeMode.FILL, ResizeMode.STRETCH).
             palletize (bool): If True, the image will be converted to a palette-based image. Usually bad for images with
                 high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.
-            background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
-                image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
         """
         background_color = color_utils.parse_color_rgb(background_color)
         # reading and converting the file takes a while, the event loop must not be blocked
@@ -104,6 +106,7 @@ class ImageModule(IDotMatrixModule):
         background_color: Tuple[int, int, int],
         colors: int = 256,
         overlay: TextOverlay | None = None,
+        nearest: bool | None = None,
     ) -> bytearray:
         """
         Loads an image from a file, resizes it to the size of the canvas,
@@ -113,9 +116,12 @@ class ImageModule(IDotMatrixModule):
             canvas_size (int | Tuple[int, int]): Size of the canvas in pixels, one number for a square canvas or
                 (width, height).
             palletize (bool): If True, the image will be converted to a palette-based image.
-            background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
+            background_color (Tuple[int, int, int]): The color of the parts of the canvas the image does not cover
+                and of transparent pixels.
             colors (int): The number of colors of the palette that `palletize` reduces the image to.
             overlay (TextOverlay, optional): A text that is drawn on top of the image.
+            nearest (bool, optional): Scale pixel by pixel (nearest neighbour) instead of smoothly (Lanczos). None
+                means the same as `palletize`.
         Returns:
             bytearray: A bytearray containing the raw pixel data of the processed image in RGB format, row by row.
         """
@@ -128,7 +134,9 @@ class ImageModule(IDotMatrixModule):
 
             # LANCZOS leads to a more pleasing result for images with high detail,
             # NEAREST is better for pixel-art images, as it preserves the pixel structure.
-            resample_mode = PILImage.Resampling.NEAREST if palletize else PILImage.Resampling.LANCZOS
+            if nearest is None:
+                nearest = palletize
+            resample_mode = PILImage.Resampling.NEAREST if nearest else PILImage.Resampling.LANCZOS
             img = image_utils.resize_image(
                 image=img,
                 canvas_size=canvas_size,
@@ -161,7 +169,7 @@ class ImageModule(IDotMatrixModule):
         png: bool = True,
         slot: int | None = None,
         display_time: int = DEFAULT_DISPLAY_TIME_SECONDS,
-        colors: int = 256,
+        colors: int | str = 256,
         overlay: TextOverlay | None = None,
         progress: Callable[[int, int], None] | None = None,
     ) -> None:
@@ -177,18 +185,22 @@ class ImageModule(IDotMatrixModule):
             resize_mode (image_utils.ResizeMode): The mode to use for resizing the image.
             palletize (bool): If True, the image will be converted to a palette-based image. Usually bad for images with
                 high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.
-            background_color (Tuple[int, int, int]): RGB color for the background, which is only visible if the input
-                image doesn't match the devices aspect ratio. Defaults to black (0, 0, 0).
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
             png (bool): If True, the image is sent as a PNG file instead of raw RGB data. That is smaller (about 25-45%
                 for photos, more for pixel-art, and a palette PNG with `palletize`), which saves a little upload time,
-                and it avoids a stray dark red pixel in the top row that the device draws after a raw upload. Tested
-                on a 64x64 device only, the official app sends raw RGB. Defaults to True.
+                and it avoids a stray dark red pixel in the top row that the 64x64 device draws after a raw upload.
+                Tried on the 64x64 and the 24x48 devices, not yet on the 16x16 and the 32x32; the official app sends
+                raw RGB. Defaults to True.
             slot (int, optional): If given (0 to 11), the image is stored in that slot of the device instead of being
                 shown right away. The device cycles through the stored items by itself, see `MaterialsModule`.
             display_time (int): Seconds the stored item stays on screen in that cycle. Only used with a slot.
-            colors (int): The number of colors of the palette (2 to 256) that `palletize` reduces the image to. The
+            colors (int | str): The number of colors of the palette (2 to 256) that `palletize` reduces the image
+                to, or "auto", which keeps 256 for a picture (it chooses for an animation, see `GifModule`). The
                 raw upload has the same size either way, with `png` fewer colors make it smaller. Less than 256 reduces
-                the colors even if `palletize` is off.
+                the colors even if `palletize` is off; the image is then still scaled smoothly, only `palletize` scales
+                it pixel by pixel.
             overlay (TextOverlay, optional): A text that is drawn on top of the image, f.e. to label it.
             progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total) while the image
                 is transferred, see `GifModule.upload_gif_file`.
@@ -208,7 +220,7 @@ class ImageModule(IDotMatrixModule):
         palletize: bool = False,
         background_color: Tuple[int, int, int] | int | str = (0, 0, 0),
         png: bool = True,
-        colors: int = 256,
+        colors: int | str = 256,
         overlay: TextOverlay | None = None,
     ) -> ConvertedMedia:
         """
@@ -219,7 +231,12 @@ class ImageModule(IDotMatrixModule):
         Raises:
             ValueError: If an argument is not valid.
         """
+        if colors == AUTO_COLORS:
+            # what "auto" chooses for an animation, a picture keeps all colors (like convert_file and store)
+            colors = 256
         validate_colors(colors)
+        # fewer colors reduce the colors, but only palletize scales pixel by pixel
+        nearest = bool(palletize)
         palletize = palletize or colors < 256
         background_color = color_utils.parse_color_rgb(background_color)
         # reading and converting the file takes a while, the event loop must not be blocked
@@ -232,6 +249,7 @@ class ImageModule(IDotMatrixModule):
             background_color=background_color,
             colors=colors,
             overlay=overlay,
+            nearest=nearest,
         )
         if png:
             pixel_data = await asyncio.to_thread(self._encode_png, pixel_data, palette=palletize, colors=colors)

@@ -45,10 +45,10 @@ class EffectModule(IDotMatrixModule):
             style = style.value
 
         if style not in range(0, 7):
-            raise ValueError("effect.setMode expects parameter style to be between 0 and 6")
+            raise ValueError(f"effect.show expects style to be between 0 and 6, got: {style!r}")
 
         if len(colors) not in range(2, 8):
-            raise ValueError("effect.setMode expects parameter rgb_values to be a list of tuples to be between 2 and 7")
+            raise ValueError(f"effect.show expects colors to be a list of 2 to 7 colors, got {len(colors)}")
 
         colors = color_utils.parse_color_rgb_list(colors)
 

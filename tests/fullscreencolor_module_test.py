@@ -62,3 +62,13 @@ class TestFullscreenColorModule(TestBase):
             data=bytearray(b'\x07\x00\x02\x02\x00\x00\xff'),
             response=True,
         )
+
+    async def test_none_is_refused(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        module = FullscreenColorModule(connection_manager=connection_manager)
+
+        # WHEN / THEN
+        with self.assertRaises(ValueError):
+            await module.show_color(None)
+        connection_manager.send_bytes.assert_not_awaited()

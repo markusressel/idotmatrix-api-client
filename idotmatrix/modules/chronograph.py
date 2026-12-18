@@ -45,6 +45,6 @@ class ChronographModule(IDotMatrixModule):
             mode (int): 0 = reset, 1 = (re)start, 2 = pause, 3 = continue after pause
         """
         if mode not in range(0, 4):
-            raise ValueError("Chronograph.setMode expects parameter mode to be between 0 and 3")
+            raise ValueError(f"chronograph mode must be between 0 and 3, got: {mode!r}")
         data: bytearray = build_command(protocol.CHRONOGRAPH, mode)
         await self._send_bytes(data=data)

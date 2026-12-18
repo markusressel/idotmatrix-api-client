@@ -90,17 +90,22 @@ In detail:
 - A tuple of three integers, red, green and blue, each from 0 to 255. A list (`[255, 128, 0]`) or floats are not
   accepted.
 - An integer from 0 to 16777215 (`0xFFFFFF`), as in `0xRRGGBB`. `True` and `False` are not accepted.
-- A string `#RRGGBB`, `#RGB` (each digit doubled, so `#f80` is `#ff8800`) or `0xRRGGBB`, in upper or lower case. The
-  `0x` itself has to be lower case, and `0x` takes no short form.
+- A string `#RRGGBB`, `#RGB` (each digit doubled, so `#f80` is `#ff8800`) or `0xRRGGBB` (also `0X`), in upper or
+  lower case. `0x` takes no short form: `"0xf80"` raises a `ValueError`, because as a number it would be `0x000f80`.
 - Any other string is read by Pillow (`PIL.ImageColor.getrgb`): one of the 148 color names of CSS (`"red"`,
   `"darkblue"`, upper or lower case), or a function like `"rgb(255, 128, 0)"`, `"rgb(100%, 50%, 0%)"`,
   `"hsl(120, 100%, 50%)"` or `"hsv(120, 100%, 100%)"`. `"rgba(255, 128, 0, 255)"` is accepted, the alpha is dropped.
-  Spaces around the string are not allowed. Pillow does not check the numbers of `rgb()` and `rgba()`:
-  `"rgb(300, 0, 0)"` passes the parser as `(300, 0, 0)`, and what happens then depends on the method (the full screen
-  color raises a `ValueError`, an effect sends 300 - 256 = 44).
+  Spaces around the string are not allowed. Each number of `rgb()` and `rgba()` has to be from 0 to 255:
+  `"rgb(300, 0, 0)"` raises a `ValueError`.
 
-Anything else raises a `ValueError` before something is sent. The display has no transparency: every pixel has a color,
-black is off.
+Anything else raises a `ValueError` before something is sent, `None` too. Only three arguments take `None`, as their
+default:
+
+- `color` of `client.clock.show`: white.
+- `text_color` of `client.text.show_text`: white. With `TextColorMode.RGB` it is required.
+- `text_bg_color` of `client.text.show_text`: no background, the text is on black.
+
+The display has no transparency: every pixel has a color, black is off.
 
 The parser is `idotmatrix.util.color_utils.parse_color_rgb`, see the
 [API reference](../reference/api/util.md#idotmatrix.util.color_utils.parse_color_rgb).

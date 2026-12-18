@@ -25,7 +25,10 @@ from idotmatrix.util.quality import DEFAULT_MAX_COLOR_ERROR, color_error, color_
 
 # like browsers do, a frame without a delay or with one of 10 ms or less is shown for 100 ms
 DEFAULT_DURATION_PER_FRAME_MS = 100
-MIN_DURATION_PER_FRAME_MS = 16
+# a GIF stores the delay in steps of 10 ms; 20 ms is the shortest one that is not read as "no delay" (see above)
+MIN_DURATION_PER_FRAME_MS = 20
+# the delay of a GIF frame has two bytes
+MAX_DURATION_PER_FRAME_MS = 655350
 
 AUTO_COLORS = "auto"
 AUTO_COLOR_STEPS = (256, 128, 64, 32, 16)
@@ -33,6 +36,17 @@ AUTO_COLOR_STEPS = (256, 128, 64, 32, 16)
 # --- Constants based on the Java code ---
 CHUNK_SIZE_4096 = 4096
 HEADER_SIZE_GIF = 16  # As per sendImageData logic in GifAgreement.java
+
+
+def validate_duration_per_frame(duration_per_frame_in_ms: int | None) -> None:
+    """Raises a ValueError for a duration per frame that a GIF cannot hold (None keeps the durations of the file)."""
+    if duration_per_frame_in_ms is None:
+        return
+    if (isinstance(duration_per_frame_in_ms, bool) or not isinstance(duration_per_frame_in_ms, int)
+            or not MIN_DURATION_PER_FRAME_MS <= duration_per_frame_in_ms <= MAX_DURATION_PER_FRAME_MS):
+        raise ValueError(
+            f"duration_per_frame_in_ms must be a whole number from {MIN_DURATION_PER_FRAME_MS} to "
+            f"{MAX_DURATION_PER_FRAME_MS}, got: {duration_per_frame_in_ms!r}")
 
 
 class GifModule(IDotMatrixModule):
@@ -72,15 +86,19 @@ class GifModule(IDotMatrixModule):
         Args:
             file_path (str): path to the image file
             resize_mode (ResizeMode): The mode to resize the image.
-            palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
-                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
-            background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
-            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every
-                frame keeps the duration it has in the GIF file (100 ms if it has none).
+            palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
+                reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
+                Defaults to True.
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
+                GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
+                duration it has in the file (100 ms if it has none or one of 10 ms or less).
             colors (int | str): The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
                 upload smaller and
                 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
-                rougher colors. Less than 256 reduces the colors even if `palletize` is off.
+                rougher colors.
             max_size_kb (int, optional): The most the converted GIF may have, which is what is transferred (a large
                 one takes 10 s or more). If it is bigger, quality is given up until it fits, in this order: frames
                 (every 2nd, 3rd, ... frame, the animation takes as long as before), then colors (down to 8). With
@@ -100,6 +118,7 @@ class GifModule(IDotMatrixModule):
         if colors != AUTO_COLORS:
             validate_colors(colors)
         validate_max_size_kb(max_size_kb)
+        validate_duration_per_frame(duration_per_frame_in_ms)
         background_color = color_utils.parse_color_rgb(background_color)
 
         # reading and converting the file takes a while, the event loop must not be blocked
@@ -143,17 +162,22 @@ class GifModule(IDotMatrixModule):
         Args:
             file_path (str): path to the image file
             resize_mode (ResizeMode): The mode to resize the image.
-            palletize (bool): Whether to convert the image to a color palette. Usually bad for images with
-                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to True.
-            background_color (Tuple[int, int, int]): RGB color to fill transparent pixels. Defaults to black (0, 0, 0).
-            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).
+            palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
+                reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
+                Defaults to True.
+            background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
+                not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, from 20 to 655350. A
+                GIF stores it in steps of 10 ms, so it is rounded down to those. If not provided, every frame keeps the
+                duration it has in the file (100 ms if it has none or one of 10 ms or less).
             slot (int, optional): If given (0 to 11), the GIF is stored in that slot of the device instead of being shown
                 right away. The device cycles through the stored items by itself, see `MaterialsModule`.
             display_time (int): Seconds the stored item stays on screen in that cycle. Only used with a slot.
             colors (int | str): The number of colors of the palette (2 to 256), or "auto". Fewer colors make the
                 upload smaller and
                 faster (16 colors are about a third of the size of 256 for a photo-like animation), at the price of
-                rougher colors. Less than 256 reduces the colors even if `palletize` is off.
+                rougher colors.
             max_size_kb (int, optional): The most the converted GIF may have, which is what is transferred (a large
                 one takes 10 s or more). If it is bigger, quality is given up until it fits, in this order: frames
                 (every 2nd, 3rd, ... frame, the animation takes as long as before), then colors (down to 8). With
@@ -170,6 +194,8 @@ class GifModule(IDotMatrixModule):
             progress (Callable[[int, int], None], optional): Called with (chunks sent, chunks in total) while the GIF
                 is transferred, each time the device has acknowledged a chunk of 4096 bytes. It is called after the
                 conversion, which can take a few seconds for a long animation.
+        Raises:
+            ValueError: If an argument is not valid.
         """
         if slot is not None:
             validate_slot(slot)
@@ -279,9 +305,10 @@ class GifModule(IDotMatrixModule):
                 - ResizeMode.FILL: Resize to fill the canvas, may crop the image.
                 - ResizeMode.STRETCH: Stretch the image to fit the canvas, may distort the image.
                 - ResizeMode.CROP: Crop the image to fit the canvas without resizing.
-            palletize (bool): Whether to convert the image to a color palette. Defaults to True.
-            background_color (Tuple[int, int, int]): Background color to fill transparent pixels.
-            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds. If not provided, every frame keeps the duration it has in the GIF file (100 ms if it has none).
+            palletize (bool): Has no effect, every frame gets a palette of at most `colors` colors.
+            background_color (Tuple[int, int, int]): The color of the parts of the canvas the frames do not cover
+                and of transparent pixels.
+            duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, see `upload_gif_file`.
             colors (int): The number of colors of the palette (2 to 256).
             max_size_kb (int, optional): The size the GIF may have at most, see `upload_gif_file`.
             overlay (TextOverlay, optional): A text that is drawn on top of every frame.
@@ -301,8 +328,9 @@ class GifModule(IDotMatrixModule):
                 # The official app sends GIFs unchanged, with all frames and the delay of each frame, and the device
                 # plays 128 frames in the original speed. How big the upload gets is up to `max_size_kb`.
                 while True:
-                    source_durations.append(img.info.get("duration"))
                     frame = img.copy()
+                    # after copy(): Pillow reads the duration of a WebP frame only when the frame is loaded
+                    source_durations.append(img.info.get("duration"))
 
                     if frame.size != canvas_size:
                         # needs to use NEAREST to to avoid color distortion
@@ -610,13 +638,16 @@ class GifModule(IDotMatrixModule):
         return crc
 
     @staticmethod
-    def _frame_durations(source_durations: List[int | None], override: int | None) -> List[int]:
+    def _frame_durations(source_durations: List[int | float | None], override: int | None) -> List[int]:
         """The duration of every frame in ms: the given one for all frames, or the delay each frame has in the file."""
         if override is not None:
             return [override] * len(source_durations)
         durations = []
         for duration in source_durations:
-            if not isinstance(duration, int) or duration <= 10:
+            # Pillow reads the durations of an animated PNG as decimals (200.0)
+            if isinstance(duration, float):
+                duration = round(duration)
+            if isinstance(duration, bool) or not isinstance(duration, int) or duration <= 10:
                 duration = DEFAULT_DURATION_PER_FRAME_MS
             durations.append(max(duration, MIN_DURATION_PER_FRAME_MS))
         return durations

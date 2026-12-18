@@ -45,9 +45,9 @@ that fit the file, the others are ignored. `store` converts an animation like `u
 `show_image_file`. `set_alarm` converts its picture like `upload_gif_file` with the defaults, also when it is a still
 picture.
 
-A method that sends checks `slot` and `display_time` first, and the conversion checks `colors`, `max_size_kb` and
-`background_color`. An invalid value raises a `ValueError` before anything is sent. `store` checks `slots`,
-`display_time` and all conversion options first, before it empties a slot: see
+A method that sends checks `slot` and `display_time` first, and the conversion checks `colors`, `max_size_kb`,
+`duration_per_frame_in_ms` and `background_color`. An invalid value raises a `ValueError` before anything is sent.
+`store` checks `slots`, `display_time` and all conversion options first, before it empties a slot: see
 [When a call fails](../guides/slots.md#when-a-call-fails).
 
 ### resize_mode
@@ -66,8 +66,8 @@ Default: `ResizeMode.FIT` in every method.
 await client.image.show_image_file("panorama.jpg", resize_mode=ResizeMode.FILL)
 ```
 
-Pictures are scaled with a smooth filter (Lanczos), which suits photos. With [`palletize`](#palletize) or fewer than
-256 [`colors`](#colors), they are scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
+Pictures are scaled with a smooth filter (Lanczos), which suits photos. With [`palletize`](#palletize), they are
+scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
 Animations are always scaled pixel by pixel; their frames are only scaled if their size differs from the screen.
 
 `DigitalPictureFrame(client, resize_mode=...)` uses one mode for all its files.
@@ -106,10 +106,12 @@ For a picture it changes three things:
   screen took 4.6 to 4.8 KB instead of 6.6 to 10 KB. A picture of smooth gradients can get larger. As raw pixels it
   has the same size either way.
 
-Fewer than 256 [`colors`](#colors) turn it on for a picture, whatever you pass.
+Fewer than 256 [`colors`](#colors) reduce the colors of a picture to a palette and send it as a PNG with a palette
+without `palletize` too. Only `palletize` scales it pixel by pixel, so a photo with `colors=64` stays smooth.
 
-For an animation it currently changes nothing, whatever its default: every frame of a GIF needs a palette, so the
-frames are reduced to [`colors`](#colors) colors with `palletize=False` too. This is a bug.
+For an animation it changes nothing, whatever its default: every frame of a GIF has a palette of at most 256
+colors, so the frames are reduced to [`colors`](#colors) colors with `palletize=False` too. The animation methods
+take it so that calls that pass it keep working.
 
 ### colors
 
@@ -130,9 +132,9 @@ uses few colors anyway, like pixel art, does not get smaller.
 takes the smallest GIF whose colors stay within [`max_color_error`](#max_color_error) of the GIF with 256 colors. If
 none does, it takes the one closest to that. [`shared_palette`](#shared_palette) is ignored then, `"auto"` chooses it.
 
-For a picture, fewer than 256 colors turn on [`palletize`](#palletize). Sent as a PNG, the picture gets smaller; sent
-as raw pixels ([`png=False`](#png)), it keeps its size. `client.image.show_image_file` and `convert_image_file` do not
-take `"auto"` (it raises a `ValueError`); `store` and `convert_file` use 256 colors for a picture then.
+For a picture, fewer than 256 colors reduce its colors like [`palletize`](#palletize) does, but it is still scaled
+smoothly. Sent as a PNG, the picture gets smaller; sent as raw pixels ([`png=False`](#png)), it keeps its size. With
+`"auto"`, a picture keeps 256 colors, in every method that takes `colors`.
 
 ### png
 
@@ -215,17 +217,14 @@ await client.gif.upload_gif_file("cat.gif", duration_per_frame_in_ms=50)
 ```
 
 A GIF stores the duration of a frame in steps of 10 ms. With `None`, each frame keeps the duration it has in the
-file, with these exceptions:
+file, also in an animated PNG or WebP file. A frame without a duration, or with one of 10 ms or less, is shown for
+100 ms, like browsers do.
 
-- A frame without a duration, or with one of 10 ms or less, is shown for 100 ms, like browsers do.
-- Every frame of an animated PNG or WEBP is shown for 100 ms too, whatever the file says: the library only takes
-  durations that Pillow reads as whole numbers, and it reads those of these formats as decimals or not at all. This
-  is a bug.
-
-A value you give is currently not checked, which is a bug: 0 and negative values are accepted. It is rounded down to
-the steps of 10 ms: 25 becomes 20 ms, 16 becomes 10 ms, and less than 10 becomes 0 ms. Give 20 or more: what the
-display does with frames of 0 or 10 ms has not been tried, and a frame of 10 ms counts as "10 ms or less" when the
-converted GIF is converted again (e.g. when you save it as a file and send that file later), and then gets 100 ms.
+A value you give has to be a whole number from 20 to 655350, else it raises a `ValueError`. It is rounded down to
+the steps of 10 ms: 25 becomes 20 ms. 20 ms is the shortest duration because a frame of 10 ms or less counts as
+"without a duration" when the converted GIF is converted again (e.g. when you save it as a file and send that file
+later), and browsers show it for 100 ms. For the same reason, a frame of an animated PNG or WebP file that is shorter
+than 20 ms (e.g. 16 ms, 60 frames per second) gets 20 ms.
 
 The digital picture frame takes it for each animation:
 

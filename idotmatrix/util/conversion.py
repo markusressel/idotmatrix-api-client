@@ -158,12 +158,12 @@ def convert_file(
         file_path: The picture or animation.
         screen_size: The screen it is for.
         resize_mode: How it is fitted to the screen.
-        palletize: Reduce it to a palette. None takes the default of the method: yes for an animation, no for a picture.
+        palletize: Pictures only: reduce it to a palette, None means no. An animation gets a palette either way.
         background_color: The color of the area the file does not cover, and of transparent pixels.
         colors: The number of colors (2 to 256). "auto" chooses for an animation; a picture keeps 256 then.
         overlay: A text that is drawn on top.
         png: Pictures only: send a PNG instead of raw RGB pixels, see `ImageModule.show_image_file`.
-        duration_per_frame_in_ms: Animations only: one duration for every frame.
+        duration_per_frame_in_ms: Animations only: one duration for every frame, from 20 to 655350 ms.
         max_size_kb: Animations only: the most the GIF may have, see `GifModule.upload_gif_file`.
         shared_palette: Animations only: one palette for all frames.
         max_color_error: Animations only: the limit for colors="auto".
@@ -171,7 +171,7 @@ def convert_file(
         ValueError: If an argument is not valid.
     """
     # imported here, the modules use this one for their estimates
-    from idotmatrix.modules.gif import AUTO_COLORS, GifModule
+    from idotmatrix.modules.gif import AUTO_COLORS, GifModule, validate_duration_per_frame
     from idotmatrix.modules.image import ImageModule
 
     width, height = screen_size.value
@@ -180,6 +180,7 @@ def convert_file(
         if colors != AUTO_COLORS:
             validate_colors(colors)
         validate_max_size_kb(max_size_kb)
+        validate_duration_per_frame(duration_per_frame_in_ms)
         data = GifModule(connection_manager=None, screen_size=screen_size)._load_gif_and_adapt_to_canvas(
             file_path=file_path, canvas_size=(width, height), resize_mode=resize_mode,
             palletize=True if palletize is None else palletize, background_color=background,
@@ -189,10 +190,11 @@ def convert_file(
 
     colors = 256 if colors == AUTO_COLORS else colors
     validate_colors(colors)
-    palletize = bool(palletize) or colors < 256
+    nearest = bool(palletize)
+    palletize = nearest or colors < 256
     pixels = ImageModule._load_image_and_adapt_to_canvas(
         file_path=file_path, canvas_size=(width, height), resize_mode=resize_mode, palletize=palletize,
-        background_color=background, colors=colors, overlay=overlay)
+        background_color=background, colors=colors, overlay=overlay, nearest=nearest)
     if png:
         pixels = ImageModule(connection_manager=None, screen_size=screen_size)._encode_png(
             pixels, palette=palletize, colors=colors)

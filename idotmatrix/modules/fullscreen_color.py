@@ -38,11 +38,11 @@ class FullscreenColorModule(IDotMatrixModule):
             b (int, optional): color blue. Defaults to 0.
         """
         if r not in range(0, 256):
-            raise ValueError("FullscreenColor.setMode expects parameter r to be between 0 and 255")
+            raise ValueError(f"show_color expects r to be between 0 and 255, got: {r!r}")
         if g not in range(0, 256):
-            raise ValueError("FullscreenColor.setMode expects parameter g to be between 0 and 255")
+            raise ValueError(f"show_color expects g to be between 0 and 255, got: {g!r}")
         if b not in range(0, 256):
-            raise ValueError("FullscreenColor.setMode expects parameter b to be between 0 and 255")
+            raise ValueError(f"show_color expects b to be between 0 and 255, got: {b!r}")
 
         data = self._create_payload(
             r=r, g=g, b=b

@@ -8,7 +8,8 @@ from PIL import Image
 from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.screensize import ScreenSize
-from idotmatrix.util.image_utils import ResizeMode, palette_table_size, validate_colors
+from idotmatrix.util.conversion import convert_file
+from idotmatrix.util.image_utils import ResizeMode, palette_table_size, palettize, validate_colors
 from tests import TestBase
 from tests.gif_module_test import _table_size
 from tests.media_fixtures import GIFS, IMAGES
@@ -98,6 +99,27 @@ class TestConversionOfVariedMedia(TestBase):
             got.append(result.info["duration"])
         self.assertEqual(delays, got)
 
+    def test_animated_png_and_webp_keep_their_frame_durations(self):
+        # Pillow reads the durations of an APNG as decimals and those of a WebP only when the frame is loaded
+        frames = [Image.new("RGB", (64, 64), (i * 80, 0, 255 - i * 80)) for i in range(3)]
+        module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+        for extension in ("png", "webp", "gif"):
+            with self.subTest(format=extension):
+                # GIVEN an animation with frames of 200, 300 and 400 ms
+                path = Path(self._tmp.name) / f"durations.{extension}"
+                frames[0].save(path, save_all=True, append_images=frames[1:], duration=[200, 300, 400], loop=0)
+
+                # WHEN
+                data = module._load_gif_and_adapt_to_canvas(file_path=path, canvas_size=64, resize_mode=ResizeMode.FIT)
+
+                # THEN every frame keeps its duration
+                result = Image.open(io.BytesIO(data))
+                got = []
+                for frame in range(result.n_frames):
+                    result.seek(frame)
+                    got.append(result.info["duration"])
+                self.assertEqual([200, 300, 400], got)
+
     def test_a_given_duration_is_used_for_all_frames(self):
         module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
 
@@ -111,8 +133,44 @@ class TestConversionOfVariedMedia(TestBase):
             self.assertEqual(250, result.info["duration"])
 
     def test_frame_durations(self):
-        self.assertEqual([100, 100, 16, 130], GifModule._frame_durations([None, 0, 12, 130], None))
+        self.assertEqual([100, 100, 20, 130], GifModule._frame_durations([None, 0, 12, 130], None))
         self.assertEqual([70, 70], GifModule._frame_durations([None, 130], 70))
+
+    def test_short_frames_get_the_shortest_duration_a_gif_plays(self):
+        # GIVEN an animated PNG of 60 frames per second (16 ms per frame)
+        path = Path(self._tmp.name) / "fast.png"
+        frames = [Image.new("RGB", (64, 64), (i * 80, 0, 0)) for i in range(3)]
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=16, loop=0)
+        module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+
+        # WHEN
+        data = module._load_gif_and_adapt_to_canvas(file_path=path, canvas_size=64, resize_mode=ResizeMode.FIT)
+
+        # THEN the GIF has 20 ms: 10 ms would be read as "no duration" (100 ms) when it is converted again
+        result = Image.open(io.BytesIO(data))
+        self.assertEqual(20, result.info["duration"])
+        self.assertEqual([20, 20, 20], GifModule._frame_durations([result.info["duration"]] * 3, None))
+
+    async def test_invalid_durations_are_refused(self):
+        connection_manager = AsyncMock()
+        gif = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_64x64)
+        path = self._gif(next(iter(GIFS)))
+        for value in (0, -5, 5, 10, 19, 655360, 25.5, "100", True):
+            with self.subTest(value=value):
+                # WHEN / THEN
+                with self.assertRaises(ValueError):
+                    await gif.upload_gif_file(path, duration_per_frame_in_ms=value)
+                with self.assertRaises(ValueError):
+                    convert_file(path, ScreenSize.SIZE_64x64, duration_per_frame_in_ms=value)
+        connection_manager.send_packets.assert_not_awaited()
+
+    async def test_valid_durations_are_kept(self):
+        gif = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+        for value in (20, 655350):
+            with self.subTest(value=value):
+                converted = await gif.convert_gif_file(self._gif(next(iter(GIFS))), duration_per_frame_in_ms=value)
+
+                self.assertEqual(value, Image.open(io.BytesIO(converted.data)).info["duration"])
 
     def test_thinning_out_keeps_the_duration_of_the_loop(self):
         frames = list(range(7))
@@ -123,6 +181,22 @@ class TestConversionOfVariedMedia(TestBase):
         self.assertEqual([0, 3, 6], kept)
         self.assertEqual([60, 150, 70], kept_durations)
         self.assertEqual(sum(durations), sum(kept_durations))
+
+    def test_palletize_does_not_change_an_animation(self):
+        # every frame of a GIF needs a palette of at most 256 colors, so there is nothing palletize=False could keep
+        for name in GIFS:
+            with self.subTest(gif=name):
+                module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+
+                # WHEN
+                results = [
+                    module._load_gif_and_adapt_to_canvas(
+                        file_path=self._gif(name), canvas_size=64, resize_mode=ResizeMode.FIT, palletize=palletize)
+                    for palletize in (True, False)
+                ]
+
+                # THEN
+                self.assertEqual(results[0], results[1])
 
     def test_a_gif_without_palette_reduction_is_valid_too(self):
         for name in GIFS:
@@ -226,6 +300,34 @@ class TestColors(TestBase):
             await image.show_image_file(self.picture, colors=300)
 
         connection_manager.send_packets.assert_not_awaited()
+
+    async def test_fewer_colors_keep_the_smooth_scaling_of_a_picture(self):
+        # GIVEN a photo scaled smoothly with all colors, then reduced to 64 colors
+        image = ImageModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+        smooth = await image.convert_image_file(self.picture, png=False)
+        expected = palettize(Image.frombytes("RGB", (64, 64), smooth.data), colors=64).convert("RGB").tobytes()
+
+        # WHEN it is converted with 64 colors, without palletize
+        converted = await image.convert_image_file(self.picture, png=False, colors=64)
+        from_convert_file = convert_file(self.picture, ScreenSize.SIZE_64x64, png=False, colors=64)
+
+        # THEN it is scaled smoothly as well, not pixel by pixel
+        self.assertEqual(expected, converted.data)
+        self.assertEqual(expected, from_convert_file.data)
+
+    async def test_auto_colors_keep_all_colors_of_a_picture(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        image = ImageModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_64x64)
+
+        # WHEN
+        auto = await image.convert_image_file(self.picture, colors="auto")
+        await image.show_image_file(self.picture, colors="auto")
+
+        # THEN like convert_file and store: a picture keeps 256 colors
+        self.assertEqual((await image.convert_image_file(self.picture)).data, auto.data)
+        self.assertEqual(convert_file(self.picture, ScreenSize.SIZE_64x64, colors="auto").data, auto.data)
+        connection_manager.send_packets.assert_awaited()
 
     def test_fewer_colors_reduce_the_colors_of_an_image(self):
         for colors in (2, 8, 64):

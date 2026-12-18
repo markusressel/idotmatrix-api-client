@@ -44,8 +44,7 @@ only if asked to), and turns it into the format that is sent:
 
 - A picture (one frame, e.g. a JPEG or PNG) becomes a PNG of the size of the screen.
 - An animation (several frames, a GIF, an animated PNG or WEBP) becomes a GIF of the size of the screen. The frames
-  of a GIF keep their durations; those of an animated PNG or WEBP are shown for 100 ms each, see
-  [`duration_per_frame_in_ms`](configuration/conversion.md#duration_per_frame_in_ms).
+  keep their durations, see [`duration_per_frame_in_ms`](configuration/conversion.md#duration_per_frame_in_ms).
 
 Sending the result is the upload. You can convert a file without a display, to see what would be sent:
 
