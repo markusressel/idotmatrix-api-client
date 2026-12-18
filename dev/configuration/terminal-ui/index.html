@@ -1968,10 +1968,12 @@ file with bars where the terminal UI cuts it off.</dd>
 <dd><code>png</code> sends a picture as a PNG file, <code>raw</code> as raw RGB data. Only for pictures shown with <code>enter</code>: pictures in the
 slots are always sent as PNG, animations as GIF.</dd>
 <dt>Reduce to a palette</dt>
-<dd><code>auto</code> reduces animations to a palette and leaves pictures as they are, like the library. <code>on</code> reduces pictures
-too. <code>off</code> leaves pictures as they are, but animations get a palette anyway (a GIF needs one), so for them
-<code>off</code> changes nothing. When Colors is set to a number below 256, a picture is reduced to a palette whatever this
-option says.</dd>
+<dd>Also decides how a file is scaled: with a palette pixel by pixel, which keeps the hard edges of pixel art,
+without one smoothly, which suits photos. <code>auto</code> does that for animations and leaves pictures as they are, like
+the library. <code>on</code> reduces pictures too and scales them pixel by pixel. <code>off</code> scales animations smoothly as well;
+they still get a palette (a GIF needs one), and the GIF of pixel art can get several times as large. When Colors
+is set to a number below 256, a picture is reduced to a palette whatever this option says, but still scaled
+smoothly unless this option is <code>on</code>.</dd>
 <dt>One palette for all frames</dt>
 <dd>Gives every frame of an animation the same colors. That avoids colors that flicker from frame to frame, but can
 show bands in gradients. Only for animations.</dd>
