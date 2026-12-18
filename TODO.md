@@ -106,7 +106,7 @@ Baseline was 25 tests, 44% line coverage. Order: tests first (bug tests written 
 - [ ] Check behind an ESPHome Bluetooth proxy whether writing every upload packet with response (like the app) ends the upload timeouts and the reboots on the first upload after a reconnect (0.2.2, pacing only, did not). Measure the upload time with BlueZ too
 - [ ] Look at the effect styles 1, 2 and 6 on a device, and the stripe width of the diagonal right rainbow (0, 3, 4 and 5 are known); the TUI preview of those is a guess, and the width of the diagonal stripes is too (the vertical ones are 4 pixels wide)
 - [ ] The mirroring modes of the drawing (`GraffitiModule`, byte after the command: 1 to 4 in the app, 0 = no mirroring): find out what each one does and support them
-- [ ] `SystemModule.get_device_location`: the app encrypts the request with AES in a native library (`csh.tiro.cc.aes`), the key and mode are not known, so it does not work yet
+- [ ] Ask the display for its location, like the app: the app encrypts the request with AES in a native library (`csh.tiro.cc.aes`), the key and mode are not known, so the library has no method for it
 - [x] Send a GIF of the cloud gallery itself with `upload_gif_data`: #24105 and #23998 played on the 64x64 like in a
   browser (2026-12-10)
 - [ ] Gallery GIFs (as they are, and converted with delta frames) on a 16x16 and a 32x32

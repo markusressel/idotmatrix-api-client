@@ -441,7 +441,7 @@ Two different mechanisms exist in the official app.
    loudness as `06 00 00 02 <level 1-7> <variant>` (the "image" scenes), or an array of 28 frequency levels for the
    bar scenes (`VisualizerUtil.getSendWave`). Sent once, `06 00 00 02 <level> 01` just shows a still frame of the animation
    (**verified**: 1 shows a sitting figure, 2 a frog-like face). `send_image_rythm` sends one such packet. The bar scenes are
-   not implemented.
+   not implemented, and the library has no method that streams the sound of the computer.
 
 Effect styles (looked at on a 64x64): `GRADIENT_HORIZONTAL_RAINBOW` (0) draws smooth horizontal stripes that move down,
 `VERTICAL_RAINBOW` (3) hard vertical stripes (4 pixels wide) that move to the right, `DIAGONAL_RIGHT_RAINBOW` (4) hard stripes without
@@ -487,9 +487,9 @@ we may use to hammer the server. Scripts should pause between requests.
 
 - `set_joint` (`05 00 0c 80 <mode>`): not used by the app. (`set_mic_type` is understood, see
   [Music sync](#music-sync).)
-- `get_device_location` needs an AES step that the app does in a native library (`csh.tiro.cc.aes`) (**app**). The
-  library encrypts the request with Fernet and a new random key instead, which the device cannot decrypt, so the method
-  warns on every call.
+- The location request needs an AES step that the app does in a native library (`csh.tiro.cc.aes`), whose key and
+  mode are not known (**app**). The plain request was taken over from the original library as `06 4c 4f 43 41 54 45`
+  (`\x06LOCATE`) padded with zeros to 16 bytes (**claim**). The library has no method for it.
 - The password flow: `set_password` exists (`08 00 04 02 01 <3 bytes>`). A protected device is unlocked with a verify
   command according to the app (see Device info), nobody tried it.
 - Firmware update (OTA) over `ae00`: encrypted, not a goal for now.

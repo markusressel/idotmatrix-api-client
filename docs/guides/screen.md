@@ -170,14 +170,12 @@ happens on the display afterwards was not tried:
 
 ## Commands that are not understood
 
-Three methods send commands whose effect nobody knows yet. They exist because they were found in the official app or
+Two methods send commands whose effect nobody knows yet. They exist because they were found in the official app or
 in [python3-idotmatrix-library](https://github.com/derkalle4/python3-idotmatrix-library), the project this one was
 forked from:
 
 - `client.common.set_speed(speed)`: the display does not answer it, and the official app does not use it.
 - `client.common.set_joint(mode)`: the display does not answer it either.
-- `client.system.get_device_location()`: the official app encrypts this request in a way that is not known, so what
-  the method sends cannot work. Every call issues a Python `UserWarning` that says so.
 
 They are listed in the [API reference](../reference/api/modules.md#idotmatrix.modules.common.CommonModule) with the
-other methods of `CommonModule` and `SystemModule`.
+other methods of `CommonModule`.

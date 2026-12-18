@@ -56,7 +56,7 @@ There is no command that leaves the music sync: show something else, for example
 
 `client.music_sync.stop_rythm()` exists, but it does not leave the music sync (tried on a 64x64). It sends a loudness
 of 0, see [Sound from the computer](#sound-from-the-computer). `stop_rythm` and `send_image_rythm` are spelled
-`rythm` in the code, without the first h, and `send_rhythm` with it; these are their real names.
+`rythm` in the code, without the first h; these are their real names.
 
 ## Sound from the computer
 
@@ -69,11 +69,6 @@ about every 60 ms. The library does not do this. What exists:
   other frames. The animation only moves when the values are sent over and over. Whether the display has to be in
   another mode first was not recorded. The client accepts 0 to 255 and raises a `ValueError` for other values.
 - The bar scenes of the official app, which send 28 frequency levels, are not supported.
-
-!!! warning "`send_rhythm` sends raw bytes"
-    `client.music_sync.send_rhythm(mode, byteArray)` does not build a command: it ignores `mode` and sends `byteArray`
-    to the display exactly as given. What the display does with bytes that are not a command it knows is not known. Use it
-    only with bytes you know. Every call issues a Python `UserWarning` that says so.
 
 All methods are listed in the
 [API reference](../reference/api/modules.md#idotmatrix.modules.music_sync.MusicSyncModule).

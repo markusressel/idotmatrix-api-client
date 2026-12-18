@@ -1,5 +1,4 @@
 import logging
-import warnings
 
 from idotmatrix import protocol
 from idotmatrix.modules import IDotMatrixModule
@@ -49,29 +48,6 @@ class MusicSyncModule(IDotMatrixModule):
         if not 0 <= value1 <= 255:
             raise ValueError(f"send_image_rythm expects value1 to be between 0 and 255, got: {value1!r}")
         data = build_command(protocol.IMAGE_RHYTHM, value1, 1)
-        await self._send_bytes(data=data)
-
-    async def send_rhythm(
-        self, mode: int, byteArray: bytearray
-    ):
-        """
-        Sends `byteArray` to the device exactly as it is given: no command is built around it, and `mode` is ignored.
-        What the device does with bytes that are not a command it knows is not known. Use it only with bytes you
-        know, f.e. a command you built yourself. Every call issues a `UserWarning` that says so.
-
-        In the iDotMatrix Android App, MicrophoneActivity.java sends the sound of the phone's microphone to the
-        device. That is not implemented here: the device has a microphone of its own, see `set_mic_type`.
-
-        Args:
-            mode (int): Ignored.
-            byteArray (bytearray): The bytes to send, as they are.
-        """
-        warnings.warn(
-            "send_rhythm sends the bytes of byteArray as they are, without a command around them, and ignores mode",
-            UserWarning,
-            stacklevel=2,
-        )
-        data = byteArray
         await self._send_bytes(data=data)
 
     async def stop_rythm(self):
