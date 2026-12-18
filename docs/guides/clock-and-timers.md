@@ -96,7 +96,7 @@ await client.countdown.start(minutes=5, seconds=30)
 await asyncio.sleep(10)
 await client.countdown.pause()
 await asyncio.sleep(5)
-await client.countdown.restart()
+await client.countdown.resume()
 await asyncio.sleep(10)
 await client.countdown.stop()
 ```
@@ -107,10 +107,13 @@ the longest countdown is 59:59. Other values raise a `ValueError`.
 The other methods take no arguments:
 
 - `pause()` pauses the countdown.
-- `restart()` sends the "restart" command with 0 minutes and 0 seconds. The client does not remember the time that
-  `start` was given, so it does not send it again. Whether the display then starts from the time of the last `start`
-  is not tested.
+- `resume()` continues a paused countdown. `restart()` does the same: despite its name, the official app sends this
+  command when its start button is pressed after a pause.
 - `stop()` switches the countdown off. What the display shows after that was not recorded.
+
+The client remembers the time of the last `start` (5:30 in the example) and sends it with `pause()` and `resume()`,
+as the official app does. `stop()` makes it forget the time. Without a `start` before, `pause()` and `resume()` send
+0 minutes and 0 seconds.
 
 The countdown works on the 24x48 (tried by its owner), and the 64x64 accepts its commands.
 

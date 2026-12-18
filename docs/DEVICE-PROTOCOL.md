@@ -54,6 +54,12 @@ Known quirks:
 - The 24x48 only runs in landscape: it comes with a stand for that, and the firmware draws 48 wide and 24 high. All
   built-in clock styles, the countdown and all seven effects work on it (**verified** by its owner). The chronograph,
   fullscreen color, alarm and drawing were not tried on it.
+- Countdown, `07 00 08 80 <mode> <minutes> <seconds>`: the official app (`CountDownActivity.onViewClicked`) sends mode 1
+  with the set minutes and seconds to start, mode 2 with the same minutes and seconds to pause, and mode 3 with them
+  when its start button is pressed after a pause (resume). Its reset button sends mode 0 with 0, 0 and clears the set
+  time. (**app**) `CountdownModule` does the same since it remembers the time of the last `start`; before, it sent
+  0, 0 with pause and resume. Whether the display needs the time with pause and resume, or ignores it, was not tried
+  on a display.
 
 ## Acknowledgements on `fa03`
 
