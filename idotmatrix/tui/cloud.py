@@ -12,6 +12,7 @@ from textual.widgets import DataTable, OptionList, Static
 from textual.widgets.option_list import Option
 
 from idotmatrix.tui import convert
+from idotmatrix.tui.dialogs import ConfirmDialog
 from idotmatrix.tui.mediatable import MediaRow, MediaTable, format_upload
 from idotmatrix.tui.pages import PageScreen
 from idotmatrix.tui.preview import Fitted, PixelPreviewWidget, PreviewWidget
@@ -24,6 +25,7 @@ logging = logging.getLogger(__name__)
 PREVIEW_DELAY_SECONDS = 0.15
 # how often the countdown until the next request to the server is updated
 COUNTDOWN_STEP_SECONDS = 0.1
+GENERIC_TITLE = "All"  # the one category of a display the gallery has no lists for
 
 
 class CloudTable(MediaTable):
@@ -83,11 +85,11 @@ class CloudScreen(PageScreen):
         self._fetching_key: tuple[str, int, int, int] | None = None
         self._preview_timer = None
         self._previewed: int | None = None
-        self._converted: dict[tuple[int, str], int] = {}  # the bytes to send of an animation, by the options
+        self._converted: dict[tuple[int, tuple], int] = {}  # the bytes to send of an animation, by the options
 
     def content(self) -> ComposeResult:
         with Horizontal(id="cloud"):
-            categories = OptionList(*[Option(title, id=name) for name, title in CATEGORIES], id="categories")
+            categories = OptionList(*[Option(title, id=name) for name, title in self._categories()], id="categories")
             categories.border_title = "Gallery"
             yield categories
             with Vertical(id="right"):
@@ -109,7 +111,27 @@ class CloudScreen(PageScreen):
         self.query_one("#categories", OptionList).highlighted = 0
         self.query_one("#items", CloudTable).focus()
 
+    def _categories(self) -> tuple[tuple[str, str], ...]:
+        """The categories, by name and title. A size without lists of its own has one generic list for all of them."""
+        if self._display_size in cloud_gallery.LIST_SIZES:
+            return CATEGORIES
+        return ((CATEGORIES[0][0], GENERIC_TITLE),)
+
+    def _update_categories(self) -> None:
+        """Shows the categories of the size of the display, which is known once a display is connected."""
+        categories = self.query_one("#categories", OptionList)
+        wanted = self._categories()
+        shown = tuple((categories.get_option_at_index(i).id, str(categories.get_option_at_index(i).prompt))
+                      for i in range(categories.option_count))
+        if shown == wanted:
+            return
+        self._current_category, self._page_number, self._listing = wanted[0][0], 1, None
+        categories.clear_options()
+        categories.add_options([Option(title, id=name) for name, title in wanted])
+        categories.highlighted = 0
+
     def on_screen_resume(self) -> None:
+        self._update_categories()
         if self._listing is None and not self._fetching:
             self._load()
         self._play_preview(True)
@@ -179,7 +201,8 @@ class CloudScreen(PageScreen):
         items = self.query_one("#items", CloudTable)
         row = items.cursor_row if keep_cursor else 0
         items.fill([self._row(item) for item in result.items])
-        title = next((title for name, title in CATEGORIES if name == self._current_category), self._current_category)
+        title = next((title for name, title in self._categories() if name == self._current_category),
+                     self._current_category)
         items.border_title = f"{title}  page {result.page}/{result.total_pages}  ({result.total_count})"
         if result.items:
             items.move_cursor(row=min(row, len(result.items) - 1))
@@ -202,7 +225,7 @@ class CloudScreen(PageScreen):
         if self._as_is(path, data):
             seconds = convert.upload_seconds(len(data))
         else:
-            converted = self._converted.get((item.file_id, self.app.session.options.summary()))
+            converted = self._converted.get((item.file_id, self.app.session.options.key))
             seconds = None if converted is None else convert.upload_seconds(converted)
         return MediaRow(key=str(item.file_id), name=item.file_name, size=len(data), upload_seconds=seconds)
 
@@ -226,7 +249,7 @@ class CloudScreen(PageScreen):
     def _cache_folder(self):
         """Where downloads are kept: below the size of the display and the category, f.e. `cloud/64x64/Daily`."""
         width, height = self._display_size
-        title = next((title for name, title in CATEGORIES if name == self._current_category), "other")
+        title = next((title for name, title in self._categories() if name == self._current_category), "other")
         return self.app.config_dir / "cloud" / f"{width}x{height}" / title
 
     def _as_is(self, path: Path, data: bytes) -> bool:
@@ -298,7 +321,7 @@ class CloudScreen(PageScreen):
     def _show_preview(self, item: CloudItem, preview) -> None:
         if item.file_id != self._previewed:
             return
-        self._converted[(item.file_id, self.app.session.options.summary())] = preview.size_bytes
+        self._converted[(item.file_id, self.app.session.options.key)] = preview.size_bytes
         self._refresh_row(item)
         try:
             self.query_one("#cloud-preview").show_frames(preview.frames, preview.durations)
@@ -392,6 +415,17 @@ class CloudScreen(PageScreen):
                 app.notify(str(e), severity="error", timeout=10)
                 return
             target = app.folder / item.file_name
+            if target.exists():
+                def confirmed(replace) -> None:
+                    if replace:
+                        self.run_worker(copy(path, target), name="cloud-save", group="cloud-save")
+
+                app.push_screen(ConfirmDialog("Replace", f"{target.name} is already in {target.parent}. Replace it?"),
+                                confirmed)
+                return
+            await copy(path, target)
+
+        async def copy(path, target) -> None:
             try:
                 await asyncio.to_thread(shutil.copyfile, path, target)
             except OSError as e:
@@ -399,6 +433,8 @@ class CloudScreen(PageScreen):
                 return
             self._schedule_preview()
             self._refresh_row(item)
+            if target.parent == app.folder:
+                app.reload()  # the files page lists it
             app.notify(f"Saved {target}")
 
         self.run_worker(save(), name="cloud-save", group="cloud-save")

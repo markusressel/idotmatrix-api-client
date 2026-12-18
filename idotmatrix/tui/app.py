@@ -117,7 +117,7 @@ class IDotMatrixApp(App):
         Binding("slash,ctrl+f", "filter", "Filter"),
         Binding("g", "goto", "Go to"),
         Binding("escape", "escape", "Cancel"),
-        Binding("colon", "command_palette", "Commands", show=False),
+        Binding("colon,ctrl+p", "command_palette", "Commands", show=False),
         Binding("q", "quit", "Quit"),
         Binding("f1", "page('files')", "Files", show=False),
         Binding("f2", "page('controls')", "Controls", show=False),
@@ -150,7 +150,7 @@ class IDotMatrixApp(App):
         self._session_path = session_path
         self.session = Session.load(session_path)
         if address:
-            self.session.address = address
+            self.session.try_address(address)
         start = folder or (Path(self.session.folder) if self.session.folder else Path.cwd())
         self.folder = start if start.is_dir() else Path.cwd()
         self._client_factory = client_factory
@@ -161,7 +161,7 @@ class IDotMatrixApp(App):
         self.text_filter = ""
         self._busy: Worker | None = None
         self._preview_timer = None
-        self._upload_bytes: dict[tuple[str, float, str], int] = {}  # what a file is to send, by its options
+        self._upload_bytes: dict[tuple[str, float, tuple], int] = {}  # what a file is to send, by its options
         self._activity: tuple[str, int | None, int | None] = ("", None, None)
         self._previewed: Path | None = None
         self._preview: Preview | None = None
@@ -246,6 +246,9 @@ class IDotMatrixApp(App):
             self._preview_timer.stop()
         self.session.folder = str(self.folder)
         self.session.save(self._session_path)
+        draw = self._installed_pages.get("draw")
+        if draw is not None:  # quitting on the Draw page does not leave it
+            draw.save_canvas()
         if self.client is not None:
             try:
                 await self.client.disconnect()
@@ -397,9 +400,9 @@ class IDotMatrixApp(App):
     def _mark(self, path: Path) -> str:
         return "✓" if path in self.marked else ""
 
-    def _upload_key(self, path: Path) -> tuple[str, float, str] | None:
+    def _upload_key(self, path: Path) -> tuple[str, float, tuple] | None:
         try:
-            return str(path), path.stat().st_mtime, self.session.options.summary()
+            return str(path), path.stat().st_mtime, self.session.options.key
         except OSError:
             return None
 
@@ -547,7 +550,17 @@ class IDotMatrixApp(App):
     def _filter_submitted(self) -> None:
         self.main_screen.query_one("#files", DataTable).focus()
 
+    def cancel_running(self) -> bool:
+        """Cancels the running operation on the display (an upload, f.e.). Returns whether one was running."""
+        if self._busy is None:
+            return False
+        self._busy.cancel()
+        return True
+
     def action_escape(self) -> None:
+        if self.screen is not self.main_screen:  # the filter and the marks belong to the files page
+            self.cancel_running()
+            return
         field = self.main_screen.query_one("#filter", Input)
         if field.has_class("visible"):
             field.value = ""
@@ -734,7 +747,7 @@ class IDotMatrixApp(App):
             self._device_names.update(screen.names)
             if address is None or (address == connected):
                 return
-            self.session.address = address
+            self.session.try_address(address)
             self.action_reconnect()
 
         self.push_screen(screen, chosen)
@@ -888,10 +901,10 @@ class IDotMatrixApp(App):
     def set_brightness(self, value: int) -> None:
         """Dims or brightens the display, once the value stopped changing for a moment."""
         value = min(max(value, MIN_BRIGHTNESS), MAX_BRIGHTNESS)
-        self.session.brightness = value
-        self.session.save(self._session_path)
-        self._refresh_device_bars()
-        self.quick("brightness", lambda: self.client.common.set_brightness(value))
+        if self.quick("brightness", lambda: self.client.common.set_brightness(value)):
+            self.session.brightness = value
+            self.session.save(self._session_path)
+        self._refresh_device_bars()  # a bar that was dragged without a connection goes back
 
     def action_dim(self, step: int) -> None:
         self.set_brightness(self.session.brightness + step)
@@ -914,17 +927,19 @@ class IDotMatrixApp(App):
     def brightness(self) -> int:
         return self.session.brightness
 
-    def quick(self, key: str, operation: Callable[[], object]) -> None:
+    def quick(self, key: str, operation: Callable[[], object]) -> bool:
         """
         Runs a small command on the display without the activity bar, f.e. for a slider that is dragged: only the
-        latest operation of a key is sent, and it waits while an upload runs.
+        latest operation of a key is sent, and it waits while an upload runs. Returns False when it is refused
+        because no display is connected.
         """
         if self.connection != "connected" or self.client is None:
             self.show_message("Not connected, press r to try again", "warning")
-            return
+            return False
         self._quick_pending[key] = operation
         if self._quick_worker is None or self._quick_worker.is_finished:
             self._quick_worker = self.run_worker(self._quick_loop(), group="quick")
+        return True
 
     async def _quick_loop(self) -> None:
         while self._quick_pending:

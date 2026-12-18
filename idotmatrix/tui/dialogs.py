@@ -1,8 +1,10 @@
 import os
+import re
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, SelectionList, Select, Switch
@@ -114,7 +116,9 @@ class OptionsDialog(Dialog):
 
     def result(self) -> Options:
         max_size = self.query_one("#max_size", Input).value.strip()
-        if max_size and int(max_size) < 1:
+        if max_size and whole_number(max_size) is None:
+            raise ValueError("The largest GIF has to be a whole number of KB")
+        if max_size and whole_number(max_size) < 1:
             raise ValueError("The largest GIF has to be at least 1 KB")
         try:
             max_error = float(self.query_one("#max_error", Input).value)
@@ -133,7 +137,7 @@ class OptionsDialog(Dialog):
             raise ValueError("Enter the text of the label")
         return Options(
             colors=self.query_one("#colors", Select).value,
-            max_size_kb=int(max_size) if max_size else None,
+            max_size_kb=whole_number(max_size) if max_size else None,
             resize_mode=self.query_one("#resize", Select).value,
             label=label,
             label_text=label_text,
@@ -144,6 +148,15 @@ class OptionsDialog(Dialog):
             max_color_error=max_error,
             background=background,
         )
+
+
+class SlotList(SelectionList[int]):
+    """The slots of the dialog: space ticks or unticks a slot, enter is OK, like in the other fields."""
+
+    BINDINGS = [Binding("enter", "ok", "OK", show=False)]
+
+    def action_ok(self) -> None:
+        self.screen.accept()
 
 
 class SlideshowDialog(Dialog):
@@ -157,8 +170,9 @@ class SlideshowDialog(Dialog):
         self.title_text = f"Store {count} file{'s' if count != 1 else ''} in slots"
 
     def fields(self) -> ComposeResult:
-        yield Label("Slots the device may use (the others are not touched)", classes="field")
-        yield SelectionList[int](*[Selection(f"slot {slot}", slot, slot in self._slots) for slot in SLOTS], id="slots")
+        yield Label("Slots the display may use: ticked slots that get no file are emptied, the others are not "
+                    "touched", classes="field")
+        yield SlotList(*[Selection(f"slot {slot}", slot, slot in self._slots) for slot in SLOTS], id="slots")
         yield Label("Seconds each item stays on screen", classes="field")
         yield Input(str(self._display_time), id="time", type="integer", compact=True)
 
@@ -168,10 +182,10 @@ class SlideshowDialog(Dialog):
             raise ValueError("Select at least one slot")
         if len(slots) < self._count:
             raise ValueError(f"{self._count} files do not fit into {len(slots)} slots")
-        text = self.query_one("#time", Input).value.strip()
-        if not text or not 1 <= int(text) <= MAX_DISPLAY_TIME_SECONDS:
+        seconds = whole_number(self.query_one("#time", Input).value)
+        if seconds is None or not 1 <= seconds <= MAX_DISPLAY_TIME_SECONDS:
             raise ValueError(f"The time has to be between 1 and {MAX_DISPLAY_TIME_SECONDS} seconds")
-        return slots, int(text)
+        return slots, seconds
 
 
 class NumberDialog(Dialog):
@@ -188,10 +202,16 @@ class NumberDialog(Dialog):
         yield Input(str(self._value), id="number", type="integer", compact=True)
 
     def result(self) -> int:
-        text = self.query_one("#number", Input).value.strip()
-        if not text or not self._low <= int(text) <= self._high:
+        number = whole_number(self.query_one("#number", Input).value)
+        if number is None or not self._low <= number <= self._high:
             raise ValueError(f"Enter a number from {self._low} to {self._high}")
-        return int(text)
+        return number
+
+
+def whole_number(text: str) -> int | None:
+    """The number in a field of type "integer", or None: the field also lets a sign alone, or `1_`, through."""
+    text = text.strip()
+    return int(text) if re.fullmatch(r"[+-]?[0-9]+", text) else None
 
 
 def parse_path(text: str, base: Path) -> Path:

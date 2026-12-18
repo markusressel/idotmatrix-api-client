@@ -286,7 +286,10 @@ class DrawScreen(PageScreen):
 
     def on_screen_resume(self) -> None:
         if self.canvas.size != self.app.canvas_size:  # another display than the canvas was made for
+            drawing = self.canvas.to_image()
             self.canvas = PixelCanvas(self.app.canvas_size)
+            self.canvas.load(drawing)  # scaled, like a saved drawing of another size
+            self.canvas.take_dirty()
             self._widget.canvas = self.canvas
             self._widget.cursor = (self.canvas.width // 2, self.canvas.height // 2)
             self._widget.reset()
@@ -421,6 +424,10 @@ class DrawScreen(PageScreen):
         self._changed()
 
     def action_cancel(self) -> None:
+        """Cancels a line or box; without one, the running operation on the display."""
+        if self.tool is None and self._widget.anchor is None:
+            self.app.cancel_running()
+            return
         self.tool = None
         self._widget.anchor = None
         self._changed()
@@ -510,7 +517,7 @@ class DrawScreen(PageScreen):
         def chosen(text: str | None) -> None:
             if text is None:
                 return
-            path = Path(text).expanduser()
+            path = self.app.folder / Path(text).expanduser()  # a relative path starts at the folder, like `o`
             path = path if path.suffix else path.with_suffix(".png")
             try:
                 self.canvas.to_image().save(path)

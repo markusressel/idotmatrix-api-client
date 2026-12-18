@@ -24,7 +24,7 @@ have no footer.
 | `f7` | Screen off or on (hidden) |
 | `d` | The list of displays |
 | `r` | Connect to the display again (not on the Cloud page, the Scoreboard or the list of displays, which use `r` themselves) |
-| `:` | Command palette: the commands by name, the theme (hidden) |
+| `:`, `ctrl+p` | Command palette: the commands by name, the theme (hidden) |
 | `q`, `ctrl+q` | Quit |
 | `tab`, `shift+tab` | Focus the next or previous part of the page |
 
@@ -52,8 +52,9 @@ The page keys do nothing while a dialog or the list of displays is open.
 In the filter field: typing filters, `↑` `↓` `pgup` `pgdn` move the cursor of the list, `enter` goes back to the
 list, `backspace` in the empty field and `esc` close the filter.
 
-On the Cloud page, `esc` does the same as here, see [Cloud page](#cloud-page). On the Controls and Draw pages, `esc`
-has a meaning of its own, and an upload can't be cancelled there.
+On the other pages, `esc` cancels the running upload and leaves the filter and the marks of the files page as they
+are. On the Controls and Draw pages it does that only when it has nothing else to do there, see
+[Controls page](#controls-page) and [Draw page](#draw-page).
 
 ### List of displays
 
@@ -70,10 +71,10 @@ has a meaning of its own, and an upload can't be cancelled there.
 
 | Key | What it does |
 |---|---|
-| `enter` | In a text field: OK. On a button: press it. In the slot list: see `space` |
+| `enter` | In a text field and in the slot list: OK. On a button: press it |
 | `esc` | Cancel |
 | `tab`, `shift+tab` | Next or previous field |
-| `space`, `enter` | In the slot list of "Store in slots": tick or untick a slot |
+| `space` | In the slot list of "Store in slots": tick or untick a slot |
 
 ### Controls page
 
@@ -81,7 +82,7 @@ has a meaning of its own, and an upload can't be cancelled there.
 |---|---|
 | `↑`, `↓` | In the list: choose a feature. In a form: next or previous field or row of buttons (hidden) |
 | `→` | In the list: go into the form (hidden) |
-| `esc` | Back to the list ("List") |
+| `esc` | In a form: back to the list ("List"). In the list: cancel the running upload |
 | `enter` | In the list: go into the form. In a form: run the first button ("Apply"); on a button: press it |
 | `ctrl+j`, `ctrl+enter` | Run the first button (hidden) |
 | `←`, `→` | On a button: the previous or next button of the row (hidden) |
@@ -122,7 +123,7 @@ The Scoreboard:
 | `f` | Fill the area of one color around the cursor |
 | `l` | Line: the first press sets one end, the second draws to the cursor |
 | `b` | Box: the first press sets one corner, the second draws the outline to the cursor |
-| `esc` | Cancel a line or box (hidden) |
+| `esc` | Cancel a line or box; without one, cancel the running upload (hidden) |
 | `p` | Pick the color under the cursor |
 | `c` | Enter any color |
 | `1` … `9`, `0` | Colors 1 to 10 of the palette (hidden) |
@@ -137,20 +138,16 @@ The Scoreboard:
 
 ### Cloud page
 
-!!! warning "`esc` on the Cloud page drops your marks"
-    With no upload running, `esc` on the Cloud page unmarks every file you marked on the files page, also those of
-    other folders, without a message.
-
 | Key | What it does |
 |---|---|
 | `↑`, `↓` | Choose a category or an animation (hidden) |
 | `←`, `→` | Go to the categories or to the animations (hidden) |
 | `enter` | In the categories: go to the animations. In the animations: show it on the display (hidden) |
-| `s` | Save the animation into the folder of the files page |
+| `s` | Save the animation into the folder of the files page; asks before it replaces a file |
 | `n`, `p` | Next or previous page of the list |
 | `pgdn`, `pgup` | Next or previous page, in the list of animations (hidden) |
 | `r` | Load the list again (hidden) |
-| `esc` | Acts on the files page, as `esc` there: closes the filter of the files page if it is open, else cancels the running upload, else unmarks all marked files of the files page ("Cancel") |
+| `esc` | Cancel the running upload ("Cancel") |
 
 
 ### Mouse
@@ -195,8 +192,9 @@ All files are in `$XDG_CONFIG_HOME/idotmatrix-tui/` when that variable is set an
 | File | What it is |
 |---|---|
 | `session.json` | What the terminal UI remembers between runs, see [Session file](../configuration/terminal-ui.md#session-file) |
-| `canvas.png` | The drawing of the pixel editor, written when you leave the Draw page, read when the page opens the first time |
-| `cloud/<width>x<height>/<category>/cloud-<id>.<format>` | Animations downloaded from the cloud gallery, by screen size (width x height: `48x24` for the 24x48) and category (`Daily`, `Holidays`, `Emoji`, `Creative`, `Business`). A `.part` file next to one is a download that is being written |
+| `session.json.broken` | A copy of a session file the terminal UI couldn't read, made before the defaults are saved over it |
+| `canvas.png` | The drawing of the pixel editor, written when you leave the Draw page and when the terminal UI quits, read when the page opens the first time |
+| `cloud/<width>x<height>/<category>/cloud-<id>.<format>` | Animations downloaded from the cloud gallery, by screen size (width x height: `48x24` for the 24x48) and category (`Daily`, `Holidays`, `Emoji`, `Creative`, `Business`; `All` for the 24x48, which has one generic list). A `.part` file next to one is a download that is being written |
 | `tui.log`, `tui.log.1` | The log. At 1 MB it moves to `tui.log.1` (the one before is deleted) and a new one starts. Its path is printed (`log: ...`) before the screen of the terminal UI opens; you see it again after quitting |
 
 The terminal UI also writes where you tell it to: `w` on the Draw page saves a PNG (default `drawing.png` in the

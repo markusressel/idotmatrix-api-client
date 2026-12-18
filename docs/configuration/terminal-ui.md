@@ -24,11 +24,10 @@ idotmatrix-tui ~/Pictures/pixel-art --address AA:BB:CC:DD:EE:FF
 `--address ADDRESS`
 :   The Bluetooth address of the display to connect to. Default: the display of the last run. Without `--address` and
     without a display of the last run, the list of displays opens and searches. If the connection fails, the list of
-    displays opens as well. The address given here is remembered as the display to connect to in the next runs, even
-    when the connection fails. Only once a connection works is the display added to the list of displays (`d`). A
-    mistyped address therefore stays the default and can't be forgotten with `f`: pick the right display in the list
-    of displays (`d`, or `--choose`), or start once with the right `--address`. With `--choose`, the list of displays
-    opens anyway and the given address is only remembered.
+    displays opens as well. Once a connection to the address works, the display is added to the list of displays (`d`)
+    and becomes the display to connect to in the next runs. An address that never connects, a typo for example, is
+    not remembered: the next run connects to the display of the last run again. With `--choose`, the list of displays
+    opens anyway and the given address is not used.
 
 `--choose`
 :   Opens the list of displays at the start instead of connecting to the last display, to pick another one.
@@ -88,11 +87,12 @@ JSON key in parentheses):
 - the color of the pixel editor (`draw_color`, default `#ff0000`);
 - the theme (`theme`, default `nord`), chosen with "Theme" in the command palette (`:`).
 
-!!! warning "A broken session file is replaced: keep a copy before you edit it"
+!!! warning "A broken session file is replaced by the defaults"
     If the file is not readable JSON or not a JSON object, or `options` or `slots` has a type the terminal UI can't
     read (`options` a text, `slots` a number, for example), the terminal UI ignores the whole file, starts with the
-    defaults and writes a warning to the log. It writes the defaults over the file the next time it saves (at the
-    latest when it quits), so the file you edited is gone.
+    defaults and writes a warning to the log. It copies the broken file to `session.json.broken` next to it (over an
+    older copy of that name) and writes the defaults over `session.json` the next time it saves (at the latest when
+    it quits). Fix the copy and put it back while the terminal UI is closed.
 
 You can edit it while the terminal UI is closed (it writes the file again when it quits). It looks like this
 (shortened):
@@ -117,7 +117,7 @@ You can edit it while the terminal UI is closed (it writes the file again when i
 
 A value that doesn't fit (an unknown value of an option, a
 brightness below 5 or above 100, a display time outside 1 to 65535, a background or a
-color of the pixel editor that is not a color) falls back to its
+color of the pixel editor that is not a color, a `label_text` that is not a text) falls back to its
 default, the rest is kept. Unknown names of options are dropped. A slot outside 0 to 11 is left out of the list of
 slots; when none is left, all 12 are used.
 
@@ -137,7 +137,7 @@ file, and the preview converts the file again.
 |---|---|---|---|---|
 | Colors | `auto`, `256`, `128`, `64`, `32`, `16` | `auto` | [`colors`](conversion.md#colors) | `colors`: the same, as text (`"64"`) |
 | Largest GIF in KB | a whole number from 1, or empty | empty (no limit) | [`max_size_kb`](conversion.md#max_size_kb) | `max_size_kb`: a number, or `null` |
-| Scale | `fit`, `fill`, `stretch`, `crop` | `fill` | [`resize_mode`](conversion.md#resize_mode) | `resize_mode`: the same |
+| Scale | `fit`, `fill`, `stretch` | `fill` | [`resize_mode`](conversion.md#resize_mode) | `resize_mode`: the same |
 | Pictures are sent as | `png`, `raw` | `png` | [`png`](conversion.md#png) | `image_format`: the same |
 | Reduce to a palette | `auto`, `on`, `off` | `auto` | [`palletize`](conversion.md#palletize) | `palette`: the same |
 | One palette for all frames | on, off | off | [`shared_palette`](conversion.md#shared_palette) | `shared_palette`: `true`, `false` |
@@ -154,10 +154,6 @@ Largest GIF in KB
 :   The most a converted animation may have. Frames are dropped first (only every second, third, fourth, sixth or
     eighth frame is kept), then colors (down to 8), until it fits. If it never fits, the smallest try is sent. Only
     for animations.
-
-!!! warning "Scale `crop` doesn't work"
-    `crop` is in the list of Scale, but no conversion knows it: with it, the preview, every upload and every storing
-    in slots fail with the message `'CROP'`. Choose one of the other three.
 
 Scale
 :   How a file that doesn't have the shape of the screen is fitted: `fit` shows all of it with bars (in the

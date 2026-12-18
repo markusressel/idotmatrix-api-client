@@ -369,7 +369,7 @@ class ColorField(Field, can_focus=False):
 
 
 class ColorListField(Field):
-    """A list of colors: Left and Right pick one, Enter or a click opens the color wheel, + adds one, - removes it."""
+    """A list of colors: Left and Right pick one, Space or a click opens the color wheel, + adds one, - removes it."""
 
     BINDINGS = [
         Binding("left", "move(-1)", show=False),

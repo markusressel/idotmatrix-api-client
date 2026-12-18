@@ -193,8 +193,9 @@ FEATURES = (
         ),
     ),
     Feature(
-        "scoreboard", "Scoreboard", "Two counters, 0 to 999, sent as you count. Up and Down count, Left and Right "
-                                    "pick the side, or click and use the wheel. The right mouse button resets a counter.",
+        "scoreboard", "Scoreboard", "Two counters, 0 to 999 (99 on the 24x48), sent as you count. Up and Down count, "
+                                    "Left and Right pick the side, or click and use the wheel. The right mouse button "
+                                    "resets a counter.",
         fields=(Field("first", "Home", "int", 0, low=0, high=999), Field("second", "Guest", "int", 0, low=0, high=999)),
         live=True,
         form=ScoreboardForm,
@@ -228,8 +229,9 @@ FEATURES = (
             Action("Info", _info, icon="ⓘ", group="Time and information"),
             Action("Reset", _reset, "warning", "Reset the display and its internals? It can fix issues that appear "
                                                 "over time.", icon="⚠", group="Danger zone"),
-            Action("Delete data", _delete_data, "error", "Delete the data of the display and reset it to defaults? "
-                                                         "The stored pictures are gone.", icon="✖", group="Danger zone"),
+            Action("Delete data", _delete_data, "error", "Delete the pictures and animations in all 12 slots of the "
+                                                         "display? Nothing else is deleted.", icon="✖",
+                   group="Danger zone"),
         ),
     ),
 )

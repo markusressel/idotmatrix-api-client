@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import shutil
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -13,7 +14,7 @@ from idotmatrix.util.overlay import POSITIONS, TextOverlay
 logging = logging.getLogger(__name__)
 
 COLOR_CHOICES = ("auto", "256", "128", "64", "32", "16")
-RESIZE_CHOICES = ("fit", "fill", "stretch", "crop")
+RESIZE_CHOICES = tuple(mode.value for mode in ResizeMode)
 LABEL_CHOICES = ("none", "name", "text")
 FORMAT_CHOICES = ("png", "raw")
 PALETTE_CHOICES = ("auto", "on", "off")
@@ -47,6 +48,8 @@ class Options:
             self.resize_mode = "fill"
         if self.label not in LABEL_CHOICES:
             self.label = "none"
+        if not isinstance(self.label_text, str):
+            self.label_text = ""
         if self.label_position not in POSITIONS:
             self.label_position = "bottom-left"
         if not isinstance(self.max_size_kb, int) or isinstance(self.max_size_kb, bool) or self.max_size_kb < 1:
@@ -90,6 +93,11 @@ class Options:
             return TextOverlay(self.label_text, position=self.label_position)
         return None
 
+    @property
+    def key(self) -> tuple:
+        """All options, to tell results of the conversion with other options apart (`summary` leaves some out)."""
+        return tuple(asdict(self).values())
+
     def summary(self) -> str:
         parts = [f"colors {self.colors}", f"{self.resize_mode}"]
         if self.max_size_kb:
@@ -130,6 +138,18 @@ class Session:
     controls: dict[str, dict] = field(default_factory=dict)
     draw_color: str = "#ff0000"
 
+    def __post_init__(self):
+        # an address that is tried, but did not connect yet, is not saved: the one before it is
+        self._untried_fallback: str | None = None
+        self._trying = False
+
+    def try_address(self, address: str) -> None:
+        """Makes `address` the display to connect to; it is saved for the next runs once a connection to it worked."""
+        if not self._trying:
+            self._untried_fallback = self.address
+            self._trying = True
+        self.address = address
+
     def remember_selection(self, folder: str | Path, name: str, index: int) -> None:
         key = str(folder)
         self.selections.pop(key, None)
@@ -150,11 +170,14 @@ class Session:
         known.name = name or known.name
         known.last_connected = time.time() if now is None else now
         self.address = address
+        self._trying = False
 
     def forget(self, address: str) -> None:
         self.devices = [device for device in self.devices if device.address != address]
         if self.address == address:
             self.address = None
+        if self._untried_fallback == address:
+            self._untried_fallback = None
 
     def device(self, address: str | None) -> KnownDevice | None:
         return next((device for device in self.devices if device.address == address), None)
@@ -188,14 +211,21 @@ class Session:
         except FileNotFoundError:
             return cls()
         except (OSError, ValueError, TypeError, AttributeError) as e:
-            logging.warning(f"ignoring the session file {path}: {e}")
+            # the defaults are saved over it later: keep what may have been edited by hand
+            backup = path.with_name(path.name + ".broken")
+            try:
+                shutil.copyfile(path, backup)
+                logging.warning(f"ignoring the session file {path}, a copy is in {backup}: {e}")
+            except OSError:
+                logging.warning(f"ignoring the session file {path}: {e}")
             return cls()
 
     def save(self, path: Path | None = None) -> None:
         path = path or self.default_path()
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(asdict(self), indent=2))
+            saved = asdict(self) | ({"address": self._untried_fallback} if self._trying else {})
+            path.write_text(json.dumps(saved, indent=2))
         except OSError as e:
             logging.warning(f"could not save the session to {path}: {e}")
 

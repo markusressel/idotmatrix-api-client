@@ -23,8 +23,8 @@ WIDE_PIXEL_ASPECT = 3.0
 
 def cell_aspect() -> float:
     """
-    Height of a terminal cell divided by its width. Asked from the terminal (if it reports its size in pixels),
-    or taken from `IDOTMATRIX_TUI_CELL_ASPECT`, or 2.0.
+    Height of a terminal cell divided by its width: `IDOTMATRIX_TUI_CELL_ASPECT` if it is set and from 1 to 4 (it
+    wins over the terminal), else asked from the terminal (if it reports its size in pixels), else 2.0.
     """
     try:
         value = float(os.environ.get("IDOTMATRIX_TUI_CELL_ASPECT", ""))

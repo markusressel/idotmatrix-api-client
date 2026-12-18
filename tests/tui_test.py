@@ -20,7 +20,7 @@ except ImportError:
 from idotmatrix.tui import convert
 from idotmatrix.tui.files import files_in, list_folder, natural_key
 from idotmatrix.tui.scanner import Found
-from idotmatrix.tui.settings import KnownDevice, Options, Session
+from idotmatrix.tui.settings import RESIZE_CHOICES, KnownDevice, Options, Session
 
 
 def _make_pictures(folder: Path) -> None:
@@ -53,6 +53,31 @@ class TestSettings(TestBase):
             path.write_text("{ not json")
             self.assertEqual(Session(), Session.load(path))
 
+    def test_a_broken_session_is_kept_as_a_copy_before_it_is_replaced(self):
+        with TemporaryDirectory() as tmp:
+            # GIVEN a session file that was broken by hand
+            path = Path(tmp) / "session.json"
+            path.write_text('{ "folder": "/x", }')
+
+            # WHEN it is loaded and the defaults are saved over it
+            Session.load(path).save(path)
+
+            # THEN what was edited is still there, next to it
+            self.assertEqual('{ "folder": "/x", }', (Path(tmp) / "session.json.broken").read_text())
+
+    def test_a_label_text_that_is_not_a_text_is_dropped(self):
+        with TemporaryDirectory() as tmp:
+            # GIVEN a session file with a number as the text of the label
+            path = Path(tmp) / "session.json"
+            path.write_text(json.dumps({"options": {"label": "text", "label_text": 5}}))
+
+            # WHEN it is loaded and a file gets its label
+            options = Session.load(path).options
+
+            # THEN the text is empty, so there is no label, and nothing fails
+            self.assertEqual("", options.label_text)
+            self.assertIsNone(options.overlay_for("pic.gif"))
+
     def test_invalid_values_in_the_session_are_replaced(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "session.json"
@@ -77,6 +102,24 @@ class TestSettings(TestBase):
         self.assertEqual("pic", options.overlay_for("/some/pic.gif").text)
         self.assertIsNone(Options().overlay_for("pic.gif"))
         self.assertEqual("hello", Options(label="text", label_text="hello").overlay_for("pic.gif").text)
+
+    def test_every_scale_of_the_options_dialog_converts(self):
+        for choice in RESIZE_CHOICES:
+            with self.subTest(choice):
+                # GIVEN a scale that the options dialog offers
+                options = Options(resize_mode=choice)
+
+                # WHEN it is turned into the argument of the conversion
+                # THEN the library knows it
+                self.assertEqual(choice, options.resize.value)
+
+    def test_a_scale_the_conversion_does_not_know_falls_back_to_fill(self):
+        # GIVEN a session file of an older version with the scale "crop"
+        # WHEN it is read
+        options = Options(resize_mode="crop")
+
+        # THEN the default is used
+        self.assertEqual("fill", options.resize_mode)
 
 
 class TestFiles(TestBase):
@@ -369,6 +412,24 @@ class TestApp(AppHelpers, TestBase):
             self.assertEqual("failed", app.connection)
             client.image.show_image_file.assert_not_awaited()
 
+    async def test_the_brightness_is_kept_when_it_cannot_be_sent(self):
+        client = FakeClient(fail=True)
+        app = self._app(client)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("escape")  # closes the list of displays that a failed connection opens
+            await pilot.pause()
+            self.assertEqual("failed", app.connection)
+
+            # WHEN the brightness is lowered without a connection
+            await pilot.press("f5")
+            await pilot.pause()
+
+            # THEN nothing is sent, and the value of the last run stays
+            client.common.set_brightness.assert_not_awaited()
+            self.assertEqual(100, app.brightness)
+        self.assertEqual(100, Session.load(self.session_path).brightness)
+
     async def test_enter_shows_a_picture_on_the_display(self):
         app = self._app()
         async with app.run_test(size=(120, 40)) as pilot:
@@ -470,6 +531,56 @@ class TestApp(AppHelpers, TestBase):
 
             overlay = self.client.materials.store.await_args.kwargs["overlay"]
             self.assertEqual("b2", overlay("/x/b2.png").text)
+
+    async def test_enter_in_the_slot_list_stores_and_space_ticks(self):
+        app = self._app()
+        app.session.slots = [0, 1, 2, 3]
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("space", "space")  # a.gif and b2.png
+            await pilot.press("s")
+            await pilot.pause()
+            self.assertEqual("slots", app.screen.focused.id)
+
+            # WHEN space unticks the first slot and enter is pressed in the list
+            await pilot.press("space", "enter")
+            await self._settle(pilot)
+
+            # THEN the files are stored in the slots that are still ticked
+            self.assertEqual([1, 2, 3], self.client.materials.store.await_args.kwargs["slots"])
+
+    async def test_a_sign_alone_in_a_number_field_is_explained(self):
+        for key, field, message in (("s", "#time", "The time has to be between 1 and 65535 seconds"),
+                                    ("o", "#max_size", "The largest GIF has to be a whole number of KB")):
+            with self.subTest(field=field):
+                app = self._app()
+                async with app.run_test(size=(120, 40)) as pilot:
+                    await self._settle(pilot)
+                    await pilot.press(key)
+                    await pilot.pause()
+
+                    # GIVEN a number field that holds only a sign, which the field lets through
+                    app.screen.query_one(field).value = "-"
+
+                    # WHEN OK is pressed
+                    await pilot.click("#ok")
+                    await pilot.pause()
+
+                    # THEN the dialog explains it in words, not with the error of Python
+                    self.assertEqual(message, str(app.screen.query_one("#error").render()))
+
+    async def test_the_slot_dialog_says_that_ticked_slots_without_a_file_are_emptied(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            # WHEN the dialog of s opens
+            await pilot.press("s")
+            await pilot.pause()
+
+            # THEN it warns that it empties the ticked slots that get no file
+            labels = " ".join(str(label.render()) for label in app.screen.query("Label"))
+            self.assertIn("ticked slots that get no file are emptied", labels)
 
     async def test_more_files_than_slots_is_refused_in_the_dialog(self):
         app = self._app()
@@ -694,6 +805,21 @@ class TestDevices(AppHelpers, TestBase):
             await self._scanned(pilot, app)
 
             self.assertEqual("DevicesScreen", type(app.screen).__name__)
+
+    async def test_an_address_that_never_connected_does_not_become_the_default(self):
+        # GIVEN a display that worked in the last run
+        session = Session()
+        session.remember("AA:01", "IDM-1", now=1.0)
+        session.save(self.session_path)
+        # and a mistyped address on the command line
+        app = self._app(client=FakeClient(fail=True), address="AA:0X", scanner=FakeScanner())
+        async with app.run_test(size=(120, 40)) as pilot:
+            # WHEN the connection fails and the terminal UI quits
+            await self._scanned(pilot, app)
+            self.assertEqual("failed", app.connection)
+
+        # THEN the next run connects to the display of the last run again
+        self.assertEqual("AA:01", Session.load(self.session_path).address)
 
     async def test_choose_opens_the_list_instead_of_connecting(self):
         app = self._app(address="AA:01", scanner=FakeScanner(), choose_device=True)

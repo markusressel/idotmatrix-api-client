@@ -102,6 +102,24 @@ class TestFeatures(TestBase):
             with self.subTest(feature=feature.id):
                 feature.check(feature.defaults())
 
+    def test_delete_data_asks_about_what_it_deletes(self):
+        # GIVEN the button "Delete data" of the Device form, which deletes the 12 slots and nothing else
+        device = next(feature for feature in FEATURES if feature.id == "device")
+        delete = next(action for action in device.actions if action.label == "Delete data")
+
+        # WHEN its question is read
+        # THEN it speaks of the slots and promises no reset
+        self.assertIn("slots", delete.confirm)
+        self.assertNotIn("reset", delete.confirm.lower())
+
+    def test_the_help_of_the_scoreboard_tells_the_limit_of_the_24x48(self):
+        # GIVEN the scoreboard, whose form stops at 99 on the 24x48
+        scoreboard = next(feature for feature in FEATURES if feature.id == "scoreboard")
+
+        # WHEN its help is read
+        # THEN it does not promise 999 on every display
+        self.assertIn("99 on the 24x48", scoreboard.help)
+
     def test_saved_values_are_used_if_they_still_fit(self):
         feature = Feature("f", "F", "", fields=(Field("n", "N", "int", 5, low=0, high=9),
                                                 Field("c", "C", "choice", 1, choices=(("a", 1), ("b", 2)))))
@@ -198,6 +216,21 @@ class TestPages(AppHelpers, TestBase):
             await pilot.press("f1")
             self.assertIs(app.main_screen, app.screen)
 
+    async def test_ctrl_p_and_the_colon_open_the_command_palette(self):
+        from textual.command import CommandPalette
+        for key in ("ctrl+p", "colon"):
+            with self.subTest(key=key):
+                app = self._app()
+                async with app.run_test(size=(120, 40)) as pilot:
+                    await self._settle(pilot)
+
+                    # WHEN
+                    await pilot.press(key)
+                    await pilot.pause()
+
+                    # THEN
+                    self.assertIsInstance(app.screen, CommandPalette)
+
     async def test_the_keys_of_the_files_do_nothing_on_the_other_pages(self):
         app = self._app()
         async with app.run_test(size=(120, 40)) as pilot:
@@ -254,6 +287,69 @@ class TestPages(AppHelpers, TestBase):
                 sent.setdefault(call.args[0], []).extend(call.args[1])
             self.assertIn((32, 32), sent[(255, 0, 0)])  # the cursor starts in the middle
             self.assertEqual(64 * 64 - 1, len(sent[(0, 0, 0)]))
+
+    async def test_quitting_on_the_draw_page_keeps_the_drawing(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # GIVEN a pixel painted on the Draw page
+            await pilot.press("1", "space")
+            await pilot.pause()
+
+            # WHEN the terminal UI quits from the Draw page
+            await pilot.press("q")
+            await pilot.pause()
+
+        # THEN the drawing is saved for the next run
+        with Image.open(self.session_path.parent / "canvas.png") as saved:
+            self.assertEqual(RED, saved.convert("RGB").getpixel((32, 32)))
+
+    async def test_a_display_of_another_size_scales_the_drawing_instead_of_dropping_it(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+            # GIVEN a drawing on a 64x64 canvas that fills it with red
+            await pilot.press("1", "f")
+            await pilot.pause()
+            await pilot.press("f1")
+            await pilot.pause()
+
+            # WHEN the terminal UI learns another size of the display and the Draw page is opened again
+            app.canvas_size = (48, 24)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # THEN the drawing is scaled to the new size, not replaced by a blank canvas
+            self.assertEqual((48, 24), app.screen.canvas.size)
+            self.assertEqual(RED, app.screen.canvas.get(0, 0))
+            await pilot.press("f1")
+            await pilot.pause()
+
+        with Image.open(self.session_path.parent / "canvas.png") as saved:
+            self.assertEqual(RED, saved.convert("RGB").getpixel((0, 0)))
+
+    async def test_a_relative_path_to_save_the_drawing_starts_at_the_folder_of_the_files(self):
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+
+            # WHEN the drawing is saved under a relative path
+            await pilot.press("w")
+            await pilot.pause()
+            app.screen.query_one("#text").value = "art/mine"
+            (self.folder / "art").mkdir()
+            await pilot.click("#ok")
+            await pilot.pause()
+
+            # THEN it is in the folder of the files page, like o opens it
+            self.assertTrue((self.folder / "art" / "mine.png").is_file())
 
     async def test_the_canvas_has_the_shape_of_a_24x48_display(self):
         # GIVEN a display that is 48 pixels wide and 24 high
@@ -505,6 +601,39 @@ class TestCloudPage(AppHelpers, TestBase):
                  for i in range(count)]
         return CloudPage(items=items, page=1, total_pages=2, total_count=count + 5)
 
+    async def test_escape_on_the_other_pages_cancels_the_upload_and_keeps_the_marks_and_the_filter(self):
+        import asyncio
+        from unittest.mock import patch
+
+        async def hang(*args, **kwargs):
+            await asyncio.sleep(60)
+
+        self.client.image.show_image_file.side_effect = hang
+        self.client.gif.upload_gif_file.side_effect = hang
+        for page in ("f2", "f3", "f8"):
+            with self.subTest(page=page), patch("idotmatrix.util.cloud_gallery.list_items",
+                                                return_value=self._page()):
+                app = self._app()
+                async with app.run_test(size=(120, 40)) as pilot:
+                    await self._settle(pilot)
+                    # GIVEN a marked file, an open filter and an upload that runs
+                    await pilot.press("space")
+                    await pilot.press("slash", "b", "enter")
+                    await pilot.press("enter")
+                    await self._until(pilot, lambda: app.busy)
+                    marked = list(app.marked)
+                    self.assertTrue(marked)
+                    await pilot.press(page)
+                    await pilot.pause()
+
+                    # WHEN esc is pressed on another page
+                    await pilot.press("escape")
+                    await self._until(pilot, lambda: not app.busy)
+
+                    # THEN the upload is cancelled, and the marks and the filter of the files page stay
+                    self.assertEqual(marked, app.marked)
+                    self.assertTrue(app.main_screen.query_one("#filter").has_class("visible"))
+
     async def test_the_cloud_page_lists_the_animations_for_the_size_of_the_display(self):
         from unittest.mock import patch
         app = self._app()
@@ -636,6 +765,73 @@ class TestCloudPage(AppHelpers, TestBase):
 
             self.assertIn("no network in tests", str(preview.render()))
 
+    async def test_a_display_without_lists_of_its_own_gets_one_category(self):
+        from unittest.mock import patch
+        # GIVEN a display the server has no lists for
+        self.client.screen_size = ScreenSize.SIZE_24x48
+        app = self._app()
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+
+            # WHEN the cloud page is opened
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items:
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+
+            # THEN it shows the generic list once, not as five categories that are all the same
+            categories = app.screen.query_one("#categories")
+            self.assertEqual(["All"], [str(categories.get_option_at_index(i).prompt)
+                                       for i in range(categories.option_count)])
+            self.assertEqual(["cloud", "48x24", "All"], list(app.screen._cache_folder().parts[-3:]))
+
+    async def test_save_asks_before_it_replaces_a_file_and_lists_the_saved_file(self):
+        from unittest.mock import patch
+        from idotmatrix.tui.dialogs import ConfirmDialog
+        app = self._app()
+
+        def fake_download(item, folder):
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / item.file_name).write_bytes(b"from the cloud")
+            return folder / item.file_name
+
+        async with app.run_test(size=(120, 40)) as pilot:
+            await self._settle(pilot)
+            table = app.main_screen.query_one("#files")
+            with patch("idotmatrix.util.cloud_gallery.list_items", return_value=self._page()) as list_items, \
+                    patch("idotmatrix.util.cloud_gallery.download", side_effect=fake_download):
+                await pilot.press("f8")
+                await self._until(pilot, lambda: list_items.called)
+                await self._settle(pilot)
+                await pilot.press("right")
+                await pilot.pause()
+
+                # WHEN an animation is saved that is not in the files folder yet
+                await pilot.press("s")
+                await self._until(pilot, lambda: (self.folder / "cloud-100.gif").exists())
+                await self._settle(pilot)
+
+                # THEN the files page lists it
+                self.assertIn(str(self.folder / "cloud-100.gif"), [key.value for key in table.rows])
+
+                # GIVEN a file of the same name that was changed since
+                (self.folder / "cloud-100.gif").write_bytes(b"my own")
+
+                # WHEN it is saved again
+                await pilot.press("s")
+                await self._until(pilot, lambda: isinstance(app.screen, ConfirmDialog))
+
+                # THEN the file is only replaced after the question was answered with OK
+                self.assertEqual(b"my own", (self.folder / "cloud-100.gif").read_bytes())
+                await pilot.press("escape")
+                await self._settle(pilot)
+                self.assertEqual(b"my own", (self.folder / "cloud-100.gif").read_bytes())
+
+                await pilot.press("s")
+                await self._until(pilot, lambda: isinstance(app.screen, ConfirmDialog))
+                await pilot.click("#ok")
+                await self._until(pilot, lambda: (self.folder / "cloud-100.gif").read_bytes() == b"from the cloud")
+
     async def test_a_downloaded_animation_is_previewed_and_marked(self):
         from unittest.mock import patch
         app = self._app()
@@ -757,3 +953,23 @@ class TestUploadColumn(AppHelpers, TestBase):
             app.reload()
             await pilot.pause()
             self.assertRegex(table.get_cell(first, "upload"), r"^\d+(\.\d)? s$")
+
+    async def test_the_upload_time_is_dropped_when_any_option_of_the_conversion_changes(self):
+        from dataclasses import replace
+        changes = {"palette": "on", "shared_palette": True, "max_color_error": 20.0, "background": "#ffffff",
+                   "label_position": "top-left", "colors": "16"}
+        app = self._app()
+        async with app.run_test(size=(140, 40)) as pilot:
+            await self._settle(pilot)
+            # GIVEN a file whose upload time is known with the current options
+            path = app.selected_path()
+            await self._until(pilot, lambda: app._known_upload_seconds(path) is not None)
+            options = app.session.options
+
+            for name, value in changes.items():
+                with self.subTest(option=name):
+                    # WHEN one option of the conversion is changed
+                    app.session.options = replace(options, **{name: value})
+
+                    # THEN the time of the old options is not shown for the new ones
+                    self.assertIsNone(app._known_upload_seconds(path))

@@ -21,13 +21,14 @@ Every page has the same frame:
   of 5) and has a power button (`f7`) that turns the screen off and on.
 - The **footer** lists the keys of the page.
 
-`:` opens the command palette. It has most commands of the files page and of the display by name ("Go to", "Store in
-slots", "Show the clock", "Brighter", ...), "Store folder and subfolders", which has no key, and "Unmark all". It also
-has the commands of textual, like "Theme" to change the colors. `q` quits.
+`:` (or `ctrl+p`) opens the command palette. It has most commands of the files page and of the display by name ("Go
+to", "Store in slots", "Show the clock", "Brighter", ...), "Store folder and subfolders", which has no key, and "Unmark
+all". It also has the commands of textual, like "Theme" to change the colors. `q` quits.
 
 !!! note "The brightness bar shows what was set last"
     The display doesn't tell its brightness. The bar starts with the value you set in the last run, and the power
-    button starts at "on". Nothing is sent until you change them.
+    button starts at "on". Nothing is sent until you change them. Without a connection the bar doesn't move: the
+    brightness can only be changed while a display is connected.
 
 ## The display
 
@@ -75,7 +76,7 @@ switches the display to its clock. `esc` cancels a running upload.
 marked file unmarks it (go back up to it first).
 `shift+↑` and `shift+↓` mark the files the cursor passes. `a` marks every file of the folder (also those the filter
 hides). Marks stay when you change folders, so you can collect files from several folders. `esc` unmarks all, when no
-filter is open and no upload runs; on the Cloud page too (see [Cloud page](../reference/terminal-ui.md#cloud-page)).
+filter is open and no upload runs.
 
 !!! warning "Storing empties the other slots, `x` empties all"
     The dialog of `s` ticks all 12 slots the first time (later the slots you chose last). Every ticked slot is
@@ -86,8 +87,8 @@ filter is open and no upload runs; on the Cloud page too (see [Cloud page](../re
 **The slots.** `s` stores the marked files in the slots, or every file of the folder if none is marked; "Store folder
 and subfolders" in the command palette takes the files below the folder as well. The dialog asks for the slots the
 display may use and the seconds each file stays on the screen (1 to 65535). It opens with the cursor in the list of
-slots: `↑` `↓` move, `space` (or `enter`) ticks or unticks a slot; `enter` there doesn't confirm. `tab` goes on to
-the seconds, where `enter` is OK (or `tab` on to the buttons Cancel and OK). There have to be at least as many ticked
+slots: `↑` `↓` move, `space` ticks or unticks a slot, and `enter` is OK, as in the seconds (`tab` goes on to the
+seconds and to the buttons Cancel and OK). There have to be at least as many ticked
 slots as files; otherwise the dialog says so in red and stores nothing. When the upload is done, the display cycles
 through the files. See [Slots](slots.md) for how slots work.
 
@@ -139,7 +140,7 @@ explain the features themselves: [Clock and timers](clock-and-timers.md), [Text]
 !!! warning "Device: Reset and Delete data"
     The Device form has two buttons that ask before they run. "Reset" sends the reset command: the display goes back
     to its defaults and plays its boot animation. "Delete data" deletes all 12 slots, the same command as `x` on the
-    files page; its question also speaks of resetting the display to its defaults, but it sends nothing else.
+    files page, and nothing else.
 
 ## Draw
 
@@ -174,24 +175,17 @@ the cell; the keys are exact.
 
 See [Drawing pixels](drawing.md) for the DIY mode in the library.
 
-!!! warning "`q` on the Draw page loses the drawing, so does a display of another size"
-    The drawing is saved only when you switch to another page. `q` on the Draw page quits without saving it: the
-    next run shows the drawing from the last time you left the page.
-
-    The canvas gets its size when the page opens the first time in a run: the size of the connected display, or
-    64x64 while none is connected yet. When the size the terminal UI knows changes after that (a display of another
-    size connects, also the first connection after you opened the page without one), the page starts a blank canvas
-    the next time you come back to it, and leaving the page then saves the blank canvas over the drawing. So open the
-    Draw page after the display is connected. Save a drawing you want to keep with `w` first; `w` overwrites a file
-    of the same name without asking.
-
 **Files.** The terminal UI keeps the drawing between runs (in `canvas.png`, see
-[Files](../reference/terminal-ui.md#files)) when you leave the page. A saved drawing of another size is scaled to the
-display when the page opens the first time in a run. `o` asks for the path of a picture (like `g` on the files page, a
+[Files](../reference/terminal-ui.md#files)): it saves it when you leave the page and when you quit. The canvas has the
+size of the connected display, or 64x64 while none is connected yet. A saved drawing of another size is scaled to the
+display when the page opens the first time in a run, and when a display of another size connects later, the drawing is
+scaled to it the next time you come to the page. Scaling to a smaller display loses pixels, and they don't come back
+when the drawing is scaled up again; save a drawing you want to keep with `w`, which overwrites a file of the same
+name without asking. `o` asks for the path of a picture (like `g` on the files page, a
 relative path starts at the folder of the files page) and opens it: it is scaled to the canvas without smoothing, so
 pixel art stays sharp. `w` asks for a file name and saves the drawing there. The field starts with the full path of
 `drawing.png` in the folder of the files page; a name without an extension gets `.png`. A relative path you type
-starts at the folder the terminal UI was started in, not at the folder of the files page as with `o`.
+starts at the folder of the files page, as with `o`.
 
 ## Cloud
 

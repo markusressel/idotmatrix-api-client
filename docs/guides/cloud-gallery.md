@@ -19,7 +19,7 @@ downloads the animations.
 
 Press `f8`. The page has the categories on the left, the animations of the chosen category in the middle and a
 preview on the right. The list is the one for the screen size of the connected display (64x64 until one is
-connected). A 24x48 gets one generic list, the same in all five categories, and the page says
+connected). A 24x48 gets one generic list, so the page shows a single category, `All`, instead of the five, and says
 `No list for 48x24, this is the generic one.`; an animation of that list that doesn't fit the screen is converted
 before it is sent.
 
@@ -40,11 +40,10 @@ before it is sent.
   cloud-1234.gif as it is` in the first case.
 - `s` saves the animation as `cloud-<id>.gif` into the folder of the files page (the name ends in the format the
   server gives; all animations of the gallery seen so far are GIFs, and the files page lists only `.png`, `.jpg`,
-  `.jpeg` and `.gif`). The files page has no key to read the folder again: it lists the file once you go to another
-  folder and back (`←`, then `enter` on the folder), or type and clear a filter.
+  `.jpeg` and `.gif`), and the files page lists it at once. When a file of that name is already there, a question
+  asks before it is replaced.
 - `r` loads the list again, for example after the server could not be reached.
-- `esc` cancels a running upload, but with no upload running it unmarks the files you marked on the files page; see
-  [Cloud page](../reference/terminal-ui.md#cloud-page).
+- `esc` cancels a running upload.
 
 An animation that fits the screen is sent as it is, whatever the options of the files page say, unless they ask
 for a label, or "Largest GIF in KB" is set and the animation is larger; then it is converted with all the options.
