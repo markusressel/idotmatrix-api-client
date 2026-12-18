@@ -32,7 +32,7 @@ Bluetooth protocol, and a terminal UI built on it. Looking for Home Assistant? T
 * Music sync with the microphone of the display
 * Brightness, eco mode, power and time
 * Alarms, which make the display beep (untested)
-* Digital picture frame for a folder of pictures (Linux for now)
+* Digital picture frame for a folder of pictures
 * A terminal UI to try all of it, with a pixel editor and the animations of the vendor's cloud gallery
 * Works with `bleak` or with the Bluetooth stack of Home Assistant
 

@@ -24,7 +24,7 @@ this library.
 - Brightness, eco mode, screen on and off, rotation and time
 - Alarms, which make the display beep (not tried by the project yet, see
   [Alarms](guides/alarms.md))
-- A digital picture frame: a slideshow of files and folders (Linux only for now)
+- A digital picture frame: a slideshow of files and folders
 - The animations of the cloud gallery of the official app
 - A terminal UI to try most of it (all but the alarms and the digital picture frame), with a preview and a pixel
   editor

@@ -54,10 +54,10 @@ The library uses bleak, which talks to the Bluetooth stack of the operating syst
 
 The display needs no pairing. It is found by its name, which starts with `IDM-`.
 
-!!! note "The digital picture frame needs Linux"
-    watchdog itself works on Linux, macOS and Windows. But `idotmatrix.apps.digital_picture_frame` imports the
-    watcher of watchdog for Linux (inotify) when it is loaded, which raises an error on macOS and Windows, so the
-    module cannot be imported there. This is a bug. The client and the terminal UI do not need the module.
+!!! note "Watching folders"
+    watchdog works on Linux, macOS and Windows. The digital picture frame watches a folder with inotify where it can,
+    which only exists on Linux, and checks the folder regularly instead on macOS and Windows and on network shares,
+    see [Folders](../guides/picture-frame.md#folders).
 
 To control the display through another Bluetooth stack, like the one of Home Assistant with its Bluetooth proxies, see
 [Home Assistant and other Bluetooth stacks](../guides/bluetooth-stacks.md).
