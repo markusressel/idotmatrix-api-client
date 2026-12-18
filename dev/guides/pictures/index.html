@@ -1999,8 +1999,7 @@ frame is shown. <code>is_animated</code> opens the file, which blocks (for a GIF
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">else</span><span class="p">:</span>
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">show_image_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 </span></code></pre></div>
-<p><a href="../slots/">Slots</a> decide the same way on their own. The <a href="../picture-frame/">digital picture frame</a> decides by the
-name of the file instead: only a file that ends in <code>.gif</code> is sent as an animation.</p>
+<p><a href="../slots/">Slots</a> and the <a href="../picture-frame/#which-files">digital picture frame</a> decide the same way on their own.</p>
 <h2 id="know-the-size-and-upload-time-first">Know the size and upload time first<a class="headerlink" href="#know-the-size-and-upload-time-first" title="Permanent link">&para;</a></h2>
 <p><code>show_image_file</code> and <code>upload_gif_file</code> each have a twin that only converts: <code>convert_image_file</code> and
 <code>convert_gif_file</code> take the same options of the conversion

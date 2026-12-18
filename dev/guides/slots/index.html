@@ -1919,9 +1919,8 @@ the size of the screen, as in <a href="../pictures/">Pictures and animations</a>
 <p><code>store</code> overwrites the slots it fills, and by default it deletes the allowed slots that get no file, also items
 that the official app or another program stored there. Without <code>slots</code>, all 12 slots are allowed: on a new client,
 a <code>store</code> of 3 files without <code>slots</code> empties slots 3 to 11. Pass <code>slots</code> to keep the others, see
-<a href="#use-only-some-slots">Use only some slots</a>. Every <code>store</code> call on this page works this way. A typo in
-<code>background_color</code> or <code>max_size_kb</code> empties those slots too and then stops with a <code>ValueError</code>, see
-<a href="#when-a-call-fails">When a call fails</a>.</p>
+<a href="#use-only-some-slots">Use only some slots</a>. Every <code>store</code> call on this page works this way. An upload that
+fails stops <code>store</code> after the slots were emptied, see <a href="#when-a-call-fails">When a call fails</a>.</p>
 </div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">slots</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">materials</span><span class="o">.</span><span class="n">store</span><span class="p">([</span><span class="s2">"cat.gif"</span><span class="p">,</span> <span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="s2">"dog.gif"</span><span class="p">],</span> <span class="n">display_time</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">slots</span><span class="p">)</span>  <span class="c1"># e.g. [0, 1, 2]: the slot of each file</span>

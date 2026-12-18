@@ -3827,8 +3827,9 @@ shows nothing else until <code>set_mode(ImageMode.DisableDIY)</code> (tried on a
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If True, the image will be converted to a palette-based image. Usually bad for images with
-high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.</p>
+                <p>If True, the image is scaled pixel by pixel (nearest neighbor) instead of smoothly
+(Lanczos) and converted to a palette-based image. Usually bad for images with high detail (like photos)
+but good for pixel-art or other content with high contrasts. Defaults to False.</p>
               </div>
             </td>
             <td>
@@ -3941,8 +3942,9 @@ GIF uploads without any mode switching in between.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If True, the image will be converted to a palette-based image. Usually bad for images with
-high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.</p>
+                <p>If True, the image is scaled pixel by pixel (nearest neighbor) instead of smoothly
+(Lanczos) and converted to a palette-based image. Usually bad for images with high detail (like photos)
+but good for pixel-art or other content with high contrasts. Defaults to False.</p>
               </div>
             </td>
             <td>
@@ -5544,7 +5546,7 @@ slots, which are overwritten, no delete is needed. A transfer of an item the dev
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The files. Animated GIFs are stored as GIFs, the rest as images.</p>
+                <p>The files. Animated GIF, PNG and WebP files are stored as GIFs, the rest as images.</p>
               </div>
             </td>
             <td>

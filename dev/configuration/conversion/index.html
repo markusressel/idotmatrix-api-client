@@ -2073,8 +2073,8 @@ that fit the file, the others are ignored. <code>store</code> converts an animat
 picture.</p>
 <p>A method that sends checks <code>slot</code> and <code>display_time</code> first, and the conversion checks <code>colors</code>, <code>max_size_kb</code>,
 <code>duration_per_frame_in_ms</code> and <code>background_color</code>. An invalid value raises a <code>ValueError</code> before anything is sent.
-<code>store</code> checks <code>slots</code>, <code>display_time</code> and all conversion options first, before it empties a slot: see
-<a href="../../guides/slots/#when-a-call-fails">When a call fails</a>.</p>
+<code>store</code> checks <code>slots</code>, <code>display_time</code>, <code>colors</code>, <code>max_size_kb</code> and <code>background_color</code> first, before it empties a
+slot: see <a href="../../guides/slots/#when-a-call-fails">When a call fails</a>.</p>
 <h3 id="resize_mode">resize_mode<a class="headerlink" href="#resize_mode" title="Permanent link">&para;</a></h3>
 <p>How a file whose size differs from the screen is fitted to it, a <code>ResizeMode</code> from <code>idotmatrix.util.image_utils</code>:</p>
 <ul>
