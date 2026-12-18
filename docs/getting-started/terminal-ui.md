@@ -64,7 +64,7 @@ connection (see [Slots](../how-it-works.md#slots)). To fill them:
 
 When the upload is done, the display cycles through the files on its own, also after the terminal UI is closed.
 
-`q` quits. On the Draw page it quits without saving the drawing, see [Draw](../guides/terminal-ui.md#draw).
+`q` quits. The drawing of the Draw page is kept for the next run, see [Draw](../guides/terminal-ui.md#draw).
 
 ## Next
 

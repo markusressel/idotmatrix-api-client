@@ -14,9 +14,8 @@ the size of the screen, as in [Pictures and animations](pictures.md).
     `store` overwrites the slots it fills, and by default it deletes the allowed slots that get no file, also items
     that the official app or another program stored there. Without `slots`, all 12 slots are allowed: on a new client,
     a `store` of 3 files without `slots` empties slots 3 to 11. Pass `slots` to keep the others, see
-    [Use only some slots](#use-only-some-slots). Every `store` call on this page works this way. A typo in
-    `background_color` or `max_size_kb` empties those slots too and then stops with a `ValueError`, see
-    [When a call fails](#when-a-call-fails).
+    [Use only some slots](#use-only-some-slots). Every `store` call on this page works this way. An upload that
+    fails stops `store` after the slots were emptied, see [When a call fails](#when-a-call-fails).
 
 ```python
 slots = await client.materials.store(["cat.gif", "photo.jpg", "dog.gif"], display_time=30)

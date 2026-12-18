@@ -33,7 +33,7 @@ Bluetooth protocol, and a terminal UI built on it. Looking for Home Assistant? T
 * Brightness, eco mode, power and time
 * Alarms, which make the display beep (untested)
 * Digital picture frame for a folder of pictures
-* A terminal UI to try all of it, with a pixel editor and the animations of the vendor's cloud gallery
+* A terminal UI to try most of it, with a pixel editor and the animations of the vendor's cloud gallery
 * Works with `bleak` or with the Bluetooth stack of Home Assistant
 
 <br clear="right"/>
@@ -67,7 +67,7 @@ from idotmatrix import IDotMatrixClient, ScreenSize
 
 async def main():
     client = IDotMatrixClient(screen_size=ScreenSize.SIZE_64x64)
-    await client.connect()  # connects to the first iDotMatrix display it finds
+    await client.connect()  # connects to the iDotMatrix display with the strongest signal
 
     await client.set_brightness(50)
     await client.text.show_text("Hello World!")

@@ -23,10 +23,6 @@ connected). A 24x48 gets one generic list, so the page shows a single category, 
 `No list for 48x24, this is the generic one.`; an animation of that list that doesn't fit the screen is converted
 before it is sent.
 
-!!! warning "`s` overwrites a file of the same name"
-    Saving copies the animation over a file of the same name (`cloud-<id>.gif`) that is already in the folder of
-    the files page, without asking.
-
 - `↑` `↓` choose a category, `→` (or `enter`) goes to its animations, `←` back to the categories.
 - A page of the list has 20 animations. `n` and `p` (or `pgdn` and `pgup`) turn the pages; the title of the list says
   which page of how many it is.
