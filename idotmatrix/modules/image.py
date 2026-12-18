@@ -141,6 +141,10 @@ class ImageModule(IDotMatrixModule):
             if nearest is None:
                 nearest = palletize
             resample_mode = PILImage.Resampling.NEAREST if nearest else PILImage.Resampling.LANCZOS
+            if not nearest and img.mode in ("1", "P", "PA"):
+                # Pillow scales a palette or one-bit picture pixel by pixel, whatever filter is asked for. RGBA keeps
+                # its transparency, and Pillow weighs the colors by it, so transparent pixels leave no dark fringes.
+                img = img.convert("RGBA")
             img = image_utils.resize_image(
                 image=img,
                 canvas_size=canvas_size,
