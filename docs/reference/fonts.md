@@ -104,7 +104,7 @@ and Home Video are in the public domain, their font files name CC0 1.0.
 
 The licenses of the fonts do not change the license of the code of this library. The two CC BY-SA fonts are
 redistributed unchanged; a font derived from them must be shared under the same license, with credit to their author.
-`CC-BY-SA-4.0-License.txt` in the folder is left from a time when version 4.0 was assumed for them.
+Their license files give the address of the full license text instead of the text itself, which version 3.0 allows.
 
 ## Add a font
 
