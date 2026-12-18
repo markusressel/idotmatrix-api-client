@@ -22,10 +22,22 @@ class TestMusicSyncModule(TestBase):
         self.connection_manager.send_bytes.assert_awaited_once_with(
             data=bytearray([6, 0, 11, 128, 2, 80]), response=False)
 
-    async def test_set_mic_type_wraps_at_256(self):
-        await self.under_test.set_mic_type(257)
-        self.connection_manager.send_bytes.assert_awaited_once_with(
-            data=bytearray([6, 0, 11, 128, 1, 50]), response=False)
+    async def test_set_mic_type_accepts_scenes_from_1_to_255(self):
+        for scene in (1, 255):
+            with self.subTest(scene=scene):
+                self.connection_manager.reset_mock()
+                await self.under_test.set_mic_type(scene)
+                self.connection_manager.send_bytes.assert_awaited_once_with(
+                    data=bytearray([6, 0, 11, 128, scene, 50]), response=False)
+
+    async def test_set_mic_type_rejects_scenes_outside_1_to_255(self):
+        # GIVEN scenes that do not fit in the byte or do not exist (they start at 1)
+        for scene in (0, -1, 256, 257):
+            with self.subTest(scene=scene):
+                # WHEN one is chosen THEN it is refused with the range, instead of being sent as its remainder of 256
+                with self.assertRaisesRegex(ValueError, "between 1 and 255"):
+                    await self.under_test.set_mic_type(scene)
+        self.connection_manager.send_bytes.assert_not_awaited()
 
     async def test_set_mic_type_validates_the_sensitivity(self):
         for sensitivity in (-1, 101):
@@ -38,10 +50,14 @@ class TestMusicSyncModule(TestBase):
         self.connection_manager.send_bytes.assert_awaited_once_with(
             data=bytearray([6, 0, 0, 2, 5, 1]), response=False)
 
-    async def test_send_rhythm_forwards_raw_data(self):
-        payload = bytearray([1, 2, 3])
-        await self.under_test.send_rhythm(mode=1, byteArray=payload)
-        self.connection_manager.send_bytes.assert_awaited_once_with(data=payload, response=False)
+    async def test_send_image_rythm_rejects_values_outside_a_byte(self):
+        # GIVEN loudness values that do not fit in a byte
+        for value in (-1, 256):
+            with self.subTest(value=value):
+                # WHEN one is sent THEN it is refused, instead of being sent as its remainder of 256
+                with self.assertRaisesRegex(ValueError, "between 0 and 255"):
+                    await self.under_test.send_image_rythm(value)
+        self.connection_manager.send_bytes.assert_not_awaited()
 
     async def test_stop_rythm(self):
         await self.under_test.stop_rythm()

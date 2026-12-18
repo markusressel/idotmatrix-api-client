@@ -494,6 +494,10 @@ class TestCloudPage(AppHelpers, TestBase):
         no_network = patch("idotmatrix.util.cloud_gallery.download", side_effect=CloudError("no network in tests"))
         no_network.start()
         self.addCleanup(no_network.stop)
+        # nor the list: a test that needs one patches it with its own
+        no_list = patch("idotmatrix.util.cloud_gallery.list_items", side_effect=CloudError("no network in tests"))
+        self.list_items = no_list.start()
+        self.addCleanup(no_list.stop)
 
     def _page(self, count=3):
         from idotmatrix.util.cloud_gallery import CloudItem, CloudPage
@@ -688,15 +692,19 @@ class TestCloudPage(AppHelpers, TestBase):
         app = self._app()
         async with app.run_test(size=(140, 40)) as pilot:
             await self._settle(pilot)
+            # GIVEN the cloud page, done loading: no list arrives later and starts a preview, which would replace
+            # the warning
             await pilot.press("f8")
-            await pilot.pause()
+            await self._until(pilot, lambda: self.list_items.called)
+            await self._settle(pilot)
             page = app.screen
 
+            # WHEN the preview is drawn with fewer pixels than the display has
             page.query_one("#cloud-preview").post_message(Fitted((32, 32), (64, 64)))
-            await pilot.pause()
 
+            # THEN the warning shows up, once the message reached the page
             warning = page.query_one("#cloud-preview-warning")
-            self.assertTrue(warning.has_class("visible"))
+            await self._until(pilot, lambda: warning.has_class("visible"))
             self.assertIn("32x32 of 64x64", str(warning.render()))
 
 

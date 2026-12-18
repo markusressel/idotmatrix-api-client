@@ -74,7 +74,11 @@ class ImageModule(IDotMatrixModule):
         background_color: Tuple[int, int, int] | int | str = (0, 0, 0),  # default to black background
     ) -> None:
         """
-        Uploads a file processed and makes sure everything is correct before uploading to the device.
+        Converts a file to the size of the screen and sends its pixels in the DIY (drawing) mode.
+
+        This does not switch the mode: the device only takes the upload after `set_mode(ImageMode.EnableDIY)`, and
+        shows nothing else until `set_mode(ImageMode.DisableDIY)` (tried on a 64x64). For pictures use
+        `show_image_file` instead, it needs no mode.
 
         Args:
             file_path (str): path-like object to the image file
@@ -388,11 +392,18 @@ class ImageModule(IDotMatrixModule):
         pixel_colors: List[Tuple[int, int, int] | int | str],
     ) -> None:
         """
-        Uploads pixel data to the iDotMatrix device.
+        Sends one color for every pixel of the screen in the DIY (drawing) mode.
+
+        This does not switch the mode: the device only takes the upload after `set_mode(ImageMode.EnableDIY)`, and
+        shows nothing else until `set_mode(ImageMode.DisableDIY)` (tried on a 64x64). For pictures use
+        `show_image_pixeldata` instead, it needs no mode.
+
         Args:
-            pixel_colors (List[Tuple[int, int, int]]): List of tuples representing RGB pixel values.
-                Each tuple should contain three integers (R, G, B) in the range 0-255.
-                One for each pixel of the screen (width * height), row by row.
+            pixel_colors (List[Tuple[int, int, int] | int | str]): One color for each pixel of the screen
+                (width * height), row by row, each in any form `parse_color_rgb` takes.
+
+        Raises:
+            ValueError: If the number of colors is not width * height, or a color is not valid.
         """
         pixel_data = self._pixel_colors_to_bytes(pixel_colors)
 

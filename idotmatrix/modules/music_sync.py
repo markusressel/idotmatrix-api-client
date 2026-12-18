@@ -18,12 +18,17 @@ class MusicSyncModule(IDotMatrixModule):
         to sound and knocks. There is no command to leave the mode, show something else (f.e. the clock) instead.
 
         Args:
-            type (int): The scene, starting at 1.
+            type (int): The scene, 1 to 255. The app offers 4 scenes (1 to 4), as pictures without names.
             sensitivity (int): How sensitive the microphone is, 0 to 100. Defaults to 50, like the app.
+
+        Raises:
+            ValueError: If `type` is not between 1 and 255 or `sensitivity` not between 0 and 100.
         """
+        if not 1 <= type <= 255:
+            raise ValueError(f"set_mic_type expects type to be between 1 and 255, got: {type!r}")
         if not 0 <= sensitivity <= 100:
             raise ValueError("sensitivity must be between 0 and 100")
-        data = build_command(protocol.MICROPHONE_MODE, type % 256, sensitivity)
+        data = build_command(protocol.MICROPHONE_MODE, type, sensitivity)
         await self._send_bytes(data=data)
 
     async def send_image_rythm(self, value1: int):
@@ -35,24 +40,14 @@ class MusicSyncModule(IDotMatrixModule):
 
         Args:
             value1 (int): The loudness, 1 to 7 in the App. Larger values were tested up to 10 and show other frames.
-        """
-        data = build_command(protocol.IMAGE_RHYTHM, value1 % 256, 1)
-        await self._send_bytes(data=data)
+                0 to 255 are accepted.
 
-    async def send_rhythm(
-        self, mode: int, byteArray: bytearray
-    ):
+        Raises:
+            ValueError: If `value1` is not between 0 and 255.
         """
-        Used to send synchronized Microphone sound data to the device and visualizing it. Is handled in MicrophoneActivity.java of the
-        iDotMatrix Android App. Will not be implemented here because there are no plans to support the computer microphone. The device
-        has an integrated microphone which is able to react to sound.
-
-        Args:
-            mode (int): mode of the rhythm.
-            byteArray (bytearray): actual microphone sound data for the visualization.
-        """
-        # Assuming `mode` is intended to be used in future or within `byteArray` preparation.
-        data = byteArray
+        if not 0 <= value1 <= 255:
+            raise ValueError(f"send_image_rythm expects value1 to be between 0 and 255, got: {value1!r}")
+        data = build_command(protocol.IMAGE_RHYTHM, value1, 1)
         await self._send_bytes(data=data)
 
     async def stop_rythm(self):

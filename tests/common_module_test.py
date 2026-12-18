@@ -92,10 +92,35 @@ class TestCommonModule(TestBase):
         await self._module().set_speed(7)
         self._assert_sent([5, 0, 3, 1, 7], False)
 
+    async def test_set_speed_and_set_joint_reject_values_outside_a_byte(self):
+        # GIVEN values that do not fit in the byte of the command
+        for method in ("set_speed", "set_joint"):
+            for value in (-1, 256):
+                with self.subTest(method=method, value=value):
+                    module = self._module()
+
+                    # WHEN one is sent THEN it is refused with a message that names the method and the range
+                    with self.assertRaisesRegex(ValueError, f"{method} .* between 0 and 255"):
+                        await getattr(module, method)(value)
+                    self.connection_manager.send_bytes.assert_not_awaited()
+
     async def test_set_time(self):
         # 2025-01-06 is a Monday -> weekday 1
         await self._module().set_time(datetime(2025, 1, 6, 13, 14, 15))
         self._assert_sent([11, 0, 1, 128, 25, 1, 6, 1, 13, 14, 15], True)
+
+    async def test_set_time_at_the_edges_of_every_field(self):
+        # GIVEN the first and the last second of a year (a datetime cannot hold values outside the ranges)
+        for time, expected in (
+            (datetime(2000, 1, 1, 0, 0, 0), [11, 0, 1, 128, 0, 1, 1, 6, 0, 0, 0]),
+            (datetime(2099, 12, 31, 23, 59, 59), [11, 0, 1, 128, 99, 12, 31, 4, 23, 59, 59]),
+        ):
+            with self.subTest(time=time):
+                # WHEN it is set
+                await self._module().set_time(time)
+
+                # THEN it is sent as it is
+                self._assert_sent(expected, True)
 
     async def test_set_time_sunday_is_7(self):
         await self._module().set_time(datetime(2025, 1, 5, 0, 0, 0))
@@ -130,6 +155,21 @@ class TestCommonModule(TestBase):
     async def test_set_password_leading_zeros(self):
         await self._module().set_password(1)
         self._assert_sent([8, 0, 4, 2, 1, 0, 0, 1], False)
+
+    async def test_set_password_accepts_six_digits(self):
+        await self._module().set_password(999999)
+        self._assert_sent([8, 0, 4, 2, 1, 99, 99, 99], False)
+
+    async def test_set_password_rejects_numbers_that_are_not_six_digits(self):
+        # GIVEN numbers outside 000000 to 999999, which used to be folded into other passwords (-1 became ff 63 63)
+        for password in (-1, 1000000, 25600000):
+            with self.subTest(password=password):
+                module = self._module()
+
+                # WHEN one is set THEN it is refused with the range, and nothing is sent
+                with self.assertRaisesRegex(ValueError, "between 0 and 999999"):
+                    await module.set_password(password)
+                self.connection_manager.send_bytes.assert_not_awaited()
 
     async def test_reset(self):
         module = self._module()

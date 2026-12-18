@@ -1,7 +1,5 @@
 import logging
 
-from cryptography.fernet import Fernet
-
 from idotmatrix import protocol
 from idotmatrix.connection_manager import ConnectionManager
 from idotmatrix.modules import IDotMatrixModule
@@ -29,48 +27,3 @@ class SystemModule(IDotMatrixModule):
         self._slot_contents.clear()
         await self._send_bytes(data=data)
         self._slot_contents.update(dict.fromkeys(SLOTS))
-
-    @staticmethod
-    def _encrypt_aes(data: bytes, key: bytes) -> bytes:
-        """
-        Encrypts data using AES encryption with the given key.
-
-        Args:
-            data (bytes): Data to be encrypted.
-            key (bytes): Encryption key.
-
-        Returns:
-            bytes: Encrypted data.
-        """
-        f = Fernet(key)
-        encrypted_data = f.encrypt(data)
-        return encrypted_data
-
-    async def get_device_location(self):
-        """
-        Gets the device location (untested yet). Missing some AES encryption stuff of iDotMatrix to work.
-        """
-        # the app encrypts this with AES in a native library, which is not known (docs/DEVICE-PROTOCOL.md)
-        command = bytearray(
-            [
-                6,
-                76,
-                79,
-                67,
-                65,
-                84,
-                69,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-            ]
-        )
-        key = Fernet.generate_key()
-        data = self._encrypt_aes(bytes(command), key)
-        await self._send_bytes(data=data)

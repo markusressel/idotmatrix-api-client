@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import time
 
 from idotmatrix.client import IDotMatrixClient
 from idotmatrix.modules.clock import ClockStyle
@@ -20,7 +19,7 @@ logging.getLogger("bleak").setLevel(logging.WARNING)
 async def main():
     client = IDotMatrixClient(
         # (optional) the screen size of your device, if it is left out the client asks the device when connecting
-        screen_size=ScreenSize.SIZE_64x64,  # or ScreenSize.SIZE_32x32 or ScreenSize.SIZE_16x16
+        screen_size=ScreenSize.SIZE_64x64,  # or ScreenSize.SIZE_32x32, ScreenSize.SIZE_16x16 or ScreenSize.SIZE_24x48
         # mac_address="00:11:22:33:44:55",  # (optional) specify your device's Bluetooth address
     )
     # if mac_address is provided, this is optional.
@@ -29,32 +28,32 @@ async def main():
 
     # Chronograph
     await client.chronograph.reset()
-    time.sleep(5)
+    await asyncio.sleep(5)
     await client.chronograph.start_from_zero()
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Clock
     await client.clock.show(ClockStyle.RGBSwipeOutline)
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Common
     await client.common.set_screen_flipped(True)
-    time.sleep(5)
+    await asyncio.sleep(5)
     await client.common.set_screen_flipped(False)
 
     # Countdown
     await client.countdown.start(minutes=10)
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # FullscreenColor
     await client.color.show_color("yellow")
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # GIF
     await client.gif.upload_gif_file(
         file_path="./images/demo.gif",
     )
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Graffiti
     await client.graffiti.set_pixel(
@@ -65,33 +64,32 @@ async def main():
         color=(128, 192, 255),
         xys=[(x, y) for y in range(20, 30) for x in range(20, 30)]
     )
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Image
-    await client.image.set_mode()
-    await client.image.upload_image_file(
+    await client.image.show_image_file(
         file_path="./images/demo_512.png",
         palletize=True,
     )
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Scoreboard
     await client.scoreboard.show(10, 5)
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Text
     await client.text.show_text(
         text="HELLO WORLD",
         font_path="./idotmatrix/fonts/Rain-DRM3.otf",
     )
-    time.sleep(5)
+    await asyncio.sleep(5)
 
     # Effect
     await client.effect.show(
         style=1,
         colors=[(255, 0, 0), (255, 162, 0), (255, 255, 0), (0, 255, 0), (0, 0, 255), (255, 0, 255)]
     )
-    time.sleep(5)
+    await asyncio.sleep(5)
 
 
 if __name__ == "__main__":

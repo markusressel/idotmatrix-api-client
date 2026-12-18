@@ -20,8 +20,13 @@ class FullscreenColorModule(IDotMatrixModule):
     ):
         """
         Sets the fullscreen color of the screen of the device.
+
         Args:
-            color (tuple or str): Color in RGB format as a tuple of three integers (r, g, b) or a string in hex format (#RRGGBB or 0xRRGGBB).
+            color (Tuple[int, int, int] | int | str): The color, in any form `parse_color_rgb` takes: a tuple
+                (r, g, b), an int (0xRRGGBB), hex, a CSS name or a CSS function.
+
+        Raises:
+            ValueError: If the color is not valid.
         """
         color = color_utils.parse_color_rgb(color)
         await self._show_color_rgb(*color)

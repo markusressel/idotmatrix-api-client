@@ -34,7 +34,8 @@ class CountdownModule(IDotMatrixModule):
 
     async def restart(self):
         """
-        Restarts the countdown with the given minutes and seconds.
+        Sends the "restart" command of the countdown with 0 minutes and 0 seconds. The time that `start` was given is
+        not sent again. Whether the device then starts from the time of the last `start` was not tested.
         """
         await self._set_mode(mode=3, minutes=0, seconds=0)
 

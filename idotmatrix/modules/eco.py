@@ -26,13 +26,19 @@ class EcoModule(IDotMatrixModule):
         eco-mode lowers the brightness of the display to the given amount
         between the given start and end time.
 
+        Not tried on a device: whether `eco_brightness` is a percentage like `CommonModule.set_brightness` (which
+        takes 5 to 100) and what 0 does are not known.
+
         Args:
-            enabled (int): whether to enable the eco-mode feature or not
-            start_hour (int): hour to start eco-mode
-            start_minute (int): minute to start eco-mode
-            end_hour (int): hour to end eco-mode
-            end_minute (int): minute to end eco-mode
-            eco_brightness (int): the brightness of the screen when in eco-mode. Set to 0 to disable eco-mode.
+            enabled (bool): True switches the eco-mode on, False off. Defaults to True.
+            start_hour (int): hour to start eco-mode, 0 to 23
+            start_minute (int): minute to start eco-mode, 0 to 59
+            end_hour (int): hour to end eco-mode, 0 to 23
+            end_minute (int): minute to end eco-mode, 0 to 59
+            eco_brightness (int): the brightness of the screen when in eco-mode, 0 to 255. Its unit is not known.
+
+        Raises:
+            ValueError: If a value is outside its range.
         """
         if not (0 <= start_hour < 24) or not (0 <= end_hour < 24):
             raise ValueError("start_hour and end_hour must be between 0 and 23")

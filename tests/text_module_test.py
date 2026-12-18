@@ -247,6 +247,51 @@ class TestTextCellSelection(TestBase):
         self.assertEqual(1, int.from_bytes(data[HEADER_SIZE:HEADER_SIZE + 2], "little"))
 
 
+class TestTextArguments(TestBase):
+    """Arguments that do not fit in the packet raise a ValueError that says which one, before anything is drawn."""
+
+    def _module(self):
+        self.connection_manager = AsyncMock()
+        return TextModule(connection_manager=self.connection_manager)
+
+    async def test_byte_arguments_outside_0_to_255_are_refused(self):
+        # GIVEN arguments that are sent as one byte each
+        for argument in ("speed", "text_mode", "text_color_mode"):
+            for value in (-1, 256):
+                with self.subTest(argument=argument, value=value):
+                    under_test = self._module()
+
+                    # WHEN one of them is outside a byte
+                    # THEN it is refused with its name and the range, and nothing is sent
+                    with self.assertRaisesRegex(ValueError, f"{argument} .*between 0 and 255"):
+                        await under_test.show_text(text="Hi", font_size=8, font_path=FONT, **{argument: value})
+                    self.connection_manager.send_bytes.assert_not_awaited()
+
+    async def test_the_longest_text_in_the_full_cell_is_sent(self):
+        # GIVEN as many characters in the full cell as fit in the packet
+        under_test = self._module()
+
+        # WHEN they are shown
+        await under_test.show_text(text="W" * 963, font_size=16, font_path=FONT)
+
+        # THEN the packet is sent with its length in the first two bytes
+        data = self.connection_manager.send_bytes.await_args.kwargs["data"]
+        self.assertEqual(len(data), int.from_bytes(data[0:2], "little"))
+        self.assertEqual(HEADER_SIZE + METADATA_SIZE + 963 * FULL_CHAR_SIZE, len(data))
+
+    async def test_a_text_too_long_for_the_packet_is_refused(self):
+        # GIVEN more characters than fit in the packet: 963 in the full cell, 3275 in the compact one
+        for text, font_size, limit in (("W" * 964, 16, 963), ("i" * 3276, 8, 3275)):
+            with self.subTest(length=len(text)):
+                under_test = self._module()
+
+                # WHEN they are shown
+                # THEN a ValueError says how many characters fit, instead of an OverflowError
+                with self.assertRaisesRegex(ValueError, f"at most {limit} characters"):
+                    await under_test.show_text(text=text, font_size=font_size, font_path=FONT)
+                self.connection_manager.send_bytes.assert_not_awaited()
+
+
 class TestBundledFonts(TestBase):
 
     def test_fonts_are_inside_the_package(self):
@@ -269,3 +314,56 @@ class TestBundledFonts(TestBase):
                     family = key
             with self.subTest(font=font):
                 self.assertIn(family[:6], licenses)
+
+    def test_the_license_files_name_the_license_the_font_files_give(self):
+        import re
+        # GIVEN the fonts whose files name a Creative Commons license in their metadata (the name table, as ASCII and
+        # as UTF-16), and the license file that is bundled with each
+        license_files = {
+            "16-ErbosDraco1StOpenNbpRegular-l5wX.ttf": "ErbosDraco-License.txt",
+            "16_32-MayfairNbpBold-gAA4.ttf": "MayfairNbpBold-License.txt",
+            "16-MinecraftStandard.otf": "MinecraftStandard-License.txt",
+            "16-MinecraftStandardBoldOblique.otf": "MinecraftStandard-License.txt",
+            "16_32-HomeVideo-BLG6G.ttf": "HomeVideo-License.txt",
+            "16_32-HomeVideoBold-R90Dv.ttf": "HomeVideo-License.txt",
+        }
+        pattern = r"creativecommons\.org/(?:licenses|publicdomain)/[a-z-]+/[0-9.]+"
+        for font, license_file in license_files.items():
+            with self.subTest(font=font):
+                with open(os.path.join(FONT_DIR, font), "rb") as f:
+                    data = f.read()
+                named = set(re.findall(pattern, data.decode("latin-1")))
+                named |= set(re.findall(pattern, data.decode("utf-16-be", errors="ignore")))
+                self.assertTrue(named, "the font file names no license")
+                with open(os.path.join(FONT_DIR, license_file), encoding="utf-8-sig") as f:
+                    text = f.read()
+
+                # WHEN the license file is read THEN it names the same license and version
+                for url in named:
+                    self.assertIn(url, text)
+
+    def test_the_characters_wider_than_the_full_cell_at_the_size_of_the_name(self):
+        """docs/reference/fonts.md lists these; when a font or the measuring changes, update the page."""
+        import string
+        from PIL import ImageFont
+        characters = string.ascii_letters + string.digits
+        # GIVEN the fonts with characters wider than the 16 pixels of the full cell at the size of their file name
+        expected = {
+            ("16-PixelOperator8.ttf", 16): "mwMW",
+            ("16-PixelOperator8-Bold.ttf", 16): "mwMW",
+            ("32-Jersey10-Regular.ttf", 32): "mwMW",
+            ("16-dogicapixel.ttf", 16): "mW",
+            ("16-dogicapixelbold.ttf", 16): "mwDMW",
+            ("16-PressStart2P-Regular.ttf", 16): "",
+            ("16_32-HomeVideo-BLG6G.ttf", 32): characters,
+            ("16_32-MayfairNbpBold-gAA4.ttf", 32): characters,
+        }
+        for (font_file, size), wide in expected.items():
+            with self.subTest(font=font_file, size=size):
+                font = ImageFont.truetype(os.path.join(FONT_DIR, font_file), size)
+
+                # WHEN each character is measured like show_text does
+                measured = "".join(c for c in characters if TextModule._largest_glyph(c, font)[0] > 16)
+
+                # THEN exactly these are too wide
+                self.assertEqual(wide, measured)

@@ -89,8 +89,8 @@ The arguments and their defaults:
 - `eco_brightness`: the brightness during that time, 10 by default. The client accepts 0 to 255.
 
 Other values raise a `ValueError`. The eco mode was not tried on a display for this documentation: whether
-`eco_brightness` is a percentage like `set_brightness` (the range of the client allows more than 100), and whether 0
-switches the eco mode off, as the description of `set_mode` in the code says, is not known.
+`eco_brightness` is a percentage like `set_brightness` (the range of the client allows more than 100), and what 0
+does, is not known.
 
 ## Device info
 
@@ -160,24 +160,22 @@ All three tell `client.materials` that the slots are empty, so a following `stor
 await client.common.set_password(123456)
 ```
 
-`set_password` takes the password as a number of 6 digits, from 0 to 999999. The client does not check the range. What
+`set_password` takes the password as a number of 6 digits, from 0 to 999999. Other numbers raise a `ValueError`. What
 happens on the display afterwards was not tried:
 
 - According to the official app, it asks for the password when the display reports `password_protected`, and sends
   the password to unlock it. The library does not do that.
-- According to the description of `set_password` in the code, resetting the display removes the password. That was not tried either, and
-  [`reset()`](#reset-the-display) may not be the reset it means.
+- An older description of `set_password` in the code said that resetting the display removes the password. Nobody
+  tried that, and it did not say which reset it meant: [`reset()`](#reset-the-display) may not be it.
 
 ## Commands that are not understood
 
-Three methods send commands whose effect nobody knows yet. They exist because they were found in the official app or
+Two methods send commands whose effect nobody knows yet. They exist because they were found in the official app or
 in [python3-idotmatrix-library](https://github.com/derkalle4/python3-idotmatrix-library), the project this one was
 forked from:
 
 - `client.common.set_speed(speed)`: the display does not answer it, and the official app does not use it.
 - `client.common.set_joint(mode)`: the display does not answer it either.
-- `client.system.get_device_location()`: the official app encrypts this request in a way that is not known, so what
-  the method sends cannot work.
 
 They are listed in the [API reference](../reference/api/modules.md#idotmatrix.modules.common.CommonModule) with the
-other methods of `CommonModule` and `SystemModule`.
+other methods of `CommonModule`.

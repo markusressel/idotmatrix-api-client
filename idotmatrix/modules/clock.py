@@ -39,11 +39,15 @@ class ClockModule(IDotMatrixModule):
         """Set the clock mode of the device.
 
         Args:
-            style (int): Style of the clock.
+            style (ClockStyle | int): Style of the clock, a `ClockStyle` or its number 0 to 7. Defaults to
+                `ClockStyle.RGBSwipeOutline`.
             show_date (bool): Whether the date should be shown or not. Defaults to True.
             hour24 (bool): 12 or 24 hour format. Defaults to True.
-            color (tuple, optional): Color of the clock, in any form `parse_color_rgb` of `idotmatrix.util.color_utils`
-                takes. Defaults to None, which is white (255, 255, 255).
+            color (Optional[Tuple[int, int, int] | int | str]): Color of the clock, in any form `parse_color_rgb` of
+                `idotmatrix.util.color_utils` takes. Defaults to None, which is white (255, 255, 255).
+
+        Raises:
+            ValueError: If the style is not 0 to 7, or a part of the color is not between 0 and 255.
         """
         if isinstance(style, ClockStyle):
             style = style.value

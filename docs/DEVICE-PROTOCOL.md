@@ -40,8 +40,9 @@ A command is a byte string `[length, 0, command, subcommand, ...arguments]`. The
 
 Known quirks:
 
-- `reset()` writes `04 00 03 80` and `05 00 04 80 50`. The display goes back to its defaults and replays the boot
-  animation. (**verified**) Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
+- `reset()` writes `04 00 03 80` (checked against the code and `test_reset`). The display goes back to its defaults and
+  replays the boot animation. (**verified**) Until commit 604326f it also wrote `05 00 04 80 50`, which is the
+  brightness command with 80 %. Besides the boot beep, the device only beeps when an alarm with the buzzer flag goes off, see
   [Alarm and buzzer](#alarm-and-buzzer). There is no command that just beeps. (**claim**, issue #51)
 - Brightness below 5 % is not accepted. (**claim**)
 - The device does not resize anything it is sent. Data for a larger screen is cropped to the top-left corner, so
@@ -430,13 +431,17 @@ Two different mechanisms exist in the official app.
 1. **Microphone of the device** (**verified** on the 64x64): `06 00 0b 80 <mode> <sensitivity>` with the mode starting
    at 1 and the sensitivity from 0 to 100 (the app default is 50). The device then reacts to sound and knocks on its
    own, no audio is sent. Modes 1 to 5 each show a different scene (a figure, a heart, two frog-like faces, ...).
+   The app (**app**, `MicrophoneActivity`) offers 4 scenes for the microphone of the device on every screen size
+   (`rhyImgRes16x16_LedMic`, `rhyImgResMic8x32`) and sends their position in its list plus 1, so modes 1 to 4. It
+   shows them as pictures without names, so the scenes have no official names; which picture belongs to which mode
+   was not compared.
    `MusicSyncModule.set_mic_type` sends it. The library used to send it without the sensitivity and with a wrong length
    byte, which is why it never worked.
 2. **Microphone of the phone** (**app**): the app records sound, and about every 60 ms it sends the device the
    loudness as `06 00 00 02 <level 1-7> <variant>` (the "image" scenes), or an array of 28 frequency levels for the
    bar scenes (`VisualizerUtil.getSendWave`). Sent once, `06 00 00 02 <level> 01` just shows a still frame of the animation
    (**verified**: 1 shows a sitting figure, 2 a frog-like face). `send_image_rythm` sends one such packet. The bar scenes are
-   not implemented.
+   not implemented, and the library has no method that streams the sound of the computer.
 
 Effect styles (looked at on a 64x64): `GRADIENT_HORIZONTAL_RAINBOW` (0) draws smooth horizontal stripes that move down,
 `VERTICAL_RAINBOW` (3) hard vertical stripes (4 pixels wide) that move to the right, `DIAGONAL_RIGHT_RAINBOW` (4) hard stripes without
@@ -480,8 +485,11 @@ we may use to hammer the server. Scripts should pause between requests.
 
 ## Not understood yet
 
-- `set_joint` (`05 00 0c 80 <mode>`), `set_mic_type` (`06 00 0b 80 <type>`): not used by the app.
-- `get_device_location` needs an AES step that the app does in a native library (`csh.tiro.cc.aes`).
+- `set_joint` (`05 00 0c 80 <mode>`): not used by the app. (`set_mic_type` is understood, see
+  [Music sync](#music-sync).)
+- The location request needs an AES step that the app does in a native library (`csh.tiro.cc.aes`), whose key and
+  mode are not known (**app**). The plain request was taken over from the original library as `06 4c 4f 43 41 54 45`
+  (`\x06LOCATE`) padded with zeros to 16 bytes (**claim**). The library has no method for it.
 - The password flow: `set_password` exists (`08 00 04 02 01 <3 bytes>`). A protected device is unlocked with a verify
   command according to the app (see Device info), nobody tried it.
 - Firmware update (OTA) over `ae00`: encrypted, not a goal for now.

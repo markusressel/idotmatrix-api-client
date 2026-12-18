@@ -79,6 +79,7 @@ class IDotMatrixClient:
         # created once and told about a new screen size, because `materials` and `alarm` use them too
         self._gif: Optional[GifModule] = None
         self._image: Optional[ImageModule] = None
+        self._graffiti: Optional[GraffitiModule] = None
         # what is known about the slots of the device, shared by the modules that write or delete them
         self._slot_contents: SlotContents = {}
         self.mac_address = mac_address
@@ -109,7 +110,7 @@ class IDotMatrixClient:
     def _set_screen_size(self, screen_size: Optional[ScreenSize]) -> None:
         """Uses the size from now on, also in the modules that were created with the old one."""
         self._screen_size = screen_size
-        for module in (self._gif, self._image):
+        for module in (self._gif, self._image, self._graffiti):
             if module is not None:
                 module.screen_size = screen_size
 
@@ -196,11 +197,15 @@ class IDotMatrixClient:
         _ = self.screen_size  # raises if the size is not known
         return self._gif_module()
 
-    @cached_property
+    @property
     def graffiti(self) -> GraffitiModule:
-        return GraffitiModule(
-            connection_manager=self._connection_manager,
-        )
+        """Works without a known screen size, coordinates are checked against it once it is known."""
+        if self._graffiti is None:
+            self._graffiti = GraffitiModule(
+                connection_manager=self._connection_manager,
+                screen_size=self._screen_size,
+            )
+        return self._graffiti
 
     @property
     def image(self) -> ImageModule:
@@ -321,22 +326,25 @@ class IDotMatrixClient:
 
     async def turn_on(self):
         """
-        Turn on the IDotMatrix device.
+        Switches the screen on. The display stays connected while its screen is off.
         """
         await self.common.turn_on()
 
     async def turn_off(self):
         """
-        Turn off the IDotMatrix device.
+        Switches the screen off. The display stays connected and switches the screen on again with `turn_on`.
         """
         await self.common.turn_off()
 
     async def set_brightness(self, brightness_percent: int):
         """
-        Set the brightness of the IDotMatrix device.
+        Sets the brightness of the screen.
 
         Args:
-            brightness_percent (int): Brightness level (5-100).
+            brightness_percent (int): Brightness in percent, 5 to 100.
+
+        Raises:
+            ValueError: If `brightness_percent` is not between 5 and 100.
         """
         await self.common.set_brightness(brightness_percent=brightness_percent)
 

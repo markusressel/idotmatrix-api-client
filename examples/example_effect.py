@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import time
 
 from idotmatrix.client import IDotMatrixClient
 from idotmatrix.screensize import ScreenSize
@@ -19,7 +18,7 @@ logging.getLogger("bleak").setLevel(logging.WARNING)
 async def main():
     client = IDotMatrixClient(
         # (optional) the screen size of your device, if it is left out the client asks the device when connecting
-        screen_size=ScreenSize.SIZE_64x64,  # or ScreenSize.SIZE_32x32 or ScreenSize.SIZE_16x16
+        screen_size=ScreenSize.SIZE_64x64,  # or ScreenSize.SIZE_32x32, ScreenSize.SIZE_16x16 or ScreenSize.SIZE_24x48
     )
 
     # default colours used in the app.
@@ -37,7 +36,7 @@ async def main():
     for i in range(0, 7):
         for j in range(2, 8):
             await client.effect.show(i, colours[:j])
-            time.sleep(5)
+            await asyncio.sleep(5)
 
 
 if __name__ == "__main__":

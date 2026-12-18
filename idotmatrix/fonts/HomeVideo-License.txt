@@ -1,2 +1,3 @@
 ﻿license: Public Domain
 link: https://www.fontspace.com/home-video-font-f116641
+The font files name it as CC0 1.0 Universal (Public Domain Dedication): https://creativecommons.org/publicdomain/zero/1.0/
