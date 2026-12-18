@@ -42,7 +42,8 @@ class ClockModule(IDotMatrixModule):
             style (int): Style of the clock.
             show_date (bool): Whether the date should be shown or not. Defaults to True.
             hour24 (bool): 12 or 24 hour format. Defaults to True.
-            color (tuple, optional): Color of the clock in RGB format. Defaults to (255, 255, 255).
+            color (tuple, optional): Color of the clock, in any form `parse_color_rgb` of `idotmatrix.util.color_utils`
+                takes. Defaults to None, which is white (255, 255, 255).
         """
         if isinstance(style, ClockStyle):
             style = style.value

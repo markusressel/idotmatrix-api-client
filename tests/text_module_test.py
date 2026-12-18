@@ -48,6 +48,28 @@ class TestTextModule(TestBase):
             response=False,
         )
 
+    async def test_none_colors_mean_white_text_without_background(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        under_test = TextModule(connection_manager=connection_manager)
+
+        # WHEN
+        await under_test.show_text(text="HI", text_color=None, text_bg_color=None, font_path=FONT)
+
+        # THEN color mode 0, white, background mode 0 (none), black
+        data = connection_manager.send_bytes.await_args.kwargs["data"]
+        self.assertEqual(b'\x00\xff\xff\xff\x00\x00\x00\x00', bytes(data[HEADER_SIZE + 6:HEADER_SIZE + METADATA_SIZE]))
+
+    async def test_none_text_color_is_refused_in_rgb_mode(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        under_test = TextModule(connection_manager=connection_manager)
+
+        # WHEN / THEN
+        with self.assertRaises(ValueError):
+            await under_test.show_text(text="HI", text_color_mode=TextColorMode.RGB, text_color=None, font_path=FONT)
+        connection_manager.send_bytes.assert_not_awaited()
+
 
 class TestTextOnLowScreens(TestBase):
     """A screen with less than 32 rows shows nothing in the 16x32 cell (verified on a 24x48), only 8x16."""

@@ -98,8 +98,14 @@ In detail:
   Spaces around the string are not allowed. Each number of `rgb()` and `rgba()` has to be from 0 to 255:
   `"rgb(300, 0, 0)"` raises a `ValueError`.
 
-Anything else raises a `ValueError` before something is sent. The display has no transparency: every pixel has a color,
-black is off.
+Anything else raises a `ValueError` before something is sent, `None` too. Only three arguments take `None`, as their
+default:
+
+- `color` of `client.clock.show`: white.
+- `text_color` of `client.text.show_text`: white. With `TextColorMode.RGB` it is required.
+- `text_bg_color` of `client.text.show_text`: no background, the text is on black.
+
+The display has no transparency: every pixel has a color, black is off.
 
 The parser is `idotmatrix.util.color_utils.parse_color_rgb`, see the
 [API reference](../reference/api/util.md#idotmatrix.util.color_utils.parse_color_rgb).

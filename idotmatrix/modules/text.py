@@ -67,7 +67,7 @@ class TextModule(IDotMatrixModule):
         text_mode: TextMode | int = TextMode.MARQUEE,
         speed: int = 95,
         text_color_mode: TextColorMode | int = TextColorMode.WHITE,
-        text_color: Tuple[int, int, int] | int | str = None,
+        text_color: Optional[Tuple[int, int, int] | int | str] = None,
         text_bg_color: Optional[Tuple[int, int, int] | int | str] = None,
     ):
         """
@@ -82,8 +82,11 @@ class TextModule(IDotMatrixModule):
                 100 (the app starts at 50 and sends the value as it is). Not checked here, the device was not tried with
                 values outside of that range. Defaults to 95.
             text_color_mode (TextColorMode | int): Color mode for the text. Defaults to TextColorMode.WHITE.
-            text_color (Tuple[int, int, int]): RGB color for the text. Defaults to None, which uses white.
-            text_bg_color (Optional[Tuple[int, int, int]]): RGB color for the background. Defaults to None, which uses black.
+            text_color (Optional[Tuple[int, int, int] | int | str]): Color of the text, in any form `parse_color_rgb`
+                of `idotmatrix.util.color_utils` takes. Defaults to None, which is white; required with
+                TextColorMode.RGB.
+            text_bg_color (Optional[Tuple[int, int, int] | int | str]): Color of the background, in the same forms.
+                Defaults to None, which sends no background (black).
         Raises:
             ValueError: If text_color is None and text_color_mode is RGB.
         Raises:

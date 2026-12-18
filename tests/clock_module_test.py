@@ -56,6 +56,22 @@ class TestClockModule(TestBase):
             response=False,
         )
 
+    async def test_show_with_none_color_is_white(self):
+        # GIVEN
+        connection_manager = AsyncMock()
+        under_test = ClockModule(
+            connection_manager=connection_manager,
+        )
+
+        # WHEN
+        await under_test.show(color=None)
+
+        # THEN
+        connection_manager.send_bytes.assert_awaited_once_with(
+            data=bytearray(b'\x08\x00\x06\x01\xc0\xff\xff\xff'),
+            response=False,
+        )
+
     async def test_show_without_date(self):
         # GIVEN
         connection_manager = AsyncMock()
