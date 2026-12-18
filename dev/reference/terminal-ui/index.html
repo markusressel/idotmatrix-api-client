@@ -2024,7 +2024,7 @@ have no footer.</p>
 <td>Connect to the display again (not on the Cloud page, the Scoreboard or the list of displays, which use <code>r</code> themselves)</td>
 </tr>
 <tr>
-<td><code>:</code></td>
+<td><code>:</code>, <code>ctrl+p</code></td>
 <td>Command palette: the commands by name, the theme (hidden)</td>
 </tr>
 <tr>
@@ -2107,8 +2107,9 @@ have no footer.</p>
 </table>
 <p>In the filter field: typing filters, <code>↑</code> <code>↓</code> <code>pgup</code> <code>pgdn</code> move the cursor of the list, <code>enter</code> goes back to the
 list, <code>backspace</code> in the empty field and <code>esc</code> close the filter.</p>
-<p>On the Cloud page, <code>esc</code> does the same as here, see <a href="#cloud-page">Cloud page</a>. On the Controls and Draw pages, <code>esc</code>
-has a meaning of its own, and an upload can't be cancelled there.</p>
+<p>On the other pages, <code>esc</code> cancels the running upload and leaves the filter and the marks of the files page as they
+are. On the Controls and Draw pages it does that only when it has nothing else to do there, see
+<a href="#controls-page">Controls page</a> and <a href="#draw-page">Draw page</a>.</p>
 <h3 id="list-of-displays">List of displays<a class="headerlink" href="#list-of-displays" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2155,7 +2156,7 @@ has a meaning of its own, and an upload can't be cancelled there.</p>
 <tbody>
 <tr>
 <td><code>enter</code></td>
-<td>In a text field: OK. On a button: press it. In the slot list: see <code>space</code></td>
+<td>In a text field and in the slot list: OK. On a button: press it</td>
 </tr>
 <tr>
 <td><code>esc</code></td>
@@ -2166,7 +2167,7 @@ has a meaning of its own, and an upload can't be cancelled there.</p>
 <td>Next or previous field</td>
 </tr>
 <tr>
-<td><code>space</code>, <code>enter</code></td>
+<td><code>space</code></td>
 <td>In the slot list of "Store in slots": tick or untick a slot</td>
 </tr>
 </tbody>
@@ -2190,7 +2191,7 @@ has a meaning of its own, and an upload can't be cancelled there.</p>
 </tr>
 <tr>
 <td><code>esc</code></td>
-<td>Back to the list ("List")</td>
+<td>In a form: back to the list ("List"). In the list: cancel the running upload</td>
 </tr>
 <tr>
 <td><code>enter</code></td>
@@ -2317,7 +2318,7 @@ lighter, <code>pgdn</code> or <code>-</code> darker, typing a code or a color na
 </tr>
 <tr>
 <td><code>esc</code></td>
-<td>Cancel a line or box (hidden)</td>
+<td>Cancel a line or box; without one, cancel the running upload (hidden)</td>
 </tr>
 <tr>
 <td><code>p</code></td>
@@ -2366,11 +2367,6 @@ lighter, <code>pgdn</code> or <code>-</code> darker, typing a code or a color na
 </tbody>
 </table>
 <h3 id="cloud-page">Cloud page<a class="headerlink" href="#cloud-page" title="Permanent link">&para;</a></h3>
-<div class="admonition warning">
-<p class="admonition-title"><code>esc</code> on the Cloud page drops your marks</p>
-<p>With no upload running, <code>esc</code> on the Cloud page unmarks every file you marked on the files page, also those of
-other folders, without a message.</p>
-</div>
 <table>
 <thead>
 <tr>
@@ -2393,7 +2389,7 @@ other folders, without a message.</p>
 </tr>
 <tr>
 <td><code>s</code></td>
-<td>Save the animation into the folder of the files page</td>
+<td>Save the animation into the folder of the files page; asks before it replaces a file</td>
 </tr>
 <tr>
 <td><code>n</code>, <code>p</code></td>
@@ -2409,7 +2405,7 @@ other folders, without a message.</p>
 </tr>
 <tr>
 <td><code>esc</code></td>
-<td>Acts on the files page, as <code>esc</code> there: closes the filter of the files page if it is open, else cancels the running upload, else unmarks all marked files of the files page ("Cancel")</td>
+<td>Cancel the running upload ("Cancel")</td>
 </tr>
 </tbody>
 </table>
@@ -2500,12 +2496,16 @@ other folders, without a message.</p>
 <td>What the terminal UI remembers between runs, see <a href="../../configuration/terminal-ui/#session-file">Session file</a></td>
 </tr>
 <tr>
+<td><code>session.json.broken</code></td>
+<td>A copy of a session file the terminal UI couldn't read, made before the defaults are saved over it</td>
+</tr>
+<tr>
 <td><code>canvas.png</code></td>
-<td>The drawing of the pixel editor, written when you leave the Draw page, read when the page opens the first time</td>
+<td>The drawing of the pixel editor, written when you leave the Draw page and when the terminal UI quits, read when the page opens the first time</td>
 </tr>
 <tr>
 <td><code>cloud/&lt;width&gt;x&lt;height&gt;/&lt;category&gt;/cloud-&lt;id&gt;.&lt;format&gt;</code></td>
-<td>Animations downloaded from the cloud gallery, by screen size (width x height: <code>48x24</code> for the 24x48) and category (<code>Daily</code>, <code>Holidays</code>, <code>Emoji</code>, <code>Creative</code>, <code>Business</code>). A <code>.part</code> file next to one is a download that is being written</td>
+<td>Animations downloaded from the cloud gallery, by screen size (width x height: <code>48x24</code> for the 24x48) and category (<code>Daily</code>, <code>Holidays</code>, <code>Emoji</code>, <code>Creative</code>, <code>Business</code>; <code>All</code> for the 24x48, which has one generic list). A <code>.part</code> file next to one is a download that is being written</td>
 </tr>
 <tr>
 <td><code>tui.log</code>, <code>tui.log.1</code></td>

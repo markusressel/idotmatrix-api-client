@@ -1881,13 +1881,14 @@ gallery. This page goes through it from the start to the last page. The first mi
   of 5) and has a power button (<code>f7</code>) that turns the screen off and on.</li>
 <li>The <strong>footer</strong> lists the keys of the page.</li>
 </ul>
-<p><code>:</code> opens the command palette. It has most commands of the files page and of the display by name ("Go to", "Store in
-slots", "Show the clock", "Brighter", ...), "Store folder and subfolders", which has no key, and "Unmark all". It also
-has the commands of textual, like "Theme" to change the colors. <code>q</code> quits.</p>
+<p><code>:</code> (or <code>ctrl+p</code>) opens the command palette. It has most commands of the files page and of the display by name ("Go
+to", "Store in slots", "Show the clock", "Brighter", ...), "Store folder and subfolders", which has no key, and "Unmark
+all". It also has the commands of textual, like "Theme" to change the colors. <code>q</code> quits.</p>
 <div class="admonition note">
 <p class="admonition-title">The brightness bar shows what was set last</p>
 <p>The display doesn't tell its brightness. The bar starts with the value you set in the last run, and the power
-button starts at "on". Nothing is sent until you change them.</p>
+button starts at "on". Nothing is sent until you change them. Without a connection the bar doesn't move: the
+brightness can only be changed while a display is connected.</p>
 </div>
 <h2 id="the-display">The display<a class="headerlink" href="#the-display" title="Permanent link">&para;</a></h2>
 <p>The terminal UI connects to the display of the last run. When there is none, or it cannot connect, the list of
@@ -1927,7 +1928,7 @@ switches the display to its clock. <code>esc</code> cancels a running upload.</p
 marked file unmarks it (go back up to it first).
 <code>shift+↑</code> and <code>shift+↓</code> mark the files the cursor passes. <code>a</code> marks every file of the folder (also those the filter
 hides). Marks stay when you change folders, so you can collect files from several folders. <code>esc</code> unmarks all, when no
-filter is open and no upload runs; on the Cloud page too (see <a href="../../reference/terminal-ui/#cloud-page">Cloud page</a>).</p>
+filter is open and no upload runs.</p>
 <div class="admonition warning">
 <p class="admonition-title">Storing empties the other slots, <code>x</code> empties all</p>
 <p>The dialog of <code>s</code> ticks all 12 slots the first time (later the slots you chose last). Every ticked slot is
@@ -1938,8 +1939,8 @@ below). <code>x</code> deletes every slot of the display, after a confirmation.<
 <p><strong>The slots.</strong> <code>s</code> stores the marked files in the slots, or every file of the folder if none is marked; "Store folder
 and subfolders" in the command palette takes the files below the folder as well. The dialog asks for the slots the
 display may use and the seconds each file stays on the screen (1 to 65535). It opens with the cursor in the list of
-slots: <code>↑</code> <code>↓</code> move, <code>space</code> (or <code>enter</code>) ticks or unticks a slot; <code>enter</code> there doesn't confirm. <code>tab</code> goes on to
-the seconds, where <code>enter</code> is OK (or <code>tab</code> on to the buttons Cancel and OK). There have to be at least as many ticked
+slots: <code>↑</code> <code>↓</code> move, <code>space</code> ticks or unticks a slot, and <code>enter</code> is OK, as in the seconds (<code>tab</code> goes on to the
+seconds and to the buttons Cancel and OK). There have to be at least as many ticked
 slots as files; otherwise the dialog says so in red and stores nothing. When the upload is done, the display cycles
 through the files. See <a href="../slots/">Slots</a> for how slots work.</p>
 <p>Storing sends only what changed: a file that the terminal UI stored in one of the ticked slots since it connected,
@@ -1985,7 +1986,7 @@ explain the features themselves: <a href="../clock-and-timers/">Clock and timers
 <p class="admonition-title">Device: Reset and Delete data</p>
 <p>The Device form has two buttons that ask before they run. "Reset" sends the reset command: the display goes back
 to its defaults and plays its boot animation. "Delete data" deletes all 12 slots, the same command as <code>x</code> on the
-files page; its question also speaks of resetting the display to its defaults, but it sends nothing else.</p>
+files page, and nothing else.</p>
 </div>
 <h2 id="draw">Draw<a class="headerlink" href="#draw" title="Permanent link">&para;</a></h2>
 <p>The pixel editor (<code>f3</code>) draws on a canvas of the size of the display, pixel by pixel. When the terminal is large
@@ -2014,24 +2015,17 @@ the cell; the keys are exact.</p>
 <li><code>v</code> sends the drawing as a picture instead. That leaves the DIY mode; the next change sends everything again.</li>
 </ul>
 <p>See <a href="../drawing/">Drawing pixels</a> for the DIY mode in the library.</p>
-<div class="admonition warning">
-<p class="admonition-title"><code>q</code> on the Draw page loses the drawing, so does a display of another size</p>
-<p>The drawing is saved only when you switch to another page. <code>q</code> on the Draw page quits without saving it: the
-next run shows the drawing from the last time you left the page.</p>
-<p>The canvas gets its size when the page opens the first time in a run: the size of the connected display, or
-64x64 while none is connected yet. When the size the terminal UI knows changes after that (a display of another
-size connects, also the first connection after you opened the page without one), the page starts a blank canvas
-the next time you come back to it, and leaving the page then saves the blank canvas over the drawing. So open the
-Draw page after the display is connected. Save a drawing you want to keep with <code>w</code> first; <code>w</code> overwrites a file
-of the same name without asking.</p>
-</div>
 <p><strong>Files.</strong> The terminal UI keeps the drawing between runs (in <code>canvas.png</code>, see
-<a href="../../reference/terminal-ui/#files">Files</a>) when you leave the page. A saved drawing of another size is scaled to the
-display when the page opens the first time in a run. <code>o</code> asks for the path of a picture (like <code>g</code> on the files page, a
+<a href="../../reference/terminal-ui/#files">Files</a>): it saves it when you leave the page and when you quit. The canvas has the
+size of the connected display, or 64x64 while none is connected yet. A saved drawing of another size is scaled to the
+display when the page opens the first time in a run, and when a display of another size connects later, the drawing is
+scaled to it the next time you come to the page. Scaling to a smaller display loses pixels, and they don't come back
+when the drawing is scaled up again; save a drawing you want to keep with <code>w</code>, which overwrites a file of the same
+name without asking. <code>o</code> asks for the path of a picture (like <code>g</code> on the files page, a
 relative path starts at the folder of the files page) and opens it: it is scaled to the canvas without smoothing, so
 pixel art stays sharp. <code>w</code> asks for a file name and saves the drawing there. The field starts with the full path of
 <code>drawing.png</code> in the folder of the files page; a name without an extension gets <code>.png</code>. A relative path you type
-starts at the folder the terminal UI was started in, not at the folder of the files page as with <code>o</code>.</p>
+starts at the folder of the files page, as with <code>o</code>.</p>
 <h2 id="cloud">Cloud<a class="headerlink" href="#cloud" title="Permanent link">&para;</a></h2>
 <p>The cloud page (<code>f8</code>) lists the animations the vendor offers for the size of the display, shows them in a preview, sends
 them and saves them into the folder of the files page. It has a guide of its own: <a href="../cloud-gallery/">The cloud gallery</a>.</p>

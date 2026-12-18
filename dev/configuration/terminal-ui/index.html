@@ -1774,11 +1774,10 @@ the current directory if there is none or it is gone. A path that is not a folde
 <dt><code>--address ADDRESS</code></dt>
 <dd>The Bluetooth address of the display to connect to. Default: the display of the last run. Without <code>--address</code> and
 without a display of the last run, the list of displays opens and searches. If the connection fails, the list of
-displays opens as well. The address given here is remembered as the display to connect to in the next runs, even
-when the connection fails. Only once a connection works is the display added to the list of displays (<code>d</code>). A
-mistyped address therefore stays the default and can't be forgotten with <code>f</code>: pick the right display in the list
-of displays (<code>d</code>, or <code>--choose</code>), or start once with the right <code>--address</code>. With <code>--choose</code>, the list of displays
-opens anyway and the given address is only remembered.</dd>
+displays opens as well. Once a connection to the address works, the display is added to the list of displays (<code>d</code>)
+and becomes the display to connect to in the next runs. An address that never connects, a typo for example, is
+not remembered: the next run connects to the display of the last run again. With <code>--choose</code>, the list of displays
+opens anyway and the given address is not used.</dd>
 <dt><code>--choose</code></dt>
 <dd>Opens the list of displays at the start instead of connecting to the last display, to pick another one.</dd>
 <dt><code>--debug</code></dt>
@@ -1829,11 +1828,12 @@ JSON key in parentheses):</p>
 <li>the theme (<code>theme</code>, default <code>nord</code>), chosen with "Theme" in the command palette (<code>:</code>).</li>
 </ul>
 <div class="admonition warning">
-<p class="admonition-title">A broken session file is replaced: keep a copy before you edit it</p>
+<p class="admonition-title">A broken session file is replaced by the defaults</p>
 <p>If the file is not readable JSON or not a JSON object, or <code>options</code> or <code>slots</code> has a type the terminal UI can't
 read (<code>options</code> a text, <code>slots</code> a number, for example), the terminal UI ignores the whole file, starts with the
-defaults and writes a warning to the log. It writes the defaults over the file the next time it saves (at the
-latest when it quits), so the file you edited is gone.</p>
+defaults and writes a warning to the log. It copies the broken file to <code>session.json.broken</code> next to it (over an
+older copy of that name) and writes the defaults over <code>session.json</code> the next time it saves (at the latest when
+it quits). Fix the copy and put it back while the terminal UI is closed.</p>
 </div>
 <p>You can edit it while the terminal UI is closed (it writes the file again when it quits). It looks like this
 (shortened):</p>
@@ -1855,7 +1855,7 @@ latest when it quits), so the file you edited is gone.</p>
 </span></code></pre></div>
 <p>A value that doesn't fit (an unknown value of an option, a
 brightness below 5 or above 100, a display time outside 1 to 65535, a background or a
-color of the pixel editor that is not a color) falls back to its
+color of the pixel editor that is not a color, a <code>label_text</code> that is not a text) falls back to its
 default, the rest is kept. Unknown names of options are dropped. A slot outside 0 to 11 is left out of the list of
 slots; when none is left, all 12 are used.</p>
 <p>The drawing of the pixel editor and the downloads of the cloud gallery are files of their own, see
@@ -1894,7 +1894,7 @@ file, and the preview converts the file again.</p>
 </tr>
 <tr>
 <td>Scale</td>
-<td><code>fit</code>, <code>fill</code>, <code>stretch</code>, <code>crop</code></td>
+<td><code>fit</code>, <code>fill</code>, <code>stretch</code></td>
 <td><code>fill</code></td>
 <td><a href="../conversion/#resize_mode"><code>resize_mode</code></a></td>
 <td><code>resize_mode</code>: the same</td>
@@ -1952,13 +1952,6 @@ may accept"). For a picture, <code>auto</code> and <code>256</code> are the same
 <dd>The most a converted animation may have. Frames are dropped first (only every second, third, fourth, sixth or
 eighth frame is kept), then colors (down to 8), until it fits. If it never fits, the smallest try is sent. Only
 for animations.</dd>
-</dl>
-<div class="admonition warning">
-<p class="admonition-title">Scale <code>crop</code> doesn't work</p>
-<p><code>crop</code> is in the list of Scale, but no conversion knows it: with it, the preview, every upload and every storing
-in slots fail with the message <code>'CROP'</code>. Choose one of the other three.</p>
-</div>
-<dl>
 <dt>Scale</dt>
 <dd>How a file that doesn't have the shape of the screen is fitted: <code>fit</code> shows all of it with bars (in the
 background color), <code>fill</code> fills the screen and cuts off what sticks out, <code>stretch</code> distorts it to the screen.
