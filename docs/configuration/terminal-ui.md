@@ -170,10 +170,12 @@ Pictures are sent as
     slots are always sent as PNG, animations as GIF.
 
 Reduce to a palette
-:   `auto` reduces animations to a palette and leaves pictures as they are, like the library. `on` reduces pictures
-    too. `off` leaves pictures as they are, but animations get a palette anyway (a GIF needs one), so for them
-    `off` changes nothing. When Colors is set to a number below 256, a picture is reduced to a palette whatever this
-    option says.
+:   Also decides how a file is scaled: with a palette pixel by pixel, which keeps the hard edges of pixel art,
+    without one smoothly, which suits photos. `auto` does that for animations and leaves pictures as they are, like
+    the library. `on` reduces pictures too and scales them pixel by pixel. `off` scales animations smoothly as well;
+    they still get a palette (a GIF needs one), and the GIF of pixel art can get several times as large. When Colors
+    is set to a number below 256, a picture is reduced to a palette whatever this option says, but still scaled
+    smoothly unless this option is `on`.
 
 One palette for all frames
 :   Gives every frame of an animation the same colors. That avoids colors that flicker from frame to frame, but can

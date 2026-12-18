@@ -91,8 +91,9 @@ class MaterialsModule(IDotMatrixModule):
             slots: The slots the device may use (0 to 11), all of them if not given.
             display_time: Seconds each item stays on screen.
             resize_mode: How the files are scaled to the screen.
-            palletize: Pictures only: reduce the colors to a palette, off by default (see
-                `ImageModule.show_image_file`). Animations get a palette either way, see `GifModule.upload_gif_file`.
+            palletize: Scale the files pixel by pixel instead of smoothly, and reduce the colors of pictures to a
+                palette (animations get one either way). None means off for pictures and on for animations, the
+                defaults of `ImageModule.show_image_file` and `GifModule.upload_gif_file`.
             background_color: Color of the bars if a file does not have the shape of the screen.
             colors: The number of colors of the palette (2 to 256), fewer make GIFs smaller and faster to upload, or
                 "auto" to let each GIF get as few as still look fine (see `GifModule.upload_gif_file`, `max_color_error`

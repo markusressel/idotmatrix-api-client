@@ -86,9 +86,11 @@ class GifModule(IDotMatrixModule):
         Args:
             file_path (str): path to the image file
             resize_mode (ResizeMode): The mode to resize the image.
-            palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
-                reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
-                Defaults to True.
+            palletize (bool): How frames whose size differs from the screen are scaled. True scales them pixel by
+                pixel (nearest neighbor), which keeps the hard edges and the colors of pixel art. False scales them
+                smoothly (Lanczos), which suits photos and videos, but adds colors in between, so the GIF of pixel art
+                or of an animation with few colors can get up to five times as large. The frames are reduced to at
+                most `colors` colors either way, every frame of a GIF has a palette. Defaults to True.
             background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
                 not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
                 `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
@@ -162,9 +164,11 @@ class GifModule(IDotMatrixModule):
         Args:
             file_path (str): path to the image file
             resize_mode (ResizeMode): The mode to resize the image.
-            palletize (bool): Has no effect on an animation: every frame of a GIF has a palette, so the frames are
-                reduced to at most `colors` colors either way. It is kept so that calls that pass it keep working.
-                Defaults to True.
+            palletize (bool): How frames whose size differs from the screen are scaled. True scales them pixel by
+                pixel (nearest neighbor), which keeps the hard edges and the colors of pixel art. False scales them
+                smoothly (Lanczos), which suits photos and videos, but adds colors in between, so the GIF of pixel art
+                or of an animation with few colors can get up to five times as large. The frames are reduced to at
+                most `colors` colors either way, every frame of a GIF has a palette. Defaults to True.
             background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
                 not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
                 `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
@@ -304,7 +308,8 @@ class GifModule(IDotMatrixModule):
                 - ResizeMode.FIT: Resize to fit within the canvas while maintaining aspect ratio.
                 - ResizeMode.FILL: Resize to fill the canvas, may crop the image.
                 - ResizeMode.STRETCH: Stretch the image to fit the canvas, may distort the image.
-            palletize (bool): Has no effect, every frame gets a palette of at most `colors` colors.
+            palletize (bool): Scale the frames pixel by pixel (nearest neighbor) instead of smoothly (Lanczos).
+                Every frame gets a palette of at most `colors` colors either way.
             background_color (Tuple[int, int, int]): The color of the parts of the canvas the frames do not cover
                 and of transparent pixels.
             duration_per_frame_in_ms (int, optional): Duration of each frame in milliseconds, see `upload_gif_file`.
@@ -332,8 +337,16 @@ class GifModule(IDotMatrixModule):
                     source_durations.append(img.info.get("duration"))
 
                     if frame.size != canvas_size:
-                        # needs to use NEAREST to to avoid color distortion
-                        resample_mode = PILImage.Resampling.NEAREST
+                        # like a picture: palletize scales pixel by pixel (NEAREST), which keeps the hard edges and
+                        # colors of pixel art, otherwise smoothly (LANCZOS). The colors are reduced to a palette later
+                        # either way, a GIF needs one.
+                        if palletize:
+                            resample_mode = PILImage.Resampling.NEAREST
+                        else:
+                            resample_mode = PILImage.Resampling.LANCZOS
+                            # PIL scales a frame with a palette pixel by pixel whatever it is asked for, and an RGBA
+                            # frame with premultiplied alpha, so transparent pixels do not darken the edges
+                            frame = frame.convert("RGBA")
                         frame = image_utils.resize_image(
                             image=frame,
                             canvas_size=canvas_size,
