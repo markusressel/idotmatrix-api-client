@@ -14,15 +14,10 @@ class SystemModule(IDotMatrixModule):
 
     logging = logging.getLogger(__name__)
 
-    def __init__(self, connection_manager: ConnectionManager, slot_contents: SlotContents | None = None) -> None:
-        """
-        Args:
-            connection_manager: The connection to the device.
-            slot_contents: What is known about the slots, shared with `MaterialsModule`, which learns from
-                `delete_device_data` that the slots are empty. The client passes the one of `client.materials`.
-        """
+    def __init__(self, connection_manager: ConnectionManager) -> None:
         super().__init__(connection_manager=connection_manager)
-        self._slot_contents: SlotContents = {} if slot_contents is None else slot_contents
+        # what is known about the slots, the client shares it with `materials`, which learns that the slots are empty
+        self._slot_contents: SlotContents = {}
 
     async def delete_device_data(self):
         """

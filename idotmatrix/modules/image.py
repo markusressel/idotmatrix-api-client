@@ -43,18 +43,11 @@ class ImageModule(IDotMatrixModule):
         self,
         connection_manager: ConnectionManager,
         screen_size: ScreenSize,
-        slot_contents: SlotContents | None = None,
     ):
-        """
-        Args:
-            connection_manager: The connection to the device.
-            screen_size: The size of the screen.
-            slot_contents: What is known about the slots, shared with `MaterialsModule`: an image stored in a slot
-                makes the slot unknown there. The client passes the one of `client.materials`.
-        """
         super().__init__(connection_manager=connection_manager)
         self.screen_size = screen_size
-        self._slot_contents: SlotContents = {} if slot_contents is None else slot_contents
+        # what is known about the slots, the client shares it with `materials`, which learns that a slot was written
+        self._slot_contents: SlotContents = {}
 
     async def set_mode(
         self,

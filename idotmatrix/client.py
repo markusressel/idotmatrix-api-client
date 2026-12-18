@@ -113,24 +113,27 @@ class IDotMatrixClient:
             if module is not None:
                 module.screen_size = screen_size
 
+    def _share_slot_contents[M: (GifModule, ImageModule, SystemModule)](self, module: M) -> M:
+        """Gives a module that writes or deletes slots the slot memory of this client, which `materials` uses too."""
+        module._slot_contents = self._slot_contents
+        return module
+
     def _gif_module(self) -> GifModule:
         """The GIF module, also while the screen size is not known (its `screen_size` is None then)."""
         if self._gif is None:
-            self._gif = GifModule(
+            self._gif = self._share_slot_contents(GifModule(
                 connection_manager=self._connection_manager,
                 screen_size=self._screen_size,
-                slot_contents=self._slot_contents,
-            )
+            ))
         return self._gif
 
     def _image_module(self) -> ImageModule:
         """The image module, also while the screen size is not known (its `screen_size` is None then)."""
         if self._image is None:
-            self._image = ImageModule(
+            self._image = self._share_slot_contents(ImageModule(
                 connection_manager=self._connection_manager,
                 screen_size=self._screen_size,
-                slot_contents=self._slot_contents,
-            )
+            ))
         return self._image
 
     @cached_property
@@ -218,7 +221,6 @@ class IDotMatrixClient:
             connection_manager=self._connection_manager,
             gif=self.gif,
             image=self.image,
-            slot_contents=self._slot_contents,
         )
 
     @cached_property
@@ -239,10 +241,9 @@ class IDotMatrixClient:
 
     @cached_property
     def system(self) -> SystemModule:
-        return SystemModule(
+        return self._share_slot_contents(SystemModule(
             connection_manager=self._connection_manager,
-            slot_contents=self._slot_contents,
-        )
+        ))
 
     @property
     def text(self) -> TextModule:

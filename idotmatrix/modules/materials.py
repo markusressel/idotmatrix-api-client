@@ -36,26 +36,13 @@ class MaterialsModule(IDotMatrixModule):
     """
     logging = logging.getLogger(__name__)
 
-    def __init__(
-        self,
-        connection_manager: ConnectionManager,
-        gif: GifModule,
-        image: ImageModule,
-        slot_contents: SlotContents | None = None,
-    ) -> None:
-        """
-        Args:
-            connection_manager: The connection to the device.
-            gif: Sends the animations.
-            image: Sends the pictures.
-            slot_contents: What is known about the slots, shared with the modules that write or delete slots. The
-                client passes the same one to all of them. If not given, the one of `gif` is used.
-        """
+    def __init__(self, connection_manager: ConnectionManager, gif: GifModule, image: ImageModule) -> None:
         super().__init__(connection_manager=connection_manager)
         self._gif = gif
         self._image = image
-        # slot -> what is in it: None for empty, a fingerprint of the stored item, or missing if it is not known
-        self._contents: SlotContents = gif._slot_contents if slot_contents is None else slot_contents
+        # slot -> what is in it: None for empty, a fingerprint of the stored item, or missing if it is not known.
+        # Shared with `gif` (the client shares it with its other modules that write or delete slots too)
+        self._contents: SlotContents = gif._slot_contents
 
     async def clear(self, slots: Iterable[int] | None = None) -> None:
         """
