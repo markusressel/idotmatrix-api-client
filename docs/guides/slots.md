@@ -104,22 +104,18 @@ sending it again (fast, see above).
 
 ## When something else changed the slots
 
-`client.materials` only knows what it stored itself. When the official app, another program, or another call changed
-the slots, pass `verify=True`: `store` then does not trust its memory of which file is in which slot, and sends every file
-again, into the allowed slots in the order of the slot numbers. Items the display holds already are fast (see
-[What is sent again](#what-is-sent-again)).
+`client.materials` knows what it stored itself, and what the other calls of the same client did to the slots (see
+[Store a single file](#store-a-single-file) and [Delete slots](#delete-slots)). When the official app or another
+program changed the slots, pass `verify=True`: `store` then does not trust its memory of which file is in which slot,
+and sends every file again, into the allowed slots in the order of the slot numbers. Items the display holds already
+are fast (see [What is sent again](#what-is-sent-again)).
 
-`verify=True` still trusts one part of the memory, which is a bug: a slot that `client.materials` emptied itself (with
-`clear` or an earlier `store`) is still believed empty. If that slot gets no file, it is not deleted, even when
-something else filled it since, and that item keeps cycling. Delete such slots with `client.materials.clear(...)`
-first.
+The allowed slots that get no file are deleted too (with `clear_unused`, the default), also those that
+`client.materials` believes empty, because something else may have filled them since.
 
 ```python
 await client.materials.store(["a.gif", "b.png"], slots=[1, 2], verify=True)
 ```
-
-This is also needed after the calls below that write or delete slots without `client.materials`, because they do not
-tell it.
 
 ## Store a single file
 
@@ -132,9 +128,9 @@ await client.gif.upload_gif_file("animation.gif", slot=4, display_time=10)
 
 `show_image_data` and `upload_gif_data` take `slot` and `display_time` as well, see
 [`slot`](../configuration/conversion.md#slot) and [`display_time`](../configuration/conversion.md#display_time). Such a
-file replaces what is in the slot. `client.materials` does not learn about it, so pass `verify=True` to the next
-`store` that uses this slot. If `client.materials` had emptied that slot before and the next `store` gives it no file,
-`verify=True` is not enough (the bug above): the file stays and keeps cycling.
+file replaces what is in the slot. `client.materials` learns that the slot holds something it does not know: the next
+`store` that uses this slot sends its file into it again, or deletes the slot if it gets no file (with
+`clear_unused`).
 
 Storing the same item in two slots makes the display show it twice in the cycle. Whether the display switches to the
 cycle at once after such an upload, or keeps showing what it showed, was not recorded.
@@ -169,24 +165,19 @@ await client.materials.clear()           # all 12 slots
 that these slots are empty now: the files that were in them no longer count as stored, so the next `store` sends
 them again instead of skipping them.
 
-`client.gif.clear_storage()` and `client.system.delete_device_data()` delete all 12 slots too, but do not tell
-`client.materials`; use `clear` instead, see [Delete the slots](screen.md#delete-the-slots).
+`client.gif.clear_storage()` and `client.system.delete_device_data()` delete all 12 slots too, and
+`client.materials` learns about it the same way, see [Delete the slots](screen.md#delete-the-slots).
 
 `store` with an empty list of files does nothing and deletes nothing.
 
 ## When a call fails
 
-`store` checks `slots`, `display_time` and `colors` first and raises a `ValueError` before anything is sent. The rest
-happens in this order: each file is read (a missing file raises here, before anything is sent), the unused slots are
-deleted, then the files are sent one after another. An error of an upload stops `store` there: the files before it are
-stored, the slot of the failed one is unknown to `client.materials` (the next `store` sends it again), the files after
-it are not sent.
-
-An invalid [`max_size_kb`](../configuration/conversion.md#max_size_kb) or
-[`background_color`](../configuration/conversion.md#background_color) is not checked up front, which is a bug: the
-`ValueError` comes when the first file that uses it is converted, after the unused slots were deleted. For
-`max_size_kb` that is the first animation, so the files before it are sent already; with pictures only, an invalid
-`max_size_kb` is ignored.
+`store` checks `slots`, `display_time`, `colors`, [`max_size_kb`](../configuration/conversion.md#max_size_kb) and
+[`background_color`](../configuration/conversion.md#background_color) first and raises a `ValueError` before anything
+is sent, also when no file uses the option (`max_size_kb` with pictures only). The rest happens in this order: each
+file is read (a missing file raises here, before anything is sent), the unused slots are deleted, then the files are
+sent one after another. An error of an upload stops `store` there: the files before it are stored, the slot of the
+failed one is unknown to `client.materials` (the next `store` sends it again), the files after it are not sent.
 
 ## Next steps
 

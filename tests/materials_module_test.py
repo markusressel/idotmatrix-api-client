@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock
 
 from PIL import Image
 
+from idotmatrix.client import IDotMatrixClient
 from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.modules.materials import MaterialsModule
@@ -122,6 +123,28 @@ class TestMaterialsModule(TestBase):
                 with self.assertRaises(ValueError):
                     await self.under_test.store([self._test_data_folder / "demo_64.png"], display_time=display_time)
 
+    async def test_store_rejects_invalid_options_before_anything_is_sent(self):
+        # GIVEN a GIF after a picture, so that the GIF options are only used for the second file
+        files = [self._test_data_folder / "demo_64.png", self._test_data_folder / "demo.gif"]
+        for kwargs in ({"background_color": "nocolor"}, {"max_size_kb": 0}, {"max_size_kb": "50"}):
+            with self.subTest(kwargs=kwargs):
+                # WHEN
+                with self.assertRaises(ValueError):
+                    await self.under_test.store(files, slots=[0, 1, 2], **kwargs)
+
+                # THEN no slot was emptied and no file was sent
+                self.connection_manager.send_bytes.assert_not_awaited()
+                self.connection_manager.send_packets.assert_not_awaited()
+
+    async def test_store_rejects_an_invalid_max_size_for_pictures_too(self):
+        # WHEN
+        with self.assertRaises(ValueError):
+            await self.under_test.store([self._test_data_folder / "demo_64.png"], max_size_kb=-1)
+
+        # THEN
+        self.connection_manager.send_bytes.assert_not_awaited()
+        self.connection_manager.send_packets.assert_not_awaited()
+
     async def test_store_nothing(self):
         self.assertEqual([], await self.under_test.store([]))
         self.connection_manager.send_bytes.assert_not_awaited()
@@ -235,6 +258,37 @@ class TestMaterialsPlanning(TestBase):
         # THEN
         self.assertEqual(2, len(self._uploads()))
 
+    async def test_verify_deletes_unused_slots_that_are_remembered_as_empty(self):
+        # GIVEN slots 2 and 3 were emptied by this module, then something else (the app) may have filled them
+        file = self._picture("a.png", 1)
+        await self.under_test.clear([1, 2, 3])
+        self.connection_manager.send_bytes.reset_mock()
+
+        # WHEN
+        await self.under_test.store([file], slots=[1, 2, 3], verify=True)
+
+        # THEN they are deleted anyway
+        self.connection_manager.send_bytes.assert_awaited_once_with(
+            data=bytearray(bytes.fromhex("07000201" "02" "0203")), response=True)
+
+    async def test_an_error_in_progress_for_a_stored_file_is_logged(self):
+        # GIVEN files that are in their slots already, and a progress function that fails
+        files = [self._picture(f"{n}.png", n) for n in range(2)]
+        await self.under_test.store(files)
+        reported = []
+
+        def progress(*args):
+            reported.append(args)
+            raise RuntimeError("broken")
+
+        # WHEN
+        with self.assertLogs("idotmatrix.modules.materials", level="ERROR"):
+            slots = await self.under_test.store(files, progress=progress)
+
+        # THEN store goes on and reports every file
+        self.assertEqual([0, 1], slots)
+        self.assertEqual([(1, 2, 1, 1), (2, 2, 1, 1)], reported)
+
     async def test_keep_order_puts_the_files_into_the_slots_in_order(self):
         # GIVEN
         files = [self._picture(f"{n}.png", n) for n in range(2)]
@@ -284,6 +338,81 @@ class TestMaterialsPlanning(TestBase):
 
         # THEN
         self.assertEqual([0], self._uploads())
+
+
+class TestSlotMemoryOfTheClient(TestBase):
+    """The other modules of the client that write or delete slots tell `client.materials` about it."""
+
+    def setUp(self):
+        super().setUp()
+        self.client = IDotMatrixClient(screen_size=ScreenSize.SIZE_64x64, install_signal_handlers=False)
+        self.connection_manager = AsyncMock()
+        self.client._connection_manager = self.connection_manager
+        self.folder = TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+
+    def _picture(self, name: str, color: int) -> Path:
+        path = Path(self.folder.name) / name
+        Image.new("RGB", (64, 64), (color, 0, 0)).save(path)
+        return path
+
+    def _uploads(self) -> list[int]:
+        """The slots that data was transferred to, in order."""
+        return [call.kwargs["packets"][0][0][15] for call in self.connection_manager.send_packets.await_args_list]
+
+    async def test_files_are_sent_again_after_all_slots_were_deleted(self):
+        files = [self._picture(f"{n}.png", n) for n in range(2)]
+        for delete in (self.client.gif.clear_storage, self.client.system.delete_device_data):
+            with self.subTest(delete=delete.__qualname__):
+                # GIVEN
+                await self.client.materials.store(files, slots=[0, 1])
+                self.connection_manager.send_packets.reset_mock()
+                self.connection_manager.send_bytes.reset_mock()
+
+                # WHEN all slots are deleted without client.materials, and the same files are stored again
+                await delete()
+                await self.client.materials.store(files, slots=[0, 1])
+
+                # THEN they are sent again, and the deleted slots are not deleted a second time
+                self.assertEqual([0, 1], self._uploads())
+                self.connection_manager.send_bytes.assert_awaited_once()
+
+    async def test_a_slot_that_was_written_directly_is_not_trusted(self):
+        file = self._picture("a.png", 1)
+        other = self._picture("b.png", 2)
+        gif = await self.client.gif.convert_gif_file(self._test_data_folder / "demo.gif")
+        writes = {
+            "show_image_file": lambda: self.client.image.show_image_file(other, slot=0),
+            "show_image_data": lambda: self.client.image.show_image_data(other.read_bytes(), slot=0),
+            "upload_gif_file": lambda: self.client.gif.upload_gif_file(self._test_data_folder / "demo.gif", slot=0),
+            "upload_gif_data": lambda: self.client.gif.upload_gif_data(gif.data, slot=0),
+        }
+        for name, write in writes.items():
+            with self.subTest(write=name):
+                # GIVEN
+                await self.client.materials.store([file], slots=[0])
+                await write()
+                self.connection_manager.send_packets.reset_mock()
+
+                # WHEN
+                await self.client.materials.store([file], slots=[0])
+
+                # THEN the file is sent again into the slot that was overwritten
+                self.assertEqual([0], self._uploads())
+
+    async def test_a_slot_that_was_written_directly_is_deleted_if_it_gets_no_file(self):
+        # GIVEN slot 1 is known to be empty, then something is stored in it directly
+        file = self._picture("a.png", 1)
+        await self.client.materials.store([file], slots=[0, 1])
+        await self.client.image.show_image_file(self._picture("b.png", 2), slot=1)
+        self.connection_manager.send_bytes.reset_mock()
+
+        # WHEN
+        await self.client.materials.store([file], slots=[0, 1])
+
+        # THEN
+        self.connection_manager.send_bytes.assert_awaited_once_with(
+            data=bytearray(bytes.fromhex("06000201" "01" "01")), response=True)
 
 
 class TestUploadWithSlot(TestBase):

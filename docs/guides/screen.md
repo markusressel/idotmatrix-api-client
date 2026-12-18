@@ -142,13 +142,12 @@ await client.system.delete_device_data()
 await client.gif.clear_storage()
 ```
 
-Despite its name and its description in the code, `client.system.delete_device_data()` does not reset any setting: it
+Despite its name, `client.system.delete_device_data()` does not reset any setting: it
 sends the command that deletes slots 0 to 11. `client.gif.clear_storage()` sends the same command, and so does
 `client.materials.clear()` without arguments.
 
-Prefer `client.materials.clear()`. The other two do not tell `client.materials`, which still believes the deleted
-items are stored: a following `store` of the same files skips them and leaves those slots empty. After them, pass
-`verify=True` to the next `store`. See [Slots](slots.md).
+All three tell `client.materials` that the slots are empty, so a following `store` sends its files again. See
+[Slots](slots.md).
 
 ## Password
 

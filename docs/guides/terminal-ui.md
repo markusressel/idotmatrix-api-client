@@ -94,11 +94,10 @@ through the files. See [Slots](slots.md) for how slots work.
 Storing sends only what changed: a file that the terminal UI stored in one of the ticked slots since it connected,
 with the same options and seconds, stays in its slot and is not sent again; the other files go into the other ticked
 slots. The display cycles in the order of the slot numbers, so the order can then differ from the order of your
-files. The terminal UI remembers what `s` and `x` put into the slots, but
-not what something else did to them: the official app, or "Delete data" on the Device form (it sends the same command
-as `x`, but through another part of the library, which doesn't update what the terminal UI remembers). After the
-slots were changed that way, press `r` to connect again before you store: connecting again forgets what was
-remembered, and every file is sent.
+files. The terminal UI remembers what `s`, `x` and "Delete data" on the
+Device form did to the slots, but not what something else did to them, f.e. the official app. After the slots were
+changed that way, press `r` to connect again before you store: connecting again forgets what was remembered, and
+every file is sent.
 
 **Options.** `o` opens the options of the conversion: colors, the largest GIF, the scale, PNG or raw data, the
 palette, the color error, the background and a label. They are explained in

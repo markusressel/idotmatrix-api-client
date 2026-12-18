@@ -12,12 +12,13 @@ from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.modules.gif import AUTO_COLORS, GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.protocol import build_command
-from idotmatrix.util import image_utils
+from idotmatrix.util import color_utils, image_utils
+from idotmatrix.util.conversion import validate_max_size_kb
 from idotmatrix.util.image_utils import validate_colors
 from idotmatrix.util.overlay import TextOverlay
 from idotmatrix.util.quality import DEFAULT_MAX_COLOR_ERROR
 from idotmatrix.util.device_material import (
-    DEFAULT_DISPLAY_TIME_SECONDS, SLOTS, validate_display_time, validate_slot,
+    DEFAULT_DISPLAY_TIME_SECONDS, SLOTS, SlotContents, validate_display_time, validate_slot,
 )
 
 
@@ -29,6 +30,9 @@ class MaterialsModule(IDotMatrixModule):
     the official app, which deletes the slots and then sends its items one after another.
 
     The module remembers what it stored in which slot (as long as it lives), so storing again only transfers what is new.
+    The other modules of the client that write or delete slots (`GifModule` and `ImageModule` with a `slot`,
+    `GifModule.clear_storage`, `SystemModule.delete_device_data`) share this memory and update it. What the official
+    app or another program does to the slots is not known, see `verify` of `store`.
     """
     logging = logging.getLogger(__name__)
 
@@ -36,8 +40,9 @@ class MaterialsModule(IDotMatrixModule):
         super().__init__(connection_manager=connection_manager)
         self._gif = gif
         self._image = image
-        # slot -> what is in it: None for empty, a fingerprint of the stored item, or missing if it is not known
-        self._contents: dict[int, tuple | None] = {}
+        # slot -> what is in it: None for empty, a fingerprint of the stored item, or missing if it is not known.
+        # Shared with `gif` (the client shares it with its other modules that write or delete slots too)
+        self._contents: SlotContents = gif._slot_contents
 
     async def clear(self, slots: Iterable[int] | None = None) -> None:
         """
@@ -100,21 +105,27 @@ class MaterialsModule(IDotMatrixModule):
                 instead of keeping what is stored where it is. That can transfer many files again, because writing a
                 slot destroys the item that is in it.
             verify: Do not trust what this module remembers about the slots, send all files again (which takes about
-                0.8 s for each item the device holds). Use it if something else (the app) may have changed the slots.
+                0.8 s for each item the device holds) and delete all allowed slots that get no file (with
+                `clear_unused`). Use it if something else (the app) may have changed the slots.
             progress: Called with (file number, number of files, chunks sent, chunks in total) while the files are
                 transferred, the file number counting from 1. A file that is in its slot already is reported once as
-                (n, count, 1, 1). Not called while a file is converted, which can take a few seconds for a GIF.
+                (n, count, 1, 1). Not called while a file is converted, which can take a few seconds for a GIF. An
+                error in it is logged, `store` goes on.
 
         Returns:
             The slot of each file, in the order of the files. The device cycles in the order of the slots.
 
         Raises:
-            ValueError: If there are more files than slots, or a slot or the display time is invalid.
+            ValueError: If there are more files than slots, or a slot, the display time or another option is invalid.
+                Nothing is deleted or sent then.
         """
         slots = self._validate_slots(slots)
         validate_display_time(display_time)
         if colors != AUTO_COLORS:
             validate_colors(colors)
+        # all options are checked before a slot is emptied or a file is sent, not only when a file needs them
+        color_utils.parse_color_rgb(background_color)
+        validate_max_size_kb(max_size_kb)
         if len(files) > len(slots):
             raise ValueError(f"{len(files)} files do not fit into {len(slots)} slots")
         if not files:
@@ -133,7 +144,8 @@ class MaterialsModule(IDotMatrixModule):
 
         unused = [slot for slot in slots if slot not in assignment.values()]
         if clear_unused:
-            unused = [slot for slot in unused if self._contents.get(slot, False) is not None]
+            # a slot known to be empty is not deleted again, unless the memory is not trusted (verify)
+            unused = [slot for slot in unused if stored.get(slot, False) is not None]
             if unused:
                 await self.clear(unused)
 
@@ -141,7 +153,11 @@ class MaterialsModule(IDotMatrixModule):
             slot = assignment[index]
             if stored.get(slot) == keys[index]:
                 if progress is not None:
-                    progress(index + 1, len(files), 1, 1)
+                    try:
+                        progress(index + 1, len(files), 1, 1)
+                    except Exception:
+                        # like the progress of an upload, see ConnectionManager._report_progress
+                        self.logging.exception("the progress callback failed")
                 continue
             self._contents.pop(slot, None)  # not known anymore, in case the upload fails
             progress_args = {}

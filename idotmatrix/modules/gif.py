@@ -16,7 +16,8 @@ from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import image_utils, color_utils
 from idotmatrix.util.conversion import ConvertedMedia, validate_max_size_kb
 from idotmatrix.util.device_material import (
-    DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, convert_display_time, validate_display_time, validate_slot,
+    DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, SLOTS, SlotContents, convert_display_time, validate_display_time,
+    validate_slot,
 )
 from idotmatrix.util.image_utils import ResizeMode, validate_colors
 from idotmatrix.util.overlay import TextOverlay
@@ -47,6 +48,8 @@ class GifModule(IDotMatrixModule):
     ) -> None:
         super().__init__(connection_manager=connection_manager)
         self.screen_size = screen_size
+        # what is known about the slots, the client shares it with `materials`, which learns that a slot was written
+        self._slot_contents: SlotContents = {}
 
     async def convert_gif_file(
         self,
@@ -196,6 +199,8 @@ class GifModule(IDotMatrixModule):
             time_sign=0,
             display_time=None if slot is None else display_time,
         )
+        if slot is not None:
+            self._slot_contents.pop(slot, None)  # whatever was in the slot is replaced
         await self._send_packets(packets=packets, response=True, wait_for_ack=True, progress=progress)
 
     async def upload_gif_data(
@@ -231,17 +236,22 @@ class GifModule(IDotMatrixModule):
             time_sign=0,
             display_time=None if slot is None else display_time,
         )
+        if slot is not None:
+            self._slot_contents.pop(slot, None)  # whatever was in the slot is replaced
         await self._send_packets(packets=packets, response=True, wait_for_ack=True, progress=progress)
 
     async def clear_storage(self) -> None:
         """
         Deletes all materials that are stored on the device. This is the command the official app
         sends when the user deletes the materials on the device (verified on a 64x64, see `MaterialsModule.clear`).
+        `MaterialsModule` of the same client learns that all slots are empty.
 
         Uploading a GIF the device already has is fast, because the device skips the transfer.
         """
         data = build_command(protocol.DELETE_MATERIALS, 12, 0, *range(1, 12))
+        self._slot_contents.clear()
         await self._send_bytes(data=data, response=True)
+        self._slot_contents.update(dict.fromkeys(SLOTS))
 
     def _load_gif_and_adapt_to_canvas(
         self,

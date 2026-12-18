@@ -15,7 +15,7 @@ from idotmatrix.modules import IDotMatrixModule
 from idotmatrix.screensize import ScreenSize
 from idotmatrix.util import image_utils, color_utils
 from idotmatrix.util.device_material import (
-    DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, convert_display_time, validate_display_time, validate_slot,
+    DEFAULT_DISPLAY_TIME_SECONDS, INDEX_SHOW_NOW, SlotContents, convert_display_time, validate_display_time, validate_slot,
 )
 from idotmatrix.util.conversion import ConvertedMedia
 from idotmatrix.util.image_utils import validate_colors
@@ -46,6 +46,8 @@ class ImageModule(IDotMatrixModule):
     ):
         super().__init__(connection_manager=connection_manager)
         self.screen_size = screen_size
+        # what is known about the slots, the client shares it with `materials`, which learns that a slot was written
+        self._slot_contents: SlotContents = {}
 
     async def set_mode(
         self,
@@ -274,6 +276,8 @@ class ImageModule(IDotMatrixModule):
             index=INDEX_SHOW_NOW if slot is None else slot,
             display_time=None if slot is None else display_time,
         )
+        if slot is not None:
+            self._slot_contents.pop(slot, None)  # whatever was in the slot is replaced
         await self._send_packets(packets, response=True, wait_for_ack=True, progress=progress)
 
     async def show_image_pixeldata(
@@ -322,6 +326,8 @@ class ImageModule(IDotMatrixModule):
             index=INDEX_SHOW_NOW if slot is None else slot,
             display_time=None if slot is None else display_time,
         )
+        if slot is not None:
+            self._slot_contents.pop(slot, None)  # whatever was in the slot is replaced
         await self._send_packets(packets, response=True, wait_for_ack=True, progress=progress)
 
     def _create_static_image_data_packets(

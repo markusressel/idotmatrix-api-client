@@ -47,7 +47,7 @@ picture.
 
 A method that sends checks `slot` and `display_time` first, and the conversion checks `colors`, `max_size_kb` and
 `background_color`. An invalid value raises a `ValueError` before anything is sent. `store` checks `slots`,
-`display_time` and `colors` first, but `background_color` and `max_size_kb` only later, after it emptied slots: see
+`display_time` and all conversion options first, before it empties a slot: see
 [When a call fails](../guides/slots.md#when-a-call-fails).
 
 ### resize_mode
@@ -335,4 +335,4 @@ def progress(file: int, files: int, done: int, total: int) -> None:
 ```
 
 The function runs in the event loop, so it must be quick and must not block. An error in it is logged and the upload
-goes on (except in the call of `store` for a file that is in its slot already: that error stops `store`).
+goes on.

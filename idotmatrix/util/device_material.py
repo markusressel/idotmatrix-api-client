@@ -6,6 +6,10 @@ INDEX_SHOW_NOW = 13
 # of the same data again is skipped by the device) that can hold items.
 SLOTS = tuple(range(12))
 DEFAULT_DISPLAY_TIME_SECONDS = 5
+
+# What is known about the slots, shared by the modules of a client that write or delete slots: slot -> None for empty,
+# a fingerprint of the item that `MaterialsModule` stored, or missing if it is not known (f.e. written by another call)
+SlotContents = dict[int, tuple | None]
 MAX_DISPLAY_TIME_SECONDS = 0xFFFF
 
 
