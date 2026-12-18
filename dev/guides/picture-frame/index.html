@@ -1844,12 +1844,6 @@
 <p><code>DigitalPictureFrame</code> turns the display into a picture frame: it shows the pictures and animations of a list or of
 folders one after another, notices new and deleted files in watched folders, and gets through a lost connection on its
 own. This guide sets one up from start to end.</p>
-<div class="admonition note">
-<p class="admonition-title">Linux only</p>
-<p><code>idotmatrix.apps.digital_picture_frame</code> imports the inotify file watcher of
-<a href="https://github.com/gorakhargosh/watchdog">watchdog</a>, which only exists on Linux. On macOS and Windows the import
-fails, also when you only use the polling watcher.</p>
-</div>
 <h2 id="a-slideshow-of-a-folder">A slideshow of a folder<a class="headerlink" href="#a-slideshow-of-a-folder" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">signal</span>
@@ -1891,7 +1885,8 @@ fails, also when you only use the polling watcher.</p>
   <a href="#folders">Folders</a>.</li>
 <li><code>start_slideshow()</code> starts the slideshow in a task of its own and returns that task right away. The script does not
   call <code>connect</code>: the first command of the slideshow connects the client.</li>
-<li><code>stop_slideshow()</code> stops it, shows the clock (without the date) and closes the connection.</li>
+<li><code>stop_slideshow()</code> stops it and the watchers of the folders, shows the clock (without the date) and closes the
+  connection.</li>
 </ul>
 <p>The slideshow has no signal handling of its own: the program decides how it ends, and calls <code>stop_slideshow()</code>.
 <code>install_signal_handlers=False</code> leaves Ctrl+C and SIGTERM to the handlers of the script, see
@@ -1906,18 +1901,18 @@ black screen. Then it shows one item after another:</p>
   <a href="../pictures/#show-an-animation"><code>upload_gif_file</code></a>, with the <code>resize_mode</code> of the frame. An animation added as a
   <code>PictureFrameGif</code> also gets its <code>duration_per_frame_in_ms</code> (see <a href="#which-files">Which files</a>); all other options of
   the conversion keep their defaults. After an animation the frame waits 3 s more, to give the display time.</li>
-<li>After each item it waits <code>interval_seconds</code> (30 by default) before the next one. The wait starts when the upload is
+<li>After each item it waits <code>interval_seconds</code> (30 by default; 0 or less raises a <code>ValueError</code>) before the next one. The wait starts when the upload is
   done, so an item stays on screen for the upload time of the next one plus the interval.</li>
 <li>After the last item it starts again with the first. With <code>shuffle_images=True</code>, the list is shuffled at the start of
   each round.</li>
-<li>With only one item, it is sent once, and not again each round.</li>
+<li>With only one item, it is sent once, and again only when its file was changed since.</li>
 <li>With no items, the screen stays black until files arrive.</li>
 </ul>
 <p>Every change is an upload, so the computer has to stay connected. To let the display cycle through up to 12 items on
 its own, store them in <a href="../slots/">slots</a> instead.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">frame</span><span class="o">.</span><span class="n">set_interval</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span>  <span class="c1"># from the next item on; 0 or less raises a ValueError</span>
 </span></code></pre></div>
-<p><code>start_slideshow(interval=...)</code> sets the interval as well.</p>
+<p><code>start_slideshow(interval=...)</code> sets the interval as well; without it, the slideshow keeps the current interval.</p>
 <h2 id="which-files">Which files<a class="headerlink" href="#which-files" title="Permanent link">&para;</a></h2>
 <p>A list of files decides by the type of each entry:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">idotmatrix.apps.digital_picture_frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">PictureFrameGif</span><span class="p">,</span> <span class="n">PictureFrameImage</span>
@@ -1929,19 +1924,18 @@ its own, store them in <a href="../slots/">slots</a> instead.</p>
 </span></code></pre></div>
 <ul>
 <li><code>PictureFrameImage(path)</code> is shown as a picture, <code>PictureFrameGif(path)</code> as an animation.</li>
-<li>A path (a <code>str</code> or a <code>Path</code>) is shown as an animation if it ends in <code>.gif</code> (in any case), and as a picture otherwise.
-  Any file that <a href="../pictures/#which-files-work">Pillow can read</a> works; an animated PNG or WebP file shows its first
-  frame.</li>
+<li>A path (a <code>str</code> or a <code>Path</code>) is shown as an animation if the file has more than one frame (an animated GIF, PNG or
+  WebP file), and as a picture otherwise, as <a href="../pictures/#which-files-work"><code>is_animated</code></a> decides. The frame looks at
+  the file each time it shows it. Any file that Pillow can read works. A file that cannot be read is taken as an
+  animation if it ends in <code>.gif</code>, and as a picture otherwise.</li>
 <li><code>PictureFrameGif</code> has an attribute <code>duration_per_frame_in_ms</code>, <code>None</code> by default (each frame keeps its duration). Set
   it to play an animation at another speed.</li>
 </ul>
-<p>Folders only take files that end in <code>.png</code>, <code>.jpg</code> or <code>.jpeg</code> (pictures) and <code>.gif</code> (animations), in any case. Other
-files, also WebP, are left out.</p>
-<div class="admonition note">
-<p class="admonition-title">The frame changes your list</p>
-<p>The frame keeps the list you pass in as <code>images</code>, not a copy, and adds and removes entries in it when files are
-added or removed. Pass a copy (<code>images=list(files)</code>) if you use the list elsewhere.</p>
-</div>
+<p>Folders take the files that end in <code>.png</code>, <code>.apng</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.gif</code>, <code>.webp</code> or <code>.avif</code>, in any case, and
+add each as a path (a <code>Path</code>), so it is shown as a picture or an animation by its content, as above. Other files are left
+out.</p>
+<p>The frame keeps a copy of the list you pass in as <code>images</code>, in its attribute <code>images</code>: it adds and removes entries
+there, and your list stays as it is.</p>
 <h2 id="folders">Folders<a class="headerlink" href="#folders" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">frame</span><span class="o">.</span><span class="n">add_folder</span><span class="p">(</span><span class="s2">"/home/me/pictures/frame"</span><span class="p">)</span>                  <span class="c1"># the files that are there now</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">frame</span><span class="o">.</span><span class="n">watch_folder</span><span class="p">(</span><span class="s2">"/home/me/pictures/new"</span><span class="p">,</span> <span class="n">recursive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># only files that arrive from now on</span>
@@ -1951,20 +1945,48 @@ added or removed. Pass a copy (<code>images=list(files)</code>) if you use the l
 <li><code>add_folder(folder, recursive=False)</code> adds the files that are in the folder now. A folder that does not exist raises
   a <code>ValueError</code>.</li>
 <li><code>watch_folder(folder, recursive=False, observer_type=...)</code> watches the folder: a new file is added at the end of the
-  list, a deleted one is removed, a renamed one is removed and added again under its new name. It does not add the
-  files that are there already.</li>
+  list, a deleted one is removed, a renamed one is removed and added again under its new name. A file renamed to a name
+  the frame does not take (e.g. <code>a.jpg.bak</code>) is removed, one renamed from such a name (e.g. <code>a.jpg.part</code>) is added. It
+  does not add the files that are there already.</li>
 <li><code>watch_folders(folders, recursive=False, observer_type=...)</code> does both for each folder. <code>folders</code> has to be a <code>list</code>,
   anything else raises a <code>ValueError</code>.</li>
 <li><code>recursive=True</code> includes the subfolders.</li>
 </ul>
-<p>A changed file needs nothing: each item is read from disk again whenever it is shown. The exception is a list with only
-one item, which is not sent again (see <a href="#what-is-shown">What is shown</a>). A file that is gone by then is
+<p>A changed file needs nothing: each item is read from disk again whenever it is shown. The only item of a list is sent
+again in the next round after its file was changed (see <a href="#what-is-shown">What is shown</a>). A file that is gone by then is
 removed from the list; a file that cannot be shown for another reason (e.g. one that is still being copied) is skipped,
 logged, and tried again in the next round.</p>
-<p>The watcher is inotify by default, which reports changes at once. <code>observer_type=FileObserverType.POLLING</code> (from
-<code>idotmatrix.apps.digital_picture_frame</code>) checks the folder regularly instead, which also works on network shares, where
-inotify sees nothing.</p>
-<p><code>stop_slideshow()</code> does not stop the watchers: when the program goes on after it, they keep changing the list.</p>
+<p>A folder is watched in one of two ways:</p>
+<ul>
+<li>inotify: Linux tells the frame about each change at once. It only exists on Linux, and it only sees the changes made
+  on this machine: on a network share or a FUSE file system (e.g. sshfs or rclone), a file that another machine adds is
+  not noticed.</li>
+<li>polling: the frame looks at the folder regularly and compares it with what it saw before. This works on every
+  system and file system.</li>
+</ul>
+<p><code>observer_type</code> (a <code>FileObserverType</code> from <code>idotmatrix.apps.digital_picture_frame</code>) picks the way. Its default,
+<code>FileObserverType.AUTO</code>, picks one for each folder:</p>
+<ul>
+<li>polling on macOS and Windows, which have no inotify.</li>
+<li>polling for a folder on a network or FUSE file system: nfs, cifs (SMB), 9p, virtiofs, ceph, glusterfs, afs and the
+  like, and every <code>fuse.*</code> type. The frame finds the type in the mount table of Linux (<code>/proc/self/mountinfo</code>), after
+  following symlinks. When it cannot find it, it takes inotify.</li>
+<li>polling when inotify fails to start, e.g. because the limit of inotify watches of the system is reached. This is
+  logged as a warning.</li>
+<li>inotify everywhere else.</li>
+</ul>
+<p>The log says at info level which way each folder got and why, e.g.
+<code>Watching folder /mnt/nas/photos with polling: its file system is nfs4, where inotify misses changes made elsewhere</code>.</p>
+<p>Choose a way yourself when the automatic choice is wrong for a folder:</p>
+<ul>
+<li><code>observer_type=FileObserverType.POLLING</code> for a folder whose changes inotify misses although the frame does not know
+  it, e.g. a file system that is shared in a way the frame does not recognize.</li>
+<li><code>observer_type=FileObserverType.INOTIFY</code> for a network share that only this machine changes: inotify reports the
+  changes at once and does not read the folder over the network again and again. It raises an <code>ImportError</code> on macOS
+  and Windows, and an <code>OSError</code> when inotify fails to start.</li>
+</ul>
+<p>The watchers run in threads of their own and hand each change to the event loop, so the list only changes between two
+steps of the slideshow. <code>stop_slideshow()</code> stops the watchers; to watch the folders again, call <code>watch_folder</code> again.</p>
 <h2 id="change-the-list-by-hand">Change the list by hand<a class="headerlink" href="#change-the-list-by-hand" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">frame</span><span class="o">.</span><span class="n">add_image</span><span class="p">(</span><span class="s2">"new.jpg"</span><span class="p">)</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">frame</span><span class="o">.</span><span class="n">remove_image</span><span class="p">(</span><span class="s2">"new.jpg"</span><span class="p">)</span>
@@ -1990,8 +2012,8 @@ each failed try (10 s, 20 s, 40 s) up to 60 s, and stays at 60 s.</p>
   next item after the interval.</li>
 <li>An error while the slideshow starts (asking for the screen size, the black screen) is logged, and the slideshow
   starts over after 10 s: black screen, then the next item.</li>
-<li>An error in <code>next()</code> outside the upload of an item is logged, and <code>next()</code> is called again at once, without the
-  interval.</li>
+<li>An error in <code>next()</code> outside the upload of an item (e.g. the black screen while the connection is lost) is logged,
+  and the slideshow tries the next item after the interval.</li>
 </ul>
 <p><code>pause_slideshow()</code> and <code>resume_slideshow()</code> pause and resume it by hand. <code>is_slideshow_running()</code> tells whether it runs
 and is not paused.</p>

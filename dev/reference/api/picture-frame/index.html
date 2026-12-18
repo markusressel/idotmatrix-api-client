@@ -2286,9 +2286,12 @@
 Args:
     device_client (IDotMatrixClient): The client to communicate with the digital picture frame device.
     images (List[PictureFrameImage | PictureFrameGif | PathLike | str]): A list of images or GIFs to display.
+        The frame keeps a copy of it, in <code>images</code>.
     resize_mode (ResizeMode): The mode to use for resizing images (ResizeMode.FIT, ResizeMode.FILL, ResizeMode.STRETCH).
     interval_seconds (int): The time in seconds between image changes in the slideshow. Defaults to 30 seconds.
-    shuffle_images (bool): Whether to shuffle the images in the slideshow. Defaults to False.</p>
+    shuffle_images (bool): Whether to shuffle the images in the slideshow. Defaults to False.
+Raises:
+    ValueError: If interval_seconds is 0 or less.</p>
 
 
 
@@ -2327,6 +2330,39 @@ Args:
         <p>Sets the interval between two images/GIFs for the slideshow.</p>
 
 
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>interval</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The time in seconds between two items.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+        <p>Raises:
+    ValueError: If interval is 0 or less.</p>
+
+
     </div>
 
 </div>
@@ -2339,7 +2375,7 @@ Args:
 
 
 <a href="#idotmatrix.apps.digital_picture_frame.DigitalPictureFrame.watch_folders" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">watch_folders</span><span class="p">(</span><span class="n">folders</span><span class="p">:</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">],</span> <span class="n">recursive</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">observer_type</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            FileObserverType (idotmatrix.apps.digital_picture_frame.FileObserverType)" href="./#idotmatrix.apps.digital_picture_frame.FileObserverType">FileObserverType</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.INOTIFY">INOTIFY</span></span><span class="p">)</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">watch_folders</span><span class="p">(</span><span class="n">folders</span><span class="p">:</span> <span class="n"><span title="typing.List">List</span></span><span class="p">[</span><span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">],</span> <span class="n">recursive</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">observer_type</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            FileObserverType (idotmatrix.apps.digital_picture_frame.FileObserverType)" href="./#idotmatrix.apps.digital_picture_frame.FileObserverType">FileObserverType</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.AUTO">AUTO</span></span><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2399,15 +2435,18 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The type of file observer to use. Defaults to FileObserverType.INOTIFY.</p>
+                <p>How to watch each folder, see <code>watch_folder</code>. Defaults to
+FileObserverType.AUTO, which picks inotify or polling for each folder.</p>
               </div>
             </td>
             <td>
-                  <code><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.INOTIFY">INOTIFY</span></code>
+                  <code><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.AUTO">AUTO</span></code>
             </td>
           </tr>
       </tbody>
     </table>
+        <p>Raises:
+    ImportError: If observer_type is FileObserverType.INOTIFY on a system without inotify (macOS, Windows).</p>
 
 
     </div>
@@ -2422,7 +2461,7 @@ Args:
 
 
 <a href="#idotmatrix.apps.digital_picture_frame.DigitalPictureFrame.watch_folder" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">watch_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">recursive</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">observer_type</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            FileObserverType (idotmatrix.apps.digital_picture_frame.FileObserverType)" href="./#idotmatrix.apps.digital_picture_frame.FileObserverType">FileObserverType</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.INOTIFY">INOTIFY</span></span><span class="p">)</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">watch_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n"><span title="os.PathLike">PathLike</span></span> <span class="o">|</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">recursive</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">observer_type</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            FileObserverType (idotmatrix.apps.digital_picture_frame.FileObserverType)" href="./#idotmatrix.apps.digital_picture_frame.FileObserverType">FileObserverType</a></span> <span class="o">=</span> <span class="n"><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.AUTO">AUTO</span></span><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2482,15 +2521,23 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The type of file observer to use. Defaults to FileObserverType.INOTIFY.</p>
+                <p>How to watch the folder. Defaults to FileObserverType.AUTO, which
+uses inotify, and polling instead where inotify cannot work: on systems without inotify (macOS,
+Windows), for a folder on a network or FUSE file system (e.g. nfs, cifs, sshfs), where inotify misses
+changes made elsewhere, and when inotify fails to start (e.g. its watch limit is reached). The log
+says which one the folder got and why. FileObserverType.INOTIFY and FileObserverType.POLLING use that
+one without asking.</p>
               </div>
             </td>
             <td>
-                  <code><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.INOTIFY">INOTIFY</span></code>
+                  <code><span title="idotmatrix.apps.digital_picture_frame.FileObserverType.AUTO">AUTO</span></code>
             </td>
           </tr>
       </tbody>
     </table>
+        <p>Raises:
+    ImportError: If observer_type is FileObserverType.INOTIFY on a system without inotify (macOS, Windows).
+    OSError: If the folder cannot be watched, e.g. it does not exist.</p>
 
 
     </div>
@@ -2684,7 +2731,8 @@ Args:
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Time in seconds between image changes. Defaults to 5 seconds.</p>
+                <p>Time in seconds between image changes, see <code>set_interval</code>. None (the default) keeps the
+current interval: <code>interval_seconds</code> of the constructor (30 by default) or the last <code>set_interval</code>.</p>
               </div>
             </td>
             <td>
@@ -2764,7 +2812,8 @@ Args:
 
     <div class="doc doc-contents ">
 
-        <p>Stops the slideshow.</p>
+        <p>Stops the slideshow and the watchers of folders, shows the clock and disconnects.</p>
+<p>Folders that were watched are no longer watched afterwards; call <code>watch_folder</code> again to watch them.</p>
 
 
     </div>
@@ -2865,6 +2914,14 @@ independently.</p>
               Bases: <code><span title="enum.Enum">Enum</span></code></p>
 
 
+
+        <p>How the picture frame watches a folder for changes.</p>
+<ul>
+<li>AUTO: inotify where it works, polling where it does not (see <code>DigitalPictureFrame.watch_folder</code>).</li>
+<li>INOTIFY: inotify, which reports changes at once. Linux only, and it misses changes that other machines make on
+  network and FUSE file systems.</li>
+<li>POLLING: looks at the folder regularly. Works on every system and file system.</li>
+</ul>
 
 
 

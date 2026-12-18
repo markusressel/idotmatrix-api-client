@@ -1792,10 +1792,10 @@ terminal UI, see <a href="../terminal-ui/">First steps with the terminal UI</a>.
 </ul>
 <p>The display needs no pairing. It is found by its name, which starts with <code>IDM-</code>.</p>
 <div class="admonition note">
-<p class="admonition-title">The digital picture frame needs Linux</p>
-<p>watchdog itself works on Linux, macOS and Windows. But <code>idotmatrix.apps.digital_picture_frame</code> imports the
-watcher of watchdog for Linux (inotify) when it is loaded, which raises an error on macOS and Windows, so the
-module cannot be imported there. This is a bug. The client and the terminal UI do not need the module.</p>
+<p class="admonition-title">Watching folders</p>
+<p>watchdog works on Linux, macOS and Windows. The digital picture frame watches a folder with inotify where it can,
+which only exists on Linux, and checks the folder regularly instead on macOS and Windows and on network shares,
+see <a href="../../guides/picture-frame/#folders">Folders</a>.</p>
 </div>
 <p>To control the display through another Bluetooth stack, like the one of Home Assistant with its Bluetooth proxies, see
 <a href="../../guides/bluetooth-stacks/">Home Assistant and other Bluetooth stacks</a>.</p>
