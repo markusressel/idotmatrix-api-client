@@ -182,21 +182,20 @@ class TestConversionOfVariedMedia(TestBase):
         self.assertEqual([60, 150, 70], kept_durations)
         self.assertEqual(sum(durations), sum(kept_durations))
 
-    def test_palletize_does_not_change_an_animation(self):
-        # every frame of a GIF needs a palette of at most 256 colors, so there is nothing palletize=False could keep
+    def test_palletize_is_the_default_of_an_animation(self):
         for name in GIFS:
             with self.subTest(gif=name):
-                module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_64x64)
+                module = GifModule(connection_manager=AsyncMock(), screen_size=ScreenSize.SIZE_16x16)
 
                 # WHEN
-                results = [
+                default, palletized = [
                     module._load_gif_and_adapt_to_canvas(
-                        file_path=self._gif(name), canvas_size=64, resize_mode=ResizeMode.FIT, palletize=palletize)
-                    for palletize in (True, False)
+                        file_path=self._gif(name), canvas_size=16, resize_mode=ResizeMode.FIT, **kwargs)
+                    for kwargs in ({}, {"palletize": True})
                 ]
 
                 # THEN
-                self.assertEqual(results[0], results[1])
+                self.assertEqual(default, palletized)
 
     def test_a_gif_without_palette_reduction_is_valid_too(self):
         for name in GIFS:
@@ -235,6 +234,127 @@ class TestConversionOfVariedMedia(TestBase):
         )
 
         self.assertEqual((255, 0, 0), tuple(pixels[0:3]))
+
+
+def _frames(data: bytes) -> list[Image.Image]:
+    """The frames of a GIF as the display shows them, in RGB."""
+    image = Image.open(io.BytesIO(data))
+    frames = []
+    for index in range(image.n_frames):
+        image.seek(index)
+        frames.append(image.convert("RGB"))
+    return frames
+
+
+def _colors(data: bytes) -> set[tuple[int, int, int]]:
+    """All colors of all frames of a GIF."""
+    return {color for frame in _frames(data) for _, color in frame.getcolors(maxcolors=65536)}
+
+
+def _mean_difference(a: Image.Image, b: Image.Image) -> float:
+    return sum(abs(x - y) for x, y in zip(a.tobytes(), b.tobytes())) / len(a.tobytes())
+
+
+class TestPalletizeOfAnimations(TestBase):
+    """palletize picks how the frames of an animation are scaled: pixel by pixel (True) or smoothly (False)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = TemporaryDirectory()
+        cls.pixel_art = GIFS["pixel_art"](Path(cls._tmp.name) / "pixel_art.gif")
+        cls.gradient = GIFS["long_frames"](Path(cls._tmp.name) / "gradient.gif")
+        cls.transparent = GIFS["transparent"](Path(cls._tmp.name) / "transparent.gif")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    @staticmethod
+    def _encode(file: Path, screen: ScreenSize = ScreenSize.SIZE_16x16, **kwargs) -> bytes:
+        module = GifModule(connection_manager=AsyncMock(), screen_size=screen)
+        return module._load_gif_and_adapt_to_canvas(
+            file_path=file, canvas_size=screen.value, resize_mode=ResizeMode.FIT, **kwargs)
+
+    def test_with_palletize_the_frames_keep_the_colors_of_the_file(self):
+        # GIVEN pixel art of red, green and blue blocks of 8 pixels, scaled from 64x64 to 16x16
+        source = {(255, 0, 0), (0, 255, 0), (0, 0, 255)}
+
+        # WHEN
+        data = self._encode(self.pixel_art, palletize=True)
+
+        # THEN every pixel has one of the colors of the file
+        self.assertEqual(source, _colors(data))
+
+    def test_without_palletize_the_frames_are_scaled_smoothly(self):
+        # GIVEN pixel art of three colors, which smooth scaling blends at the edges of the blocks
+        source = {(255, 0, 0), (0, 255, 0), (0, 0, 255)}
+        for kwargs in ({}, {"colors": 16}, {"colors": "auto"}, {"max_size_kb": 1}, {"shared_palette": True}):
+            with self.subTest(**kwargs):
+                # WHEN
+                data = self._encode(self.pixel_art, palletize=False, **kwargs)
+
+                # THEN there are colors in between
+                self.assertTrue(_colors(data) - source)
+
+    def test_without_palletize_the_frames_match_a_lanczos_scaled_file(self):
+        # GIVEN the frames of a gradient, scaled smoothly and pixel by pixel
+        source = Image.open(self.gradient)
+        smooth, nearest = [], []
+        for index in range(source.n_frames):
+            source.seek(index)
+            frame = source.convert("RGB")
+            smooth.append(frame.resize((16, 16), Image.Resampling.LANCZOS))
+            nearest.append(frame.resize((16, 16), Image.Resampling.NEAREST))
+
+        # WHEN
+        frames = _frames(self._encode(self.gradient, palletize=False))
+
+        # THEN they are the smoothly scaled ones, up to the rounding of the palette
+        self.assertEqual(len(smooth), len(frames))
+        for index, frame in enumerate(frames):
+            self.assertLess(_mean_difference(frame, smooth[index]), 1.0)
+            self.assertGreater(_mean_difference(frame, nearest[index]), 2.0)
+
+    def test_smooth_scaling_leaves_no_dark_edges_at_transparent_pixels(self):
+        # GIVEN a red square on transparent pixels, which are black (0, 0, 0, 0) in the file, on a white background
+        # WHEN it is scaled smoothly to 16x16
+        data = self._encode(self.transparent, palletize=False, background_color=(255, 255, 255))
+
+        # THEN the edges are blended from red to white, never towards black: red stays full and green equals blue
+        colors = _colors(data)
+        self.assertTrue(colors - {(255, 0, 0), (255, 255, 255)}, "the edges are not blended")
+        for red, green, blue in colors:
+            self.assertGreaterEqual(red, 250, (red, green, blue))
+            self.assertLessEqual(abs(green - blue), 4, (red, green, blue))
+
+    def test_convert_file_and_store_scale_an_animation_pixel_by_pixel_by_default(self):
+        # WHEN
+        default = convert_file(self.pixel_art, ScreenSize.SIZE_16x16).data
+        palletized = convert_file(self.pixel_art, ScreenSize.SIZE_16x16, palletize=True).data
+        smooth = convert_file(self.pixel_art, ScreenSize.SIZE_16x16, palletize=False).data
+
+        # THEN
+        self.assertEqual(self._encode(self.pixel_art, palletize=True), default)
+        self.assertEqual(default, palletized)
+        self.assertEqual(self._encode(self.pixel_art, palletize=False), smooth)
+        self.assertTrue(default != smooth, "palletize=False is scaled like palletize=True")
+
+    async def test_upload_gif_file_passes_palletize_on(self):
+        for palletize in (True, False):
+            with self.subTest(palletize=palletize):
+                # GIVEN
+                connection_manager = AsyncMock()
+                module = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_16x16)
+
+                # WHEN
+                converted = await module.convert_gif_file(self.pixel_art, palletize=palletize)
+                await module.upload_gif_file(self.pixel_art, palletize=palletize)
+
+                # THEN
+                expected = self._encode(self.pixel_art, palletize=palletize)
+                self.assertEqual(expected, converted.data)
+                packets = connection_manager.send_packets.await_args.kwargs["packets"]
+                self.assertEqual(expected, b"".join(b"".join(ble)[16:] for ble in packets))
 
 
 class TestColors(TestBase):

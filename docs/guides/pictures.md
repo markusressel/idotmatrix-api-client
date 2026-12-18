@@ -76,7 +76,8 @@ display plays it in a loop as soon as the upload is done. By default:
 - Each frame of a GIF file keeps the duration it has in the file; a frame without a duration, or with a very short
   one, gets 100 ms. [`duration_per_frame_in_ms`](../configuration/conversion.md#duration_per_frame_in_ms) has the
   details, and sets one duration for all frames instead.
-- The frames are scaled with the nearest pixel and reduced to a palette of 256 colors.
+- The frames are scaled with the nearest pixel and reduced to a palette of 256 colors. To scale them smoothly, like a
+  photo, for an animation cut from a video, pass [`palletize=False`](../configuration/conversion.md#palletize).
 - Transparent pixels get the [`background_color`](../configuration/conversion.md#background_color).
 
 An animation is much larger than a picture, and the upload time grows with the size of the converted GIF, see

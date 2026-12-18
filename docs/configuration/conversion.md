@@ -68,7 +68,8 @@ await client.image.show_image_file("panorama.jpg", resize_mode=ResizeMode.FILL)
 
 Pictures are scaled with a smooth filter (Lanczos), which suits photos. With [`palletize`](#palletize), they are
 scaled pixel by pixel (nearest neighbor), which keeps the hard edges of pixel art.
-Animations are always scaled pixel by pixel; their frames are only scaled if their size differs from the screen.
+Animations are scaled pixel by pixel by default, and smoothly with `palletize=False`; their frames are only scaled if
+their size differs from the screen.
 
 `DigitalPictureFrame(client, resize_mode=...)` uses one mode for all its files.
 
@@ -88,7 +89,8 @@ It takes a color in any of the [color formats](../guides/colors-and-effects.md#c
 
 ### palletize
 
-Whether a picture is reduced to a palette of at most [`colors`](#colors) colors, without dithering.
+Whether a file is scaled pixel by pixel instead of smoothly, and a picture is reduced to a palette of at most
+[`colors`](#colors) colors, without dithering.
 
 Default: `False` for `show_image_file` and `convert_image_file`, `True` for `upload_gif_file` and `convert_gif_file`.
 `store` and `convert_file` take `None`, which means `True` for an animation and `False` for a picture.
@@ -109,9 +111,22 @@ For a picture it changes three things:
 Fewer than 256 [`colors`](#colors) reduce the colors of a picture to a palette and send it as a PNG with a palette
 without `palletize` too. Only `palletize` scales it pixel by pixel, so a photo with `colors=64` stays smooth.
 
-For an animation it changes nothing, whatever its default: every frame of a GIF has a palette of at most 256
-colors, so the frames are reduced to [`colors`](#colors) colors with `palletize=False` too. The animation methods
-take it so that calls that pass it keep working.
+For an animation it only changes how the frames are scaled, if their size differs from the screen:
+
+```python
+await client.gif.upload_gif_file("cat-video.gif", palletize=False)
+```
+
+- With `palletize=True`, the default, the frames are scaled pixel by pixel, which keeps the hard edges and the
+  colors of pixel art.
+- With `palletize=False`, they are scaled smoothly (Lanczos), like a photo. That suits animations cut from videos or
+  photos. Transparent edges are blended into the [`background_color`](#background_color).
+
+The colors are reduced to [`colors`](#colors) colors either way, because every frame of a GIF has a palette of at
+most 256 colors. Smooth scaling adds colors in between, so more pixels change from one frame to the next, and the
+upload can get larger: pixel art scaled from 64x64 to the 16x16 screen took 4.1 KB instead of 0.8 KB, 200 frames of a
+moving gradient took more than twice as much, an animation of noise about the same. An animation that already has the size of
+the screen is not scaled, so `palletize` does not change it.
 
 ### colors
 

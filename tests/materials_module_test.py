@@ -9,7 +9,9 @@ from idotmatrix.modules.gif import GifModule
 from idotmatrix.modules.image import ImageModule
 from idotmatrix.modules.materials import MaterialsModule
 from idotmatrix.screensize import ScreenSize
+from idotmatrix.util.image_utils import ResizeMode
 from tests import TestBase
+from tests.media_fixtures import GIFS
 
 
 class TestMaterialsModule(TestBase):
@@ -470,3 +472,26 @@ class TestUploadWithSlot(TestBase):
                     with self.assertRaises(ValueError):
                         await upload(self._test_data_folder / "demo.gif", **kwargs)
         connection_manager.send_packets.assert_not_awaited()
+
+
+class TestStoreScalesAnimations(TestBase):
+
+    async def test_palletize_picks_how_the_frames_of_an_animation_are_scaled(self):
+        with TemporaryDirectory() as tmp:
+            file = GIFS["pixel_art"](Path(tmp) / "pixel_art.gif")
+            for palletize, nearest in ((None, True), (True, True), (False, False)):
+                with self.subTest(palletize=palletize):
+                    # GIVEN
+                    connection_manager = AsyncMock()
+                    gif = GifModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_16x16)
+                    image = ImageModule(connection_manager=connection_manager, screen_size=ScreenSize.SIZE_16x16)
+                    under_test = MaterialsModule(connection_manager=connection_manager, gif=gif, image=image)
+
+                    # WHEN
+                    await under_test.store([file], slots=[0], palletize=palletize, clear_unused=False)
+
+                    # THEN None means pixel by pixel for an animation, like True
+                    expected = gif._load_gif_and_adapt_to_canvas(
+                        file_path=file, canvas_size=16, resize_mode=ResizeMode.FIT, palletize=nearest)
+                    packets = connection_manager.send_packets.await_args.kwargs["packets"]
+                    self.assertEqual(expected, b"".join(b"".join(ble)[16:] for ble in packets))

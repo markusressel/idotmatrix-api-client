@@ -158,7 +158,9 @@ def convert_file(
         file_path: The picture or animation.
         screen_size: The screen it is for.
         resize_mode: How it is fitted to the screen.
-        palletize: Pictures only: reduce it to a palette, None means no. An animation gets a palette either way.
+        palletize: Scale pixel by pixel instead of smoothly; a picture is also reduced to a palette (an animation
+            gets one either way). None means no for a picture and yes for an animation, like the defaults of
+            `ImageModule.show_image_file` and `GifModule.upload_gif_file`.
         background_color: The color of the area the file does not cover, and of transparent pixels.
         colors: The number of colors (2 to 256). "auto" chooses for an animation; a picture keeps 256 then.
         overlay: A text that is drawn on top.
