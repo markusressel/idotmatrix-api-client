@@ -87,7 +87,7 @@ class MaterialsModule(IDotMatrixModule):
         0.8 s instead of seconds, also in another slot, so reordering is cheap, too. (verified on a 64x64)
 
         Args:
-            files: The files. Animated GIFs are stored as GIFs, the rest as images.
+            files: The files. Animated GIF, PNG and WebP files are stored as GIFs, the rest as images.
             slots: The slots the device may use (0 to 11), all of them if not given.
             display_time: Seconds each item stays on screen.
             resize_mode: How the files are scaled to the screen.

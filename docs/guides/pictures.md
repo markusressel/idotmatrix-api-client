@@ -119,8 +119,7 @@ else:
     await client.image.show_image_file(path)
 ```
 
-[Slots](slots.md) decide the same way on their own. The [digital picture frame](picture-frame.md) decides by the
-name of the file instead: only a file that ends in `.gif` is sent as an animation.
+[Slots](slots.md) and the [digital picture frame](picture-frame.md#which-files) decide the same way on their own.
 
 ## Know the size and upload time first
 

@@ -83,8 +83,9 @@ class ImageModule(IDotMatrixModule):
         Args:
             file_path (str): path-like object to the image file
             resize_mode (image_utils.ResizeMode): The mode to use for resizing the image (ResizeMode.FIT, ResizeMode.FILL, ResizeMode.STRETCH).
-            palletize (bool): If True, the image will be converted to a palette-based image. Usually bad for images with
-                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.
+            palletize (bool): If True, the image is scaled pixel by pixel (nearest neighbor) instead of smoothly
+                (Lanczos) and converted to a palette-based image. Usually bad for images with high detail (like photos)
+                but good for pixel-art or other content with high contrasts. Defaults to False.
             background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
                 not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
                 `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
@@ -191,8 +192,9 @@ class ImageModule(IDotMatrixModule):
         Args:
             file_path (str): path-like object to the image file
             resize_mode (image_utils.ResizeMode): The mode to use for resizing the image.
-            palletize (bool): If True, the image will be converted to a palette-based image. Usually bad for images with
-                high detail (like photos) but good for pixel-art or other content with high contrasts. Defaults to False.
+            palletize (bool): If True, the image is scaled pixel by pixel (nearest neighbor) instead of smoothly
+                (Lanczos) and converted to a palette-based image. Usually bad for images with high detail (like photos)
+                but good for pixel-art or other content with high contrasts. Defaults to False.
             background_color (Tuple[int, int, int] | int | str): The color of the parts of the screen the file does
                 not cover (with ResizeMode.FIT) and of transparent pixels, in any form `parse_color_rgb` of
                 `idotmatrix.util.color_utils` takes. Defaults to black (0, 0, 0).
