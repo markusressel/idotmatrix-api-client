@@ -1,0 +1,2633 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An async Python library and a terminal UI to control iDotMatrix pixel displays over Bluetooth">
+      
+      
+        <meta name="author" content="Markus Ressel">
+      
+      
+        <link rel="canonical" href="https://markusressel.github.io/idotmatrix-api-client/latest/reference/terminal-ui/">
+      
+      
+      
+      
+        <link rel="prev" href="../api/picture-frame/">
+      
+      
+        <link rel="next" href="../fonts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/logo.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Terminal UI - idotmatrix-api-client</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="idotmatrix-api-client" class="md-header__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            idotmatrix-api-client
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Terminal UI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="idotmatrix-api-client" class="md-nav__button md-logo" aria-label="idotmatrix-api-client" data-md-component="logo">
+      
+  <img src="../../images/logo.svg" alt="idotmatrix-api-client">
+
+    </a>
+    idotmatrix-api-client
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/markusressel/idotmatrix-api-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    markusressel/idotmatrix-api-client
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First steps with the library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First steps with the terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How it works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../configuration/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Configuration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pictures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pictures and animations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Slots
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/clock-and-timers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clock and timers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Screen settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/colors-and-effects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Colors and effects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/drawing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drawing pixels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/music/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Music sync
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/alarms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alarms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/picture-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Digital picture frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/bluetooth-stacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home Assistant and other Bluetooth stacks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/terminal-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cloud-gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The cloud gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/util/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conversion and utilities
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Connection and transport
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/picture-frame/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Digital picture frame
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Terminal UI
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keys
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Every page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#files-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-of-displays" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        List of displays
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dialogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dialogs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#controls-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Controls page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#draw-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Draw page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cloud-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloud page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mouse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mouse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Environment variables
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fonts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fonts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../development/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DEVICE-PROTOCOL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device protocol
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/markusressel/idotmatrix-api-client/releases" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keys
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Every page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#files-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-of-displays" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        List of displays
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dialogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dialogs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#controls-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Controls page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#draw-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Draw page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cloud-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cloud page
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mouse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mouse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Environment variables
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../api/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/markusressel/idotmatrix-api-client/edit/main/docs/reference/terminal-ui.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="terminal-ui">Terminal UI<a class="headerlink" href="#terminal-ui" title="Permanent link">&para;</a></h1>
+<p>Everything the terminal UI (<code>idotmatrix-tui</code>) reacts to and every file it uses. How to use it:
+<a href="../../guides/terminal-ui/">The terminal UI</a>. What the options do: <a href="../../configuration/terminal-ui/">Configuration</a>.</p>
+<h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
+<p>Keys are written with the names the footer of the terminal UI uses (<code>esc</code>, <code>space</code>, <code>f2</code>); only <code>enter</code> is written
+out, the footer shows it as <code>⏎</code>. A key that types into a text
+field (a letter, <code>space</code>) types there instead while the field has the focus. Keys marked "hidden" work but are not
+listed in the footer; a word in quotes ("List", "Apply") is the label the footer shows next to the key. The dialogs
+have no footer.</p>
+<h3 id="every-page">Every page<a class="headerlink" href="#every-page" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f1</code></td>
+<td>Files page (hidden; the top line names the pages)</td>
+</tr>
+<tr>
+<td><code>f2</code></td>
+<td>Controls page (hidden)</td>
+</tr>
+<tr>
+<td><code>f3</code></td>
+<td>Draw page (hidden)</td>
+</tr>
+<tr>
+<td><code>f8</code></td>
+<td>Cloud page (hidden)</td>
+</tr>
+<tr>
+<td><code>f5</code></td>
+<td>Brightness 5 % lower, down to 5 % (hidden)</td>
+</tr>
+<tr>
+<td><code>f6</code></td>
+<td>Brightness 5 % higher, up to 100 % (hidden)</td>
+</tr>
+<tr>
+<td><code>f7</code></td>
+<td>Screen off or on (hidden)</td>
+</tr>
+<tr>
+<td><code>d</code></td>
+<td>The list of displays</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>Connect to the display again (not on the Cloud page, the Scoreboard or the list of displays, which use <code>r</code> themselves)</td>
+</tr>
+<tr>
+<td><code>:</code>, <code>ctrl+p</code></td>
+<td>Command palette: the commands by name, the theme (hidden)</td>
+</tr>
+<tr>
+<td><code>q</code>, <code>ctrl+q</code></td>
+<td>Quit</td>
+</tr>
+<tr>
+<td><code>tab</code>, <code>shift+tab</code></td>
+<td>Focus the next or previous part of the page</td>
+</tr>
+</tbody>
+</table>
+<p>The page keys do nothing while a dialog or the list of displays is open.</p>
+<h3 id="files-page">Files page<a class="headerlink" href="#files-page" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code>, <code>↓</code>, <code>pgup</code>, <code>pgdn</code>, <code>home</code>, <code>end</code></td>
+<td>Move the cursor (hidden)</td>
+</tr>
+<tr>
+<td><code>enter</code></td>
+<td>Show the file on the display, or open the folder (hidden)</td>
+</tr>
+<tr>
+<td><code>→</code></td>
+<td>Open the folder (hidden)</td>
+</tr>
+<tr>
+<td><code>←</code>, <code>backspace</code>, <code>alt+↑</code></td>
+<td>Go to the parent folder (hidden)</td>
+</tr>
+<tr>
+<td><code>space</code></td>
+<td>Mark or unmark the file, move to the next one</td>
+</tr>
+<tr>
+<td><code>shift+↑</code>, <code>shift+↓</code></td>
+<td>Mark the file and the one the cursor moves to (hidden)</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Mark all files of the folder</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Store the marked files, or all files of the folder, in the slots</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>Options of the conversion</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Show the clock</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>Delete all slots, after a confirmation</td>
+</tr>
+<tr>
+<td><code>/</code>, <code>ctrl+f</code></td>
+<td>Filter the list by name</td>
+</tr>
+<tr>
+<td><code>g</code></td>
+<td>Go to a folder or file by its path</td>
+</tr>
+<tr>
+<td><code>esc</code></td>
+<td>Close the filter; else cancel the running upload; else unmark all files</td>
+</tr>
+</tbody>
+</table>
+<p>In the filter field: typing filters, <code>↑</code> <code>↓</code> <code>pgup</code> <code>pgdn</code> move the cursor of the list, <code>enter</code> goes back to the
+list, <code>backspace</code> in the empty field and <code>esc</code> close the filter.</p>
+<p>On the other pages, <code>esc</code> cancels the running upload and leaves the filter and the marks of the files page as they
+are. On the Controls and Draw pages it does that only when it has nothing else to do there, see
+<a href="#controls-page">Controls page</a> and <a href="#draw-page">Draw page</a>.</p>
+<h3 id="list-of-displays">List of displays<a class="headerlink" href="#list-of-displays" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code>, <code>↓</code></td>
+<td>Choose a display (hidden)</td>
+</tr>
+<tr>
+<td><code>enter</code></td>
+<td>Connect to it (hidden)</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>Search again</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Type an address; <code>enter</code> connects to it</td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>Forget the display</td>
+</tr>
+<tr>
+<td><code>esc</code></td>
+<td>Close the address field, or the list</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dialogs">Dialogs<a class="headerlink" href="#dialogs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enter</code></td>
+<td>In a text field and in the slot list: OK. On a button: press it</td>
+</tr>
+<tr>
+<td><code>esc</code></td>
+<td>Cancel</td>
+</tr>
+<tr>
+<td><code>tab</code>, <code>shift+tab</code></td>
+<td>Next or previous field</td>
+</tr>
+<tr>
+<td><code>space</code></td>
+<td>In the slot list of "Store in slots": tick or untick a slot</td>
+</tr>
+</tbody>
+</table>
+<h3 id="controls-page">Controls page<a class="headerlink" href="#controls-page" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code>, <code>↓</code></td>
+<td>In the list: choose a feature. In a form: next or previous field or row of buttons (hidden)</td>
+</tr>
+<tr>
+<td><code>→</code></td>
+<td>In the list: go into the form (hidden)</td>
+</tr>
+<tr>
+<td><code>esc</code></td>
+<td>In a form: back to the list ("List"). In the list: cancel the running upload</td>
+</tr>
+<tr>
+<td><code>enter</code></td>
+<td>In the list: go into the form. In a form: run the first button ("Apply"); on a button: press it</td>
+</tr>
+<tr>
+<td><code>ctrl+j</code>, <code>ctrl+enter</code></td>
+<td>Run the first button (hidden)</td>
+</tr>
+<tr>
+<td><code>←</code>, <code>→</code></td>
+<td>On a button: the previous or next button of the row (hidden)</td>
+</tr>
+</tbody>
+</table>
+<p>The fields of a form:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number</td>
+<td>digits type it, <code>backspace</code> deletes a digit; 1 lower: <code>←</code>, <code>-</code>, <code>shift+↓</code>; 1 higher: <code>→</code>, <code>+</code>, <code>=</code>, <code>shift+↑</code>; 10 lower: <code>shift+←</code>, <code>pgdn</code>; 10 higher: <code>shift+→</code>, <code>pgup</code></td>
+</tr>
+<tr>
+<td>Choice</td>
+<td><code>←</code> <code>→</code> previous or next, <code>space</code> opens the list (<code>↑</code> <code>↓</code>, <code>enter</code>, <code>esc</code>)</td>
+</tr>
+<tr>
+<td>On or off</td>
+<td><code>space</code>, <code>←</code> or <code>→</code> switch it</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>typing, <code>ctrl+k</code> or <code>f4</code> opens the color wheel</td>
+</tr>
+<tr>
+<td>List of colors</td>
+<td><code>←</code> <code>→</code> choose a color, <code>space</code> opens the color wheel for it, <code>+</code> or <code>=</code> adds one, <code>-</code> or <code>del</code> removes it</td>
+</tr>
+</tbody>
+</table>
+<p>The color wheel: <code>←</code> <code>→</code> turn the hue (with <code>shift</code> six times as far), <code>↑</code> <code>↓</code> change the saturation, <code>pgup</code> or <code>+</code>
+lighter, <code>pgdn</code> or <code>-</code> darker, typing a code or a color name in its field and <code>enter</code> there takes it, <code>esc</code> cancels.</p>
+<p>The Scoreboard:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code>, <code>+</code>, <code>=</code></td>
+<td>+1</td>
+</tr>
+<tr>
+<td><code>↓</code>, <code>-</code></td>
+<td>-1</td>
+</tr>
+<tr>
+<td><code>pgup</code>, <code>pgdn</code></td>
+<td>+10, -10 (hidden)</td>
+</tr>
+<tr>
+<td><code>←</code>, <code>→</code>, <code>tab</code>, <code>shift+tab</code></td>
+<td>The other side (hidden)</td>
+</tr>
+<tr>
+<td><code>0</code>, <code>del</code></td>
+<td>Reset this side</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>Reset both</td>
+</tr>
+</tbody>
+</table>
+<h3 id="draw-page">Draw page<a class="headerlink" href="#draw-page" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code>, <code>↓</code>, <code>←</code>, <code>→</code></td>
+<td>Move the cursor (hidden)</td>
+</tr>
+<tr>
+<td><code>shift+↑</code>, <code>shift+↓</code>, <code>shift+←</code>, <code>shift+→</code></td>
+<td>Move the cursor by 8 pixels (hidden)</td>
+</tr>
+<tr>
+<td><code>space</code></td>
+<td>Paint the pixel</td>
+</tr>
+<tr>
+<td><code>enter</code></td>
+<td>Pen down or up: while it is down, moving paints</td>
+</tr>
+<tr>
+<td><code>x</code>, <code>del</code></td>
+<td>Paint the pixel black ("Erase")</td>
+</tr>
+<tr>
+<td><code>f</code></td>
+<td>Fill the area of one color around the cursor</td>
+</tr>
+<tr>
+<td><code>l</code></td>
+<td>Line: the first press sets one end, the second draws to the cursor</td>
+</tr>
+<tr>
+<td><code>b</code></td>
+<td>Box: the first press sets one corner, the second draws the outline to the cursor</td>
+</tr>
+<tr>
+<td><code>esc</code></td>
+<td>Cancel a line or box; without one, cancel the running upload (hidden)</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>Pick the color under the cursor</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>Enter any color</td>
+</tr>
+<tr>
+<td><code>1</code> … <code>9</code>, <code>0</code></td>
+<td>Colors 1 to 10 of the palette (hidden)</td>
+</tr>
+<tr>
+<td><code>[</code>, <code>]</code></td>
+<td>Previous or next color of the palette (hidden)</td>
+</tr>
+<tr>
+<td><code>u</code>, <code>y</code></td>
+<td>Undo, redo (up to 100 steps)</td>
+</tr>
+<tr>
+<td><code>k</code></td>
+<td>Clear the canvas</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td>Live on or off: send every change at once</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Send the changes to the display</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>Show the drawing on the display as a picture</td>
+</tr>
+<tr>
+<td><code>o</code></td>
+<td>Open a picture</td>
+</tr>
+<tr>
+<td><code>w</code></td>
+<td>Save the drawing as PNG</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cloud-page">Cloud page<a class="headerlink" href="#cloud-page" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>↑</code>, <code>↓</code></td>
+<td>Choose a category or an animation (hidden)</td>
+</tr>
+<tr>
+<td><code>←</code>, <code>→</code></td>
+<td>Go to the categories or to the animations (hidden)</td>
+</tr>
+<tr>
+<td><code>enter</code></td>
+<td>In the categories: go to the animations. In the animations: show it on the display (hidden)</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Save the animation into the folder of the files page; asks before it replaces a file</td>
+</tr>
+<tr>
+<td><code>n</code>, <code>p</code></td>
+<td>Next or previous page of the list</td>
+</tr>
+<tr>
+<td><code>pgdn</code>, <code>pgup</code></td>
+<td>Next or previous page, in the list of animations (hidden)</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>Load the list again (hidden)</td>
+</tr>
+<tr>
+<td><code>esc</code></td>
+<td>Cancel the running upload ("Cancel")</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mouse">Mouse<a class="headerlink" href="#mouse" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A click on a page in the top line shows it.</li>
+<li>The brightness bar can be clicked and dragged; the power button switches the screen.</li>
+<li>Draw page: the left button paints, the right one paints black, the middle one picks the color; a click on a color of
+  the palette uses it.</li>
+<li>Controls page: a click on a choice opens the list, on a toggle switches it, on the circle of a color opens the color
+  wheel; the mouse wheel changes a number. On the Scoreboard a click selects a side, a click on <code>▼ -1</code> or <code>▲ +1</code>
+  counts, the mouse wheel counts, the right button resets the side.</li>
+</ul>
+<h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
+<div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>idotmatrix-tui<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span><span class="o">[</span>--address<span class="w"> </span>ADDRESS<span class="o">]</span><span class="w"> </span><span class="o">[</span>--choose<span class="o">]</span><span class="w"> </span><span class="o">[</span>--debug<span class="o">]</span><span class="w"> </span><span class="o">[</span>folder<span class="o">]</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../configuration/terminal-ui/#command-line"><code>folder</code></a></td>
+<td>the folder of the last run, or the current directory</td>
+</tr>
+<tr>
+<td><a href="../../configuration/terminal-ui/#command-line"><code>--address ADDRESS</code></a></td>
+<td>the display of the last run, or the list of displays</td>
+</tr>
+<tr>
+<td><a href="../../configuration/terminal-ui/#command-line"><code>--choose</code></a></td>
+<td>off: connect to the last display</td>
+</tr>
+<tr>
+<td><a href="../../configuration/terminal-ui/#command-line"><code>--debug</code></a></td>
+<td>off: log from INFO, bleak from WARNING</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Exit code 1: the <code>tui</code> extra is not installed, or <code>folder</code> is not a folder.</p>
+<h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../configuration/terminal-ui/#environment-variables"><code>IDOTMATRIX_TUI_PIXELS</code></a></td>
+<td><code>off</code>, <code>0</code>, <code>no</code>, <code>false</code>: half blocks only</td>
+<td>real pixels if the terminal supports them</td>
+</tr>
+<tr>
+<td><a href="../../configuration/terminal-ui/#environment-variables"><code>IDOTMATRIX_TUI_CELL_ASPECT</code></a></td>
+<td>1 to 4: cell height / width</td>
+<td>what the terminal reports, else 2</td>
+</tr>
+<tr>
+<td><a href="../../configuration/terminal-ui/#environment-variables"><code>XDG_CONFIG_HOME</code></a></td>
+<td>a folder</td>
+<td><code>~/.config</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
+<p>All files are in <code>$XDG_CONFIG_HOME/idotmatrix-tui/</code> when that variable is set and not empty, otherwise in
+<code>~/.config/idotmatrix-tui/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session.json</code></td>
+<td>What the terminal UI remembers between runs, see <a href="../../configuration/terminal-ui/#session-file">Session file</a></td>
+</tr>
+<tr>
+<td><code>session.json.broken</code></td>
+<td>A copy of a session file the terminal UI couldn't read, made before the defaults are saved over it</td>
+</tr>
+<tr>
+<td><code>canvas.png</code></td>
+<td>The drawing of the pixel editor, written when you leave the Draw page and when the terminal UI quits, read when the page opens the first time</td>
+</tr>
+<tr>
+<td><code>cloud/&lt;width&gt;x&lt;height&gt;/&lt;category&gt;/cloud-&lt;id&gt;.&lt;format&gt;</code></td>
+<td>Animations downloaded from the cloud gallery, by screen size (width x height: <code>48x24</code> for the 24x48) and category (<code>Daily</code>, <code>Holidays</code>, <code>Emoji</code>, <code>Creative</code>, <code>Business</code>; <code>All</code> for the 24x48, which has one generic list). A <code>.part</code> file next to one is a download that is being written</td>
+</tr>
+<tr>
+<td><code>tui.log</code>, <code>tui.log.1</code></td>
+<td>The log. At 1 MB it moves to <code>tui.log.1</code> (the one before is deleted) and a new one starts. Its path is printed (<code>log: ...</code>) before the screen of the terminal UI opens; you see it again after quitting</td>
+</tr>
+</tbody>
+</table>
+<p>The terminal UI also writes where you tell it to: <code>w</code> on the Draw page saves a PNG (default <code>drawing.png</code> in the
+folder of the files page), <code>s</code> on the Cloud page copies an animation into the folder of the files page.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../api/picture-frame/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Digital picture frame">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Digital picture frame
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../fonts/" class="md-footer__link md-footer__link--next" aria-label="Next: Fonts">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Fonts
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Markus Ressel and contributors, GPL-3.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.edit","content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../javascripts/terms.js"></script>
+      
+    
+  </body>
+</html>
