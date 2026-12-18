@@ -787,6 +787,7 @@ class TestCloudPage(AppHelpers, TestBase):
 
     async def test_save_asks_before_it_replaces_a_file_and_lists_the_saved_file(self):
         from unittest.mock import patch
+        from textual.widgets import Button
         from idotmatrix.tui.dialogs import ConfirmDialog
         app = self._app()
 
@@ -829,7 +830,8 @@ class TestCloudPage(AppHelpers, TestBase):
 
                 await pilot.press("s")
                 await self._until(pilot, lambda: isinstance(app.screen, ConfirmDialog))
-                await pilot.click("#ok")
+                # press the button itself: a click can come before the dialog is laid out and hit nothing
+                app.screen.query_one("#ok", Button).press()
                 await self._until(pilot, lambda: (self.folder / "cloud-100.gif").read_bytes() == b"from the cloud")
 
     async def test_a_downloaded_animation_is_previewed_and_marked(self):
